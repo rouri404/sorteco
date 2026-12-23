@@ -1,4 +1,4 @@
-# Imagens do site. Uso: blender -b --factory-startup -P site.py -- pasta mascote|dados largura amostras
+# Imagens do site. Uso: blender -b --factory-startup -P site.py -- pasta mascote|dados|perdido largura amostras
 import os,sys
 aqui=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[sys.argv.index('--')+1:]
 PASTA,TIPO,LARG,AM=a[0],a[1],a[2],a[3]
@@ -25,9 +25,9 @@ else:  # um dadinho por time, mais o branco, que ainda não tem time
     cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera=cam; cam.data.lens=85; cam.location=(0,-7,1.6); look(cam,(0,0,-.08))
     sc.render.resolution_x=sc.render.resolution_y=RES
     fixos=set(sc.objects)
-    for i in range(-1,len(CORES)):
+    for i in range(-1,0 if TIPO=='perdido' else len(CORES)):  # perdido: só o branco, grande, para a página 404
         for o in list(sc.objects):
             if o not in fixos: bpy.data.objects.remove(o)
         if i<0: dado((0,0,0),1,WHITE.copy(),'uau',(3,5,-16),None,((-.72,-.3),(.72,-.3)),pip=DARK)
         else: dado((0,0,0),1,mat('t',CORES[i]),EX[i%4],(3,(-5,5)[i%2],(16,-18)[i%2]),None,BR[i%4],pip=DARK if i in(1,4,5,6,7) else WHITE)
-        sc.render.filepath=f'{PASTA}/dado-{i+1}.png'; bpy.ops.render.render(write_still=True)
+        sc.render.filepath=f'{PASTA}/perdido.png' if TIPO=='perdido' else f'{PASTA}/dado-{i+1}.png'; bpy.ops.render.render(write_still=True)

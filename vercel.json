@@ -1,11 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm run typecheck && npm test",
+  "buildCommand": "npm run typecheck && npm test && sed -i \"s#%SITE_URL%#${SITE_URL:-https://$VERCEL_URL}#g\" public/index.html",
   "outputDirectory": "public",
   "cleanUrls": true,
   "functions": { "api/interactions.ts": { "maxDuration": 60 } },
   "rewrites": [
     { "source": "/adicionar", "destination": "/api/adicionar" },
-    { "source": "/saude", "destination": "/api/saude" }
+    { "source": "/saude", "destination": "/api/saude" },
+    { "source": "/api/:caminho*", "destination": "/pagina-que-nao-existe" }
   ]
 }

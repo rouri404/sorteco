@@ -1,7 +1,7 @@
 # Fluxo
 
 ```text
-/start
+/sortear
   |
   v
 Painel, público no canal

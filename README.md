@@ -13,7 +13,7 @@ Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal
 
 ## Como usar
 
-1. Entre em uma call e use `/start` ou `/sortear`.
+1. Entre em uma call e use `/sortear`.
 2. Ajuste os participantes e os times, se precisar.
 3. Clique em **Sortear**.
 

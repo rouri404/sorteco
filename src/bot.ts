@@ -86,7 +86,7 @@ async function conferirAcesso(i: Interacao, e: Estado) {
     });
     if (voz?.channel_id === e.call) return;
   }
-  throw new ErroDeUso('Só quem abriu o painel ou está na call escolhida pode mexer aqui. Use **/start** para abrir o seu.');
+  throw new ErroDeUso('Só quem abriu o painel ou está na call escolhida pode mexer aqui. Use **/sortear** para abrir o seu.');
 }
 
 const lerCall = async (i: Interacao, id: string) => pessoasNaCall(await lerServidor(i.guild_id!), id);

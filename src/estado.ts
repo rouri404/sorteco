@@ -37,7 +37,7 @@ export function guardar(e: Estado): string {
 
 export function recuperar(url: string | undefined): Estado {
   const codigo = url?.split('#')[1];
-  if (!codigo) throw new ErroDeUso('Não consegui ler este painel. Use **/start** para abrir outro.');
+  if (!codigo) throw new ErroDeUso('Não consegui ler este painel. Use **/sortear** para abrir outro.');
   const [, dono, call, naCall, extras, fora, livres, times, nomes] = JSON.parse(inflateRawSync(Buffer.from(codigo, 'base64url')).toString());
   const ids = (s: string) => (s ? s.split(' ').map(deId36) : []);
   return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes };

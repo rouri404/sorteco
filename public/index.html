@@ -6,6 +6,17 @@
 <title>Sorteco: sorteio de times para a sua call do Discord</title>
 <meta name="description" content="O Sorteco é um bot de Discord que divide em times quem está na call. Teste o sorteio aqui na página.">
 <meta name="theme-color" content="#37237c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sorteco">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Quem joga com quem?">
+<meta property="og:description" content="O Sorteco é um bot de Discord que divide em times quem está na call.">
+<meta property="og:url" content="https://sorteco.cotoo.dev/">
+<meta property="og:image" content="https://sorteco.cotoo.dev/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sorteco, um robô com cabeça de dado, pulando entre as frases Quem joga e com quem?">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="256x256" href="sorteco.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="logo-simbolo.svg">
 <link rel="preload" href="fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
@@ -40,7 +51,7 @@
     <a class="botao" href="/adicionar">Adicionar ao Discord</a>
   </div>
   <div class="lado b">
-    <p>No servidor, basta usar <kbd>/start</kbd> e clicar em Sortear</p>
+    <p>No servidor, basta usar <kbd>/sortear</kbd> e clicar em Sortear</p>
     <a class="texto" href="#sorteio">Testar nesta página</a>
   </div>
 </section>
@@ -73,7 +84,15 @@ Zeca</textarea>
       <button class="botao" id="sortear">Sortear</button>
       <p class="recado" id="recado" role="status"></p>
     </form>
-    <div class="arena" id="arena" aria-label="Resultado do sorteio" role="region"><noscript><p>O sorteio nesta página precisa de JavaScript.</p></noscript></div>
+    <div class="arena" id="arena" aria-label="Resultado do sorteio" role="region">
+      <div class="palco" id="palco"><noscript><p>O sorteio nesta página precisa de JavaScript.</p></noscript></div>
+      <div class="levar" id="levar" hidden>
+        <button type="button" class="botao" id="copiar">Copiar times</button>
+        <button class="botao" id="outro" form="form">Sortear de novo</button>
+        <p id="copia" role="status"></p>
+        <textarea id="texto-times" rows="6" readonly hidden aria-label="Times em texto, para copiar"></textarea>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -81,14 +100,14 @@ Zeca</textarea>
   <div class="passos">
     <h2 id="t-discord">No Discord, a lista já vem pronta</h2>
     <ol>
-      <li><h3>Use <kbd>/start</kbd> em um canal de texto</h3><p>Se você estiver em uma call, ela já vem escolhida, com todo mundo na lista. Bots só entram se você escolher.</p></li>
+      <li><h3>Use <kbd>/sortear</kbd> em um canal de texto</h3><p>Se você estiver em uma call, ela já vem escolhida, com todo mundo na lista. Bots só entram se você escolher.</p></li>
       <li><h3>Acerte quem joga</h3><p>Adicione membros do servidor ou nomes livres, tire quem só vai assistir e escolha quantos times quer. Quem está na call também pode mexer.</p></li>
       <li><h3>Clique em Sortear</h3><p>O painel vira o resultado, e todo mundo no canal vê os times.</p></li>
     </ol>
   </div>
   <figure>
     <div class="msg">
-      <p class="uso"><img src="img/dado-1.webp" width="16" height="16" alt=""> Ana usou <kbd>/start</kbd></p>
+      <p class="uso"><img src="img/dado-1.webp" width="16" height="16" alt=""> Ana usou <kbd>/sortear</kbd></p>
       <img class="foto" src="sorteco.png" width="40" height="40" alt="">
       <div>
         <p class="quem"><b>Sorteco</b> <span>APP</span> <small>21:00</small></p>
@@ -105,7 +124,7 @@ Zeca</textarea>
         <div class="acoes"><span class="verde">Sortear</span><span>Adicionar por nome</span><span>Nomes dos times</span><span class="vermelho">Cancelar</span></div>
       </div>
     </div>
-    <figcaption>O painel que o <kbd>/start</kbd> abre, com nomes de exemplo</figcaption>
+    <figcaption>O painel que o <kbd>/sortear</kbd> abre, com nomes de exemplo</figcaption>
   </figure>
 </section>
 
