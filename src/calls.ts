@@ -1,0 +1,87 @@
+import type { APIGuildMember, GatewayGuildCreateDispatchData } from 'discord-api-types/v10';
+import { api } from './discord.js';
+import { ErroDeUso } from './sorteio.js';
+
+export interface Call { id: string; nome: string; pessoas: string[] }
+type Servidor = Pick<GatewayGuildCreateDispatchData, 'id' | 'owner_id' | 'roles' | 'channels' | 'voice_states' | 'members'>;
+
+const RESERVA = 50; // passar do limite diário faz o Discord trocar o token
+const VALIDADE = 4_000;
+const ADMIN = 1n << 3n;
+const VER = 1n << 10n;
+const GUILDS_E_VOZ = 1 | (1 << 7);
+
+/** Conecta, recebe o retrato do servidor e desconecta. */
+function conectar(url: string, servidor: string): Promise<Servidor> {
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(`${url}/?v=10&encoding=json`);
+    const fim = (acao: () => void) => { clearTimeout(prazo); acao(); ws.close(1000); };
+    const prazo = setTimeout(() => fim(() => reject(new Error('gateway: tempo esgotado'))), 10_000);
+    ws.onerror = () => fim(() => reject(new Error('gateway: falha de conexão')));
+    ws.onclose = (e) => { clearTimeout(prazo); reject(new Error(`gateway: fechado (${e.code})`)); };
+    ws.onmessage = ({ data }) => {
+      const { op, t, d } = JSON.parse(String(data));
+      if (op === 10) ws.send(JSON.stringify({ op: 2, d: { token: process.env.DISCORD_BOT_TOKEN, intents: GUILDS_E_VOZ, properties: { os: 'linux', browser: 'sorteco', device: 'sorteco' } } }));
+      else if (op === 9) fim(() => reject(new Error('gateway: sessão recusada')));
+      else if (t === 'GUILD_CREATE' && d.id === servidor) {
+        fim(() => (d.unavailable ? reject(new Error('gateway: servidor indisponível')) : resolve(d)));
+      }
+    };
+  });
+}
+
+async function ler(servidor: string): Promise<Servidor> {
+  const gw = await api<{ url: string; session_start_limit: { remaining: number } }>('GET', '/gateway/bot');
+  if (gw.session_start_limit.remaining <= RESERVA) throw new ErroDeUso('Já fiz sorteios demais hoje. Tente de novo amanhã.');
+  try {
+    return await conectar(gw.url, servidor);
+  } catch (erro) {
+    console.warn('Nova tentativa de leitura:', (erro as Error).message);
+    await new Promise((r) => setTimeout(r, 5_500)); // o Discord aceita uma conexão a cada 5 s
+    return conectar(gw.url, servidor);
+  }
+}
+
+const recentes = new Map<string, { ate: number; dados: Promise<Servidor> }>();
+export function lerServidor(servidor: string): Promise<Servidor> {
+  const salvo = recentes.get(servidor);
+  if (salvo && salvo.ate > Date.now()) return salvo.dados;
+  const dados = ler(servidor);
+  recentes.set(servidor, { ate: Date.now() + VALIDADE, dados });
+  dados.catch(() => recentes.delete(servidor));
+  return dados;
+}
+
+/** Aplica a ordem de permissões do Discord: cargos, @everyone, cargos do canal, membro. */
+export function podeVer(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: { permission_overwrites?: { id: string; type: number; allow: string; deny: string }[] }, membro: string, cargos: string[]): boolean {
+  if (membro === s.owner_id) return true;
+  const meus = new Set([s.id, ...cargos]);
+  let p = s.roles.filter((r) => meus.has(r.id)).reduce((t, r) => t | BigInt(r.permissions), 0n);
+  if (p & ADMIN) return true;
+  const regras = canal.permission_overwrites ?? [];
+  const aplicar = (lista: typeof regras) => {
+    p &= ~lista.reduce((t, o) => t | BigInt(o.deny), 0n);
+    p |= lista.reduce((t, o) => t | BigInt(o.allow), 0n);
+  };
+  aplicar(regras.filter((o) => o.id === s.id));
+  aplicar(regras.filter((o) => o.type === 0 && o.id !== s.id && meus.has(o.id)));
+  aplicar(regras.filter((o) => o.type === 1 && o.id === membro));
+  return (p & VER) !== 0n;
+}
+
+/** Calls com pessoas: a de quem pediu primeiro, depois da mais cheia para a mais vazia. */
+export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'> & { user: { id: string } }): Call[] {
+  const bots = new Set(s.members.filter((m) => m.user.bot).map((m) => m.user.id));
+  const eu = membro.user.id;
+  return s.channels
+    .filter((c) => c.type === 2)
+    .map((c) => ({
+      canal: c,
+      id: c.id,
+      nome: c.name ?? 'Call',
+      pessoas: s.voice_states.filter((v) => v.channel_id === c.id && !v.member?.user.bot && !bots.has(v.user_id)).map((v) => v.user_id),
+    }))
+    .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || podeVer(s, c.canal as never, eu, membro.roles)))
+    .sort((a, b) => Number(b.pessoas.includes(eu)) - Number(a.pessoas.includes(eu)) || b.pessoas.length - a.pessoas.length)
+    .map(({ id, nome, pessoas }) => ({ id, nome, pessoas }));
+}
