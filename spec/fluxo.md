@@ -9,7 +9,7 @@ Painel, público no canal
   Call:       [ Sala Geral (6)    v ]
   Quem joga:  [ todos da call     v ]
   Times:      [ 2 times           v ]
-  [ Sortear ]  [ Adicionar por nome ]  [ Nomes dos times ]
+  [ Sortear ]  [ Adicionar por nome ]  [ Nomes dos times ]  [ Cancelar ]
   |
   v
 Resultado, na mesma mensagem
@@ -19,6 +19,7 @@ Resultado, na mesma mensagem
 ```
 
 - **Sortear** transforma o painel no resultado, para não sobrar mensagem no canal.
+- **Cancelar** apaga o painel sem sortear.
 - **Sortear de novo** publica outro resultado e mantém o anterior visível, para ninguém repetir o sorteio em segredo.
 - **Ajustar** abre um novo painel, já preenchido.
 

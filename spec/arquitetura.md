@@ -29,7 +29,7 @@
 
 ## Limites do Discord
 
-- **Conexões:** são 1.000 por dia. Ao passar disso, o Discord troca o token e derruba o bot. Antes de cada leitura, o bot consulta quantas restam e para quando faltam 50.
+- **Conexões:** são 1.000 por dia. Ao passar disso, o Discord troca o token e derruba o bot. Antes de cada leitura, o bot consulta quantas restam e para quando faltam 50. Cada servidor pode fazer cerca de 100 leituras por dia, em uma contagem aproximada, para não gastar as conexões dos outros.
 - **Estado do painel:** cabe em um link de até 2.048 caracteres, o suficiente para uma call de 60 pessoas. Acima do limite, o bot avisa.
 - **Menus:** até 25 opções e 25 seleções.
 - **Janelas:** de 1 a 5 componentes. Por isso, os nomes dos times ficam em um campo só.

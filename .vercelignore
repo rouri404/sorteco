@@ -1,5 +1,4 @@
 spec
 scripts
-tests
 .env*
 .claude

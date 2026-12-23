@@ -12,7 +12,7 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 - A call de quem usou o comando vem primeiro e já selecionada. Depois vêm as outras calls com pessoas, da mais cheia para a mais vazia.
 - Só aparecem calls que quem abriu o painel pode ver. Como o painel é público, os nomes delas ficam visíveis no canal.
 - O menu mostra até 24 calls, mais a opção de não usar nenhuma.
-- Bots não contam como pessoas. Para testes, `PERMITIR_BOTS=true` libera a entrada deles.
+- Bots que estão na call não são marcados sozinhos, mas podem ser escolhidos no menu de membros.
 
 ## Pessoas à parte
 

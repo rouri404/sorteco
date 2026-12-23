@@ -6,7 +6,11 @@ O desenho serve para um servidor ou poucos, por causa do [limite diário de cone
 
 ## Publicação
 
-Todo envio para a `main` no GitHub é publicado na Vercel automaticamente.
+Todo envio para a `main` no GitHub é publicado na Vercel automaticamente. Antes, a Vercel verifica os tipos e executa os testes; se algo falhar, a versão anterior continua no ar.
+
+## Monitoramento
+
+De hora em hora, o GitHub Actions consulta `/saude`, que confere o acesso ao Discord, o endereço do bot e as conexões restantes no dia. Se algo estiver errado, a execução falha e o GitHub avisa por e-mail.
 
 Se o Discord mostrar "O aplicativo não respondeu" em todos os comandos, confira no portal, em **General Information**, se o campo **Interactions Endpoint URL** está vazio. Para preenchê-lo de novo, execute `npm run ligar`.
 

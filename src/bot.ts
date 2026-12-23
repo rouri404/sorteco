@@ -1,4 +1,4 @@
-import { botsPermitidos, callsOcupadas, lerServidor, pessoasNaCall } from './calls.js';
+import { callsOcupadas, lerServidor, pessoasNaCall } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
 import { callNoMenu, participantes, recuperar, type Estado } from './estado.js';
 import { dividir, ErroDeUso, lerNomesLivres, linhas, MAX_TIMES, nomesDosTimes } from './sorteio.js';
@@ -10,14 +10,13 @@ export interface Interacao {
   token: string;
   application_id: string;
   guild_id?: string;
-  member?: { user: { id: string }; roles: string[] };
+  member?: { user: { id: string; username?: string; global_name?: string | null }; nick?: string | null; roles: string[] };
   message?: { embeds: { author?: { url?: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
   data?: {
     name?: string;
     custom_id?: string;
     values?: string[];
     components?: { component?: { value?: string; values?: string[] } }[];
-    resolved?: { users?: Record<string, { bot?: boolean }> };
   };
 }
 type Resposta = { type: number; data?: unknown };
@@ -27,6 +26,7 @@ type Mais = (tarefa: Promise<unknown>) => void;
 const COMANDOS = new Set(['start', 'sortear']);
 const PRIVADA = 64;
 const aviso = (content: string): Resposta => ({ type: 4, data: { content, flags: PRIVADA } });
+const nomeDe = (m: NonNullable<Interacao['member']>) => m.nick ?? m.user.global_name ?? m.user.username ?? 'alguém';
 const estadoDe = (i: Interacao) => recuperar(i.message?.embeds[0]?.author?.url);
 const menuDeCalls = (i: Interacao) => i.message?.components?.flatMap((l) => l.components ?? []).find((c) => c.custom_id === 'call');
 const ehPainel = (i: Interacao) => menuDeCalls(i) !== undefined;
@@ -102,11 +102,14 @@ async function mexer(i: Interacao) {
     case 'sortear': {
       if (e.call) e.naCall = await lerCall(i, e.call); // alguém pode ter entrado ou saído
       nomesDosTimes(e.nomes, e.times);
-      const times = resultado(e, dividir(participantes(e), e.times), i.member!.user.id);
+      const times = resultado(e, dividir(participantes(e), e.times), nomeDe(i.member!));
       // o painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista
       await (ehPainel(i) ? editar(i, times) : publicar(i, times));
       return;
     }
+    case 'cancelar':
+      await api('DELETE', `/webhooks/${i.application_id}/${i.token}/messages/@original`);
+      return;
     case 'ajustar': {
       const calls = callsOcupadas(await lerServidor(i.guild_id!), i.member!);
       const call = calls.find((c) => c.id === e.call);
@@ -125,17 +128,14 @@ async function mexer(i: Interacao) {
       break;
     }
     case 'extras': {
-      const usuarios = i.data.resolved?.users ?? {};
-      const escolhidos = valores.filter((id) => botsPermitidos() || !usuarios[id]?.bot);
       if (callNoMenu(e)) {
         // o menu mostra todo mundo: quem é da call e foi desmarcado não joga
-        e.extras = escolhidos.filter((id) => !e.naCall.includes(id));
-        e.fora = e.naCall.filter((id) => !escolhidos.includes(id));
+        e.extras = valores.filter((id) => !e.naCall.includes(id));
+        e.fora = e.naCall.filter((id) => !valores.includes(id));
       } else {
-        e.extras = escolhidos;
-        e.fora = e.fora.filter((id) => !escolhidos.includes(id)); // adicionar de novo desfaz o "não joga"
+        e.extras = valores;
+        e.fora = e.fora.filter((id) => !valores.includes(id)); // adicionar de novo desfaz o "não joga"
       }
-      if (escolhidos.length < valores.length) recado = 'Bots não entram no sorteio.';
       break;
     }
     case 'times': {

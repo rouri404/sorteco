@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run typecheck && npm test",
+  "outputDirectory": "public",
+  "cleanUrls": true,
   "functions": { "api/interactions.ts": { "maxDuration": 60 } },
-  "rewrites": [{ "source": "/adicionar", "destination": "/api/adicionar" }]
+  "rewrites": [
+    { "source": "/adicionar", "destination": "/api/adicionar" },
+    { "source": "/saude", "destination": "/api/saude" }
+  ]
 }

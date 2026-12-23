@@ -45,7 +45,7 @@ export function painel(e: Estado, opcoes: Opcao[]) {
       linha({ type: 3, custom_id: 'call', placeholder: 'Escolha a call', options: opcoes.map((o) => ({ label: o.label, value: o.value, default: o.value === atual })) }),
       linha({ type: 5, custom_id: 'extras', placeholder: todos ? 'Quem vai jogar' : 'Adicionar membros do servidor', min_values: 0, max_values: 25, default_values: padrao(marcados) }),
       linha({ type: 3, custom_id: 'times', options: Array.from({ length: MAX_TIMES - MIN_TIMES + 1 }, (_, i) => ({ label: `${i + MIN_TIMES} times`, value: String(i + MIN_TIMES), default: i + MIN_TIMES === e.times })) }),
-      linha(botao('sortear', 'Sortear', 3), botao('livres', 'Adicionar por nome', 2), botao('nomes', 'Nomes dos times', 2), ...(todos ? [] : [botao('fora', 'Quem não joga', 2)])),
+      linha(botao('sortear', 'Sortear', 3), botao('livres', 'Adicionar por nome', 2), botao('nomes', 'Nomes dos times', 2), ...(todos ? [] : [botao('fora', 'Quem não joga', 2)]), botao('cancelar', 'Cancelar', 4)),
     ],
   };
 }
@@ -62,8 +62,9 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string) {
     embeds: [{
       author: autor(e),
       color: AMARELO,
-      description: `# Times sorteados!\n${times.join('\n')}\n\nSorteado por <@${quem}>`,
+      description: `# Times sorteados!\n${times.join('\n')}`,
       image: { url: `${site()}resultado.png` },
+      footer: { text: `Sorteado por ${quem}` }, // só o nome: uma menção aqui parece mais um jogador
     }],
     components: [linha(botao('sortear', 'Sortear de novo', 1), botao('ajustar', 'Ajustar', 2))],
   };

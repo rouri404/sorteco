@@ -42,13 +42,28 @@ async function ler(servidor: string): Promise<Servidor> {
   }
 }
 
+const POR_SERVIDOR = 100; // por dia, para um servidor não gastar as conexões de todos
+const DIA = 86_400_000;
+const usos = new Map<string, { desde: number; total: number }>();
+
+/** Contagem aproximada: vive na memória da função, sem banco. */
+export function contarUso(servidor: string, agora = Date.now()): void {
+  const atual = usos.get(servidor);
+  const uso = atual && agora - atual.desde < DIA ? atual : { desde: agora, total: 0 };
+  if (uso.total >= POR_SERVIDOR) throw new ErroDeUso('Este servidor já fez muitos sorteios hoje. Tente de novo mais tarde.');
+  uso.total++;
+  usos.set(servidor, uso);
+}
+
 const recentes = new Map<string, { ate: number; dados: Promise<Servidor> }>();
-export function lerServidor(servidor: string): Promise<Servidor> {
+export async function lerServidor(servidor: string): Promise<Servidor> {
   const salvo = recentes.get(servidor);
   if (salvo && salvo.ate > Date.now()) return salvo.dados;
+  contarUso(servidor);
   const dados = ler(servidor);
   recentes.set(servidor, { ate: Date.now() + VALIDADE, dados });
   dados.catch(() => recentes.delete(servidor));
+  setTimeout(() => recentes.delete(servidor), VALIDADE).unref(); // não guarda dados de membros à toa
   return dados;
 }
 
@@ -69,13 +84,11 @@ export function podeVer(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: {
   return (p & VER) !== 0n;
 }
 
-/** Para testes: com PERMITIR_BOTS=true, bots contam como pessoas. */
-export const botsPermitidos = () => process.env.PERMITIR_BOTS === 'true';
-
+/** Quem está na call, sem os bots: eles só entram no sorteio se alguém os escolher no menu. */
 export function pessoasNaCall(s: Servidor, call: string): string[] {
   const bots = new Set(s.members.filter((m) => m.user.bot).map((m) => m.user.id));
   return s.voice_states
-    .filter((v) => v.channel_id === call && (botsPermitidos() || (!v.member?.user.bot && !bots.has(v.user_id))))
+    .filter((v) => v.channel_id === call && !v.member?.user.bot && !bots.has(v.user_id))
     .map((v) => v.user_id);
 }
 

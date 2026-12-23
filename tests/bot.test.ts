@@ -1,10 +1,11 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { callsOcupadas, podeVer } from '../src/calls.js';
+import { callsOcupadas, contarUso, podeVer } from '../src/calls.js';
 import { assinaturaValida } from '../src/discord.js';
 import { guardar, participantes, recuperar, type Estado } from '../src/estado.js';
 import { dividir, ErroDeUso, lerNomesLivres, nomesDosTimes } from '../src/sorteio.js';
 import { opcoesDeCall, painel, resultado } from '../src/telas.js';
+import { GET as saude } from '../api/saude.js';
 import { responder, type Interacao } from '../src/bot.js';
 
 process.env.SITE_URL = 'https://sorteco.exemplo';
@@ -67,11 +68,6 @@ describe('calls', () => {
     expect(c.map((x) => x.nome)).toEqual(['Pequena', 'Grande']);
     expect(c[0]!.pessoas).toEqual([ID(1)]);
   });
-  it('conta bots só com PERMITIR_BOTS', () => {
-    vi.stubEnv('PERMITIR_BOTS', 'true');
-    expect(callsOcupadas(servidor, membro(1))[0]!.pessoas).toEqual([ID(1), ID(90)]);
-    vi.unstubAllEnvs();
-  });
   it('sem call, ordena pela mais cheia', () => expect(callsOcupadas(servidor, membro(7))[0]!.nome).toBe('Grande'));
   it('respeita cargo, administrador e dono', () => {
     const secreta = servidor.channels[4] as never;
@@ -79,6 +75,24 @@ describe('calls', () => {
     expect(podeVer(servidor, secreta, ID(7), [ID(101)])).toBe(true);
     expect(podeVer(servidor, secreta, ID(7), [ID(102)])).toBe(true);
     expect(podeVer(servidor, secreta, ID(50), [])).toBe(true);
+  });
+});
+
+it('limita as leituras de um servidor sem afetar os outros', () => {
+  for (let i = 0; i < 100; i++) contarUso('a', 1000);
+  expect(() => contarUso('a', 2000)).toThrow(ErroDeUso);
+  expect(() => contarUso('b', 2000)).not.toThrow();
+  expect(() => contarUso('a', 1000 + 86_400_000)).not.toThrow();
+});
+
+describe('saúde', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const com = (endereco: string | null, restantes: number) => vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(url.endsWith('/gateway/bot') ? { session_start_limit: { remaining: restantes } } : { interactions_endpoint_url: endereco }));
+  it('aprova só com endereço certo e conexões de sobra', async () => {
+    com('https://sorteco.exemplo/api/interactions', 900); expect((await saude()).status).toBe(200);
+    com(null, 900); expect(await (await saude()).json()).toMatchObject({ ok: false, endereco: false });
+    com('https://sorteco.exemplo/api/interactions', 100); expect((await saude()).status).toBe(503);
   });
 });
 
@@ -98,7 +112,7 @@ describe('interações', () => {
     chamadas.length = 0; callDoVisitante = null;
     vi.stubGlobal('fetch', async (url: string, o: RequestInit) => {
       if (url.includes('/voice-states/')) return callDoVisitante ? Response.json({ channel_id: callDoVisitante }) : new Response('{}', { status: 404 });
-      chamadas.push({ metodo: o.method!, url, corpo: JSON.parse(String(o.body)) });
+      chamadas.push({ metodo: o.method!, url, corpo: o.body ? JSON.parse(String(o.body)) : undefined });
       return Response.json({});
     });
   });
@@ -124,6 +138,24 @@ describe('interações', () => {
     expect(chamadas[0]!.corpo.allowed_mentions).toEqual({ parse: [] });
     expect(chamadas[0]!.corpo.embeds[0].description.match(/^## /gm)).toHaveLength(2);
   });
+  it('cancelar apaga o painel, mas só para quem pode mexer', async () => {
+    await agir(base, { data: { custom_id: 'cancelar' } });
+    expect(chamadas).toMatchObject([{ metodo: 'DELETE', url: expect.stringContaining('/messages/@original') }]);
+    chamadas.length = 0;
+    await agir(base, { data: { custom_id: 'cancelar' } }, 2);
+    expect(chamadas.map((c) => c.metodo)).toEqual(['POST']);
+  });
+  it('nenhuma linha passa de 5 botões', () => {
+    const cheia = painel({ ...base, naCall: Array.from({ length: 30 }, (_, n) => ID(n)) }, []);
+    expect(Math.max(...cheia.components.map((l) => l.components.length))).toBeLessThanOrEqual(5);
+  });
+  it('diz quem sorteou no rodapé, sem menção', async () => {
+    const m = { user: { id: ID(1), username: 'ana', global_name: 'Ana' }, roles: [] };
+    await agir({ ...base, livres: ['X', 'Y'] }, { data: { custom_id: 'sortear' }, member: { ...m, nick: 'Aninha' } });
+    await agir({ ...base, livres: ['X', 'Y'] }, { data: { custom_id: 'sortear' }, member: m });
+    expect(chamadas.map((c) => c.corpo.embeds[0].footer.text)).toEqual(['Sorteado por Aninha', 'Sorteado por Ana']);
+    expect(chamadas[0]!.corpo.embeds[0].description).not.toContain('Sorteado');
+  });
   it('sortear de novo publica outro e não mexe no anterior', async () => {
     const e = { ...base, livres: ['Ana', 'Bia'] };
     await agir(e, { data: { custom_id: 'sortear' }, message: resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)) as never });
@@ -131,7 +163,7 @@ describe('interações', () => {
   });
   it('muda times, membros, nomes livres e quem não joga', async () => {
     await agir(base, { data: { custom_id: 'times', values: ['5'] } }); expect(estadoFinal().times).toBe(5); chamadas.length = 0;
-    await agir(base, { data: { custom_id: 'extras', values: [ID(3), ID(4)], resolved: { users: { [ID(4)]: { bot: true } } } } }); expect(estadoFinal().extras).toEqual([ID(3)]); chamadas.length = 0;
+    await agir(base, { data: { custom_id: 'extras', values: [ID(3), ID(4)] } }); expect(estadoFinal().extras).toEqual([ID(3), ID(4)]); chamadas.length = 0;
     await agir(base, { type: 5, data: { custom_id: 'livres', components: [{ component: { value: 'Ana\nBia' } }] } }); expect(estadoFinal().livres).toEqual(['Ana', 'Bia']); chamadas.length = 0;
     await agir({ ...base, extras: [ID(3)] }, { type: 5, data: { custom_id: 'fora', components: [{ component: { values: [ID(3)] } }] } }); expect(estadoFinal()).toMatchObject({ extras: [], fora: [ID(3)] });
   });
