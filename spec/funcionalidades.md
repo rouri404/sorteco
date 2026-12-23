@@ -1,0 +1,38 @@
+# Funcionalidades
+
+O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos cliques e sem digitar a lista de nomes.
+
+## Comandos
+
+- `/start` abre o painel de sorteio.
+- `/sortear` faz o mesmo. Para quem usa o Discord em inglês, aparece como `/draw`.
+
+## Escolha da call
+
+- A call de quem usou o comando vem primeiro e já selecionada. Depois vêm as outras calls com pessoas, da mais cheia para a mais vazia.
+- Só aparecem calls que quem abriu o painel pode ver. Como o painel é público, os nomes delas ficam visíveis no canal.
+- O menu mostra até 24 calls, mais a opção de não usar nenhuma.
+- Bots não contam como pessoas. Para testes, `PERMITIR_BOTS=true` libera a entrada deles.
+
+## Pessoas à parte
+
+- Dá para adicionar até 25 membros do servidor, por um menu, e até 25 nomes livres, um por linha.
+- Quem já está na call não entra duas vezes. Nomes livres repetidos, sem diferenciar maiúsculas, entram uma vez só.
+- **Quem não joga** tira do sorteio alguém que está na call.
+
+## Times
+
+- São de 2 a 10 times, com 2 como padrão. É preciso ter pelo menos uma pessoa por time.
+- O nome padrão é Time 1, Time 2, Time 3...
+- Os nomes são digitados um por linha, e os que faltarem recebem o padrão. Com 3 times e só "Lobos" digitado, o resultado é Lobos, Time 2 e Time 3.
+- Cada nome tem até 50 caracteres e não pode se repetir.
+
+## Sorteio
+
+- Todas as divisões têm a mesma chance.
+- Se a conta não fechar, os times diferem em no máximo 1 pessoa. Quem fica com uma pessoa a mais também é sorteado.
+- O resultado mostra os membros como menção, sem notificar ninguém, e diz quem sorteou.
+
+## Quem pode mexer
+
+Quem abriu o painel e qualquer pessoa que esteja na call selecionada. Os demais recebem um aviso que só eles veem.

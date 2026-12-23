@@ -1,14 +1,122 @@
 <!doctype html>
 <html lang="pt-BR">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sorteco</title>
-<link rel="icon" href="/avatar.png">
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; padding: 24px; box-sizing: border-box; text-align: center; font: 18px/1.5 system-ui, sans-serif; background: #6cc8f0; color: #17133a }
-  img { width: 200px; border-radius: 50% } h1 { margin: 16px 0 0 } p { margin: 8px 0; max-width: 34ch }
-</style>
-<img src="/avatar.png" alt="Mascote do Sorteco, um robô com cabeça de dado" width="200" height="200">
-<h1>Sorteco</h1>
-<p>Sorteio times com quem está na sua call do Discord. No servidor, use <b>/start</b>.</p>
+<title>Sorteco: sorteio de times para a sua call do Discord</title>
+<meta name="description" content="O Sorteco é um bot de Discord que divide em times quem está na call. Teste o sorteio aqui na página.">
+<meta name="theme-color" content="#ffc21a">
+<link rel="icon" type="image/png" href="avatar.png">
+<link rel="preload" href="fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script src="sorteio.js" type="module"></script>
+</head>
+<body>
+<a class="pular" href="#sorteio">Pular para o sorteio</a>
+
+<header class="topo">
+  <a class="marca" href="./">
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="8" fill="#fff"/><g fill="#1e1640"><circle cx="9" cy="9" r="2.6"/><circle cx="19" cy="9" r="2.6"/><circle cx="14" cy="14" r="2.6"/><circle cx="9" cy="19" r="2.6"/><circle cx="19" cy="19" r="2.6"/></g></svg>
+    Sorteco
+  </a>
+  <nav aria-label="Nesta página"><a href="#discord">No Discord</a><a href="#regras">Regras</a></nav>
+</header>
+
+<main>
+<section class="abre" aria-labelledby="titulo">
+  <h1 id="titulo"><span class="a">Quem joga </span><span class="b">com quem?</span></h1>
+  <div class="mascote">
+    <img src="img/mascote.webp" srcset="img/mascote-720.webp 720w, img/mascote.webp 1200w" sizes="(max-width: 860px) 440px, 780px" width="1200" height="1200" fetchpriority="high"
+      alt="O Sorteco, um robô com cabeça de dado, pulando e piscando. Metade do corpo é coral e metade é amarela.">
+  </div>
+  <div class="lado a">
+    <p>O Sorteco é um bot de Discord que divide em times quem está na call</p>
+    <a class="botao" href="#sorteio">Sortear nesta página</a>
+  </div>
+  <div class="lado b">
+    <p>No servidor, basta usar <kbd>/start</kbd> e clicar em Sortear</p>
+    <a class="texto" href="#discord">Ver como funciona</a>
+  </div>
+</section>
+
+<section class="sorteio" id="sorteio" tabindex="-1" aria-labelledby="t-sorteio">
+  <h2 id="t-sorteio">Já tem a lista? Sorteie agora</h2>
+  <div class="mesa">
+    <form id="form" novalidate>
+      <label for="nomes">Quem vai jogar <small>Um nome por linha</small></label>
+      <textarea id="nomes" rows="8" spellcheck="false" autocomplete="off" aria-describedby="recado">Ana
+Bia
+Caio
+Duda
+Edu
+Fê
+Zeca</textarea>
+
+      <div class="linha">
+        <label for="times" id="l-times">Quantos times</label>
+        <div class="passo">
+          <button type="button" id="menos" aria-label="Um time a menos">−</button>
+          <input id="times" type="number" inputmode="numeric" min="2" max="10" value="2" required>
+          <button type="button" id="mais" aria-label="Um time a mais">+</button>
+        </div>
+      </div>
+
+      <label for="equipes">Nome dos times <small>Opcional, um por linha</small></label>
+      <textarea id="equipes" rows="2" spellcheck="false" autocomplete="off" placeholder="Time 1&#10;Time 2" aria-describedby="recado"></textarea>
+
+      <button class="botao" id="sortear">Sortear</button>
+      <p class="recado" id="recado" role="status"></p>
+    </form>
+    <div class="arena" id="arena" aria-label="Resultado do sorteio" role="region"><noscript><p>O sorteio nesta página precisa de JavaScript.</p></noscript></div>
+  </div>
+</section>
+
+<section class="discord" id="discord" aria-labelledby="t-discord">
+  <div class="passos">
+    <h2 id="t-discord">No Discord, a lista já vem pronta</h2>
+    <ol>
+      <li><h3>Use <kbd>/start</kbd> em um canal de texto</h3><p>Se você estiver em uma call, ela já vem escolhida, com todo mundo na lista. Bots ficam de fora.</p></li>
+      <li><h3>Acerte quem joga</h3><p>Adicione membros do servidor ou nomes livres, tire quem só vai assistir e escolha quantos times quer. Quem está na call também pode mexer.</p></li>
+      <li><h3>Clique em Sortear</h3><p>O painel vira o resultado, e todo mundo no canal vê os times.</p></li>
+    </ol>
+  </div>
+  <figure>
+    <div class="msg">
+      <img src="avatar.png" width="40" height="40" alt="">
+      <div>
+        <p class="quem"><b>Sorteco</b> <span>APP</span></p>
+        <div class="cartao">
+          <p class="t">Bora sortear os times?</p>
+          <p><b>7 pessoas no sorteio</b><br><i>@Ana</i>, <i>@Bia</i>, <i>@Caio</i>, <i>@Duda</i>, <i>@Edu</i>, <i>@Fê</i>, Primo do Caio</p>
+          <p><b>Times</b><br>Lobos, Time 2</p>
+          <p class="pe">Quem abriu o painel e quem está na call podem mexer.</p>
+        </div>
+        <div class="menu">Sala geral (6)</div>
+        <div class="menu vazio">Adicionar membros do servidor</div>
+        <div class="menu">2 times</div>
+        <div class="acoes"><span class="verde">Sortear</span><span>Nome livre</span><span>Nomes dos times</span><span>Quem não joga</span></div>
+      </div>
+    </div>
+    <figcaption>O painel que o <kbd>/start</kbd> abre, com nomes de exemplo</figcaption>
+  </figure>
+</section>
+
+<section class="regras" id="regras" aria-labelledby="t-regras">
+  <h2 id="t-regras">As seis faces do sorteio</h2>
+  <ol id="faces">
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="32" cy="32" r="7"/></svg><div><h3>Um sorteio sem favoritos</h3><p>Todo mundo tem a mesma chance de cair em cada time.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="19" r="6"/></svg><div><h3>Dois times, ou até dez</h3><p>Dois é o padrão. Só precisa de pelo menos uma pessoa para cada time.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="46" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="46" cy="18" r="6"/></svg><div><h3>Três jeitos de entrar</h3><p>Estar na call, ser adicionado como membro do servidor ou ter o nome escrito à mão.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="19" r="6"/><circle cx="45" cy="19" r="6"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="45" r="6"/></svg><div><h3>Quatro de um lado, três do outro</h3><p>Se a conta não fecha, a diferença entre os times é de uma pessoa, nunca mais.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="18" r="6"/><circle cx="46" cy="18" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="18" cy="46" r="6"/><circle cx="46" cy="46" r="6"/></svg><div><h3>Cinco minutos depois, chegou mais um</h3><p>Sortear de novo olha a call outra vez e inclui quem entrou. O resultado anterior continua no canal.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="16" r="6"/><circle cx="19" cy="32" r="6"/><circle cx="19" cy="48" r="6"/><circle cx="45" cy="16" r="6"/><circle cx="45" cy="32" r="6"/><circle cx="45" cy="48" r="6"/></svg><div><h3>Seis nomes marcados, zero notificações</h3><p>O resultado mostra quem é quem sem apitar no celular de ninguém.</p></div></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <p>Por enquanto, o Sorteco funciona em um servidor só. A instalação em outros servidores ainda não está aberta.</p>
+  <img src="img/dado-1.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-0.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-2.webp" width="210" height="190" alt="" loading="lazy">
+</footer>
+</body>
 </html>
