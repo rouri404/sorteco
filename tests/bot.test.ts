@@ -135,6 +135,20 @@ describe('interações', () => {
     await agir(base, { type: 5, data: { custom_id: 'livres', components: [{ component: { value: 'Ana\nBia' } }] } }); expect(estadoFinal().livres).toEqual(['Ana', 'Bia']); chamadas.length = 0;
     await agir({ ...base, extras: [ID(3)] }, { type: 5, data: { custom_id: 'fora', components: [{ component: { values: [ID(3)] } }] } }); expect(estadoFinal()).toMatchObject({ extras: [], fora: [ID(3)] });
   });
+  it('traz a call marcada no menu, e desmarcar tira do sorteio', async () => {
+    const e = { ...base, call: ID(10), naCall: [ID(1), ID(2), ID(3)], extras: [ID(4)] };
+    const menu = (x: Estado) => (painel(x, []).components[1] as any).components[0].default_values.map((d: any) => d.id);
+    expect(menu(e)).toEqual([ID(1), ID(2), ID(3), ID(4)]);
+    await agir(e, { data: { custom_id: 'extras', values: [ID(1), ID(3), ID(5)] } });
+    expect(estadoFinal()).toMatchObject({ extras: [ID(5)], fora: [ID(2)] });
+    expect(menu(estadoFinal())).toEqual([ID(1), ID(3), ID(5)]);
+  });
+  it('em call com mais de 25, o menu só adiciona e aparece "Quem não joga"', async () => {
+    const e = { ...base, call: ID(10), naCall: Array.from({ length: 30 }, (_, n) => ID(n + 1)) };
+    expect(JSON.stringify(painel(e, []))).toContain('Quem não joga');
+    await agir(e, { data: { custom_id: 'extras', values: [ID(50)] } });
+    expect(estadoFinal()).toMatchObject({ extras: [ID(50)], fora: [] });
+  });
   it('barra quem está fora da call e libera quem está nela', async () => {
     const e = { ...base, call: ID(10), naCall: [ID(1)] };
     await agir(e, { data: { custom_id: 'times', values: ['3'] } }, 2);

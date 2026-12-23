@@ -14,9 +14,12 @@ A cabeça é um dado arredondado, com uma tela no lugar do rosto e uma antena de
 
 ## Arquivos
 
+- `assets/logo.svg`: a cabeça do Sorteco ao lado do nome. Em fundo escuro, use `assets/logo-fundo-escuro.svg`.
+- `assets/logo-simbolo.svg`: só a cabeça, usada como ícone da aba do site.
 - `assets/avatar.png`: 1024 x 1024, pronto para enviar ao Discord.
 - `assets/banner.png`: 2040 x 720, para o perfil do bot. Uma máquina de garra escolhe o próximo dado entre o time coral e o amarelo. O canto inferior esquerdo fica livre para o avatar.
 - `assets/banner.py`: script que gera o banner.
+- `../public/resultado.png`: 1200 x 300, sem fundo, para o cartão de resultado. Um dado coral e um amarelo em um cabo de guerra. É gerada por `assets/resultado.py`.
 - `assets/mascote.png`: o personagem com fundo transparente.
 - `assets/sorteco.blend`: modelo 3D editável no Blender 5.2.
 - `assets/sorteco.py`: script que gera o modelo e as imagens, renderizando na placa de vídeo.
@@ -25,7 +28,9 @@ A cabeça é um dado arredondado, com uma tela no lugar do rosto e uma antena de
 
 | Cor | Código |
 | --- | --- |
-| Azul (fundo) | `#6CC8F0` |
+| Roxo (fundo do site) | `#37237C` e `#2A1A62` |
+| Lilás (seções do site) | `#E4DCFF` |
+| Azul (fundo do avatar) | `#6CC8F0` |
 | Coral (time 1) | `#FF5A4C` |
 | Amarelo (time 2) | `#FFC21A` |
 | Verde-menta (rosto) | `#5CF7D0` |

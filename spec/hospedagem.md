@@ -4,6 +4,12 @@ O bot roda em funções da Vercel, no plano Hobby (grátis), no endereço defini
 
 O desenho serve para um servidor ou poucos, por causa do [limite diário de conexões](arquitetura.md#limites-do-discord). Se o bot crescer, um processo sempre ligado passa a ser a melhor opção.
 
+## Publicação
+
+Todo envio para a `main` no GitHub é publicado na Vercel automaticamente.
+
+Se o Discord mostrar "O aplicativo não respondeu" em todos os comandos, confira no portal, em **General Information**, se o campo **Interactions Endpoint URL** está vazio. Para preenchê-lo de novo, execute `npm run ligar`.
+
 ## Plano B
 
 O Vercel Daemons (beta) mantém um processo sempre ligado. No Hobby, a cota de 420 GB-hora acaba em cerca de 17 dias com 1 GiB. Seria preciso ligá-lo até 13 horas por dia ou usar o plano Pro.
@@ -12,4 +18,4 @@ Fontes, consultadas em 22/12/2026: [limites das funções](https://vercel.com/do
 
 ## Instalação em servidores
 
-O bot começa em um único servidor, onde os comandos são registrados. Os sorteios já são separados por servidor, para abrir a outros depois.
+Qualquer pessoa que gerencie um servidor pode adicionar o bot por `/adicionar`, no site. A única permissão pedida é a de ver canais. Os sorteios são separados por servidor, mas o limite diário de conexões é um só para todos.

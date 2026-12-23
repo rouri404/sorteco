@@ -1,5 +1,5 @@
 import type { Call } from './calls.js';
-import { guardar, participantes, site, type Estado, type Pessoa } from './estado.js';
+import { callNoMenu, guardar, participantes, site, type Estado, type Pessoa } from './estado.js';
 import { MAX_TIMES, MIN_TIMES, nomesDosTimes } from './sorteio.js';
 
 const CORAL = 0xff5a4c;
@@ -11,7 +11,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 export const escapar = (s: string) => s.replace(/[\\*_~`|<>[\]()#@:]/g, '\\$&');
 const mostrar = (p: Pessoa) => ('id' in p ? `<@${p.id}>` : escapar(p.nome));
 const cortar = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const autor = (e: Estado) => ({ name: 'Sorteco', url: guardar(e), icon_url: `${site()}avatar.png` });
+const autor = (e: Estado) => ({ name: 'Sorteco', url: guardar(e), icon_url: `${site()}sorteco.png` });
 const linha = (...components: object[]) => ({ type: 1, components });
 const botao = (custom_id: string, label: string, style: number) => ({ type: 2, custom_id, label, style });
 const padrao = (ids: string[]) => ids.map((id) => ({ id, type: 'user' }));
@@ -29,6 +29,8 @@ export function painel(e: Estado, opcoes: Opcao[]) {
   const lista = pessoas.length ? pessoas.map(mostrar).join(', ') : 'Ninguém ainda. Escolha uma call ou adicione pessoas.';
   const fora = e.fora.length ? `\n\n**Não vão jogar:** ${e.fora.map((id) => `<@${id}>`).join(', ')}` : '';
   const atual = e.call ?? SEM_CALL;
+  const todos = callNoMenu(e);
+  const marcados = todos ? pessoas.flatMap((p) => ('id' in p ? [p.id] : [])) : e.extras;
   return {
     allowed_mentions: { parse: [] },
     embeds: [{
@@ -37,13 +39,13 @@ export function painel(e: Estado, opcoes: Opcao[]) {
       color: CORAL,
       description: cortar(`**${plural(pessoas.length)} no sorteio**\n${lista}${fora}`, 4000),
       fields: [{ name: 'Times', value: nomes.map(escapar).join(', ') }],
-      footer: { text: 'Quem abriu o painel e quem está na call podem mexer.' },
+      footer: { text: 'Alguém não está no servidor? Use Adicionar por nome.\nQuem abriu o painel e quem está na call podem mexer.' },
     }],
     components: [
       linha({ type: 3, custom_id: 'call', placeholder: 'Escolha a call', options: opcoes.map((o) => ({ label: o.label, value: o.value, default: o.value === atual })) }),
-      linha({ type: 5, custom_id: 'extras', placeholder: 'Adicionar membros do servidor', min_values: 0, max_values: 25, default_values: padrao(e.extras) }),
+      linha({ type: 5, custom_id: 'extras', placeholder: todos ? 'Quem vai jogar' : 'Adicionar membros do servidor', min_values: 0, max_values: 25, default_values: padrao(marcados) }),
       linha({ type: 3, custom_id: 'times', options: Array.from({ length: MAX_TIMES - MIN_TIMES + 1 }, (_, i) => ({ label: `${i + MIN_TIMES} times`, value: String(i + MIN_TIMES), default: i + MIN_TIMES === e.times })) }),
-      linha(botao('sortear', 'Sortear', 3), botao('livres', 'Nome livre', 2), botao('nomes', 'Nomes dos times', 2), botao('fora', 'Quem não joga', 2)),
+      linha(botao('sortear', 'Sortear', 3), botao('livres', 'Adicionar por nome', 2), botao('nomes', 'Nomes dos times', 2), ...(todos ? [] : [botao('fora', 'Quem não joga', 2)])),
     ],
   };
 }
@@ -61,7 +63,7 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string) {
       author: autor(e),
       color: AMARELO,
       description: `# Times sorteados!\n${times.join('\n')}\n\nSorteado por <@${quem}>`,
-      image: { url: `${site()}times.jpg` },
+      image: { url: `${site()}resultado.png` },
     }],
     components: [linha(botao('sortear', 'Sortear de novo', 1), botao('ajustar', 'Ajustar', 2))],
   };
@@ -71,10 +73,10 @@ const janela = (custom_id: string, title: string, label: string, description: st
   ({ custom_id, title, components: [{ type: 18, label, description, component }] });
 
 export const janelas = {
-  livres: (e: Estado) => janela('livres', 'Nomes livres', 'Quem mais vai jogar?', 'Um nome por linha. Apague a linha para tirar alguém.',
+  livres: (e: Estado) => janela('livres', 'Adicionar por nome', 'Quem mais vai jogar?', 'Para quem não está no servidor. Um nome por linha; apague a linha para tirar.',
     { type: 4, custom_id: 'valor', style: 2, required: false, max_length: 1000, value: e.livres.join('\n'), placeholder: 'Primo do Caio\nAna' }),
   nomes: (e: Estado) => janela('nomes', 'Nomes dos times', 'Como os times se chamam?', 'Um por linha. Os que faltarem viram Time 1, Time 2...',
     { type: 4, custom_id: 'valor', style: 2, required: false, max_length: 600, value: e.nomes.join('\n'), placeholder: 'Lobos\nCorujas' }),
-  fora: (e: Estado) => janela('fora', 'Quem não joga', 'Quem fica fora deste sorteio?', 'Para tirar um nome livre, use o botão Nome livre.',
+  fora: (e: Estado) => janela('fora', 'Quem não joga', 'Quem fica fora deste sorteio?', 'Para tirar um nome livre, use Adicionar por nome.',
     { type: 5, custom_id: 'valor', required: false, min_values: 0, max_values: 25, default_values: padrao(e.fora) }),
 };

@@ -7,7 +7,7 @@
 Bot de Discord que sorteia times entre as pessoas de uma call.<br>
 Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal.
 
-[Site](https://sorteco.cotoo.dev) · [Quick Start](#quick-start) · [Documentação](#documentação)
+**[Adicionar ao Discord](https://sorteco.cotoo.dev/adicionar)** · [Site](https://sorteco.cotoo.dev) · [Quick Start](#quick-start) · [Documentação](#documentação)
 
 </div>
 
@@ -28,11 +28,11 @@ npm install
 cp .env.example .env
 ```
 
-Preencha o `.env`, que explica onde encontrar cada valor. Cadastre `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY` e `SITE_URL` também na Vercel, em produção. Depois, publique e conecte o bot:
+Preencha o `.env`, que explica onde encontrar cada valor. Cadastre `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY` e `SITE_URL` também na Vercel, em produção. Depois, publique e conecte o bot:
 
 ```bash
 npx vercel@latest deploy --prod
-npm run registrar   # cria os comandos no servidor
+npm run registrar   # cria os comandos no Discord
 npm run ligar       # conecta o Discord ao bot
 ```
 

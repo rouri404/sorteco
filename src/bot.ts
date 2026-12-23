@@ -1,6 +1,6 @@
 import { botsPermitidos, callsOcupadas, lerServidor, pessoasNaCall } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
-import { participantes, recuperar, type Estado } from './estado.js';
+import { callNoMenu, participantes, recuperar, type Estado } from './estado.js';
 import { dividir, ErroDeUso, lerNomesLivres, linhas, MAX_TIMES, nomesDosTimes } from './sorteio.js';
 import { janelas, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
 
@@ -126,9 +126,16 @@ async function mexer(i: Interacao) {
     }
     case 'extras': {
       const usuarios = i.data.resolved?.users ?? {};
-      e.extras = valores.filter((id) => botsPermitidos() || !usuarios[id]?.bot);
-      e.fora = e.fora.filter((id) => !e.extras.includes(id)); // adicionar de novo desfaz o "não joga"
-      if (e.extras.length < valores.length) recado = 'Bots não entram no sorteio.';
+      const escolhidos = valores.filter((id) => botsPermitidos() || !usuarios[id]?.bot);
+      if (callNoMenu(e)) {
+        // o menu mostra todo mundo: quem é da call e foi desmarcado não joga
+        e.extras = escolhidos.filter((id) => !e.naCall.includes(id));
+        e.fora = e.naCall.filter((id) => !escolhidos.includes(id));
+      } else {
+        e.extras = escolhidos;
+        e.fora = e.fora.filter((id) => !escolhidos.includes(id)); // adicionar de novo desfaz o "não joga"
+      }
+      if (escolhidos.length < valores.length) recado = 'Bots não entram no sorteio.';
       break;
     }
     case 'times': {

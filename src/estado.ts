@@ -43,6 +43,11 @@ export function recuperar(url: string | undefined): Estado {
   return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes };
 }
 
+const MAX_NO_MENU = 25; // limite do Discord
+
+/** O menu de membros traz a call inteira marcada, se couber. Senão, traz só os adicionados à parte. */
+export const callNoMenu = (e: Estado) => new Set([...e.naCall, ...e.extras]).size <= MAX_NO_MENU;
+
 export type Pessoa = { id: string } | { nome: string };
 
 export function participantes(e: Estado): Pessoa[] {

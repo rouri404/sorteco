@@ -7,9 +7,9 @@
 Painel, público no canal
   Participantes (7): Ana, Bia, Caio, Duda, Edu, Fê, Primo do Caio
   Call:       [ Sala Geral (6)    v ]
-  Adicionar:  [ Escolher membros  v ]
+  Quem joga:  [ todos da call     v ]
   Times:      [ 2 times           v ]
-  [ Sortear ]  [ Nome livre ]  [ Nomes dos times ]  [ Quem não joga ]
+  [ Sortear ]  [ Adicionar por nome ]  [ Nomes dos times ]
   |
   v
 Resultado, na mesma mensagem

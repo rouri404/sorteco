@@ -16,9 +16,10 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 
 ## Pessoas à parte
 
-- Dá para adicionar até 25 membros do servidor, por um menu, e até 25 nomes livres, um por linha.
+- O menu de membros já traz marcado todo mundo que está na call. Desmarcar alguém tira a pessoa do sorteio, e dá para marcar quem não está na call.
+- O Discord limita esse menu a 25 pessoas. Em calls maiores, ele serve só para adicionar, e o botão **Quem não joga** serve para tirar.
+- **Adicionar por nome** inclui quem não está no servidor: até 25 nomes livres, um por linha.
 - Quem já está na call não entra duas vezes. Nomes livres repetidos, sem diferenciar maiúsculas, entram uma vez só.
-- **Quem não joga** tira do sorteio alguém que está na call.
 
 ## Times
 
