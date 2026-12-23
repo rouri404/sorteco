@@ -48,20 +48,22 @@ export function painel(e: Estado, opcoes: Opcao[]) {
   };
 }
 
+/** Títulos do Markdown deixam times e nomes grandes; com muita gente, os nomes voltam ao tamanho normal. */
+const MUITA_GENTE = 30;
+
 export function resultado(e: Estado, grupos: Pessoa[][], quem: string) {
   const nomes = nomesDosTimes(e.nomes, e.times);
-  const campos = grupos.map((g, i) => ({ name: `${escapar(nomes[i]!)} (${g.length})`, value: g.map(mostrar).join('\n'), inline: true }));
-  const cabe = campos.every((c) => c.value.length <= 1024);
+  const grande = grupos.flat().length <= MUITA_GENTE ? '### ' : '';
+  const times = grupos.map((g, i) => `## ${escapar(nomes[i]!)} (${g.length})\n${grande}${g.map(mostrar).join(' • ')}`);
   return {
     allowed_mentions: { parse: [] },
     embeds: [{
       author: autor(e),
-      title: 'Times sorteados!',
       color: AMARELO,
-      description: `Sorteado por <@${quem}>${cabe ? '' : grupos.map((g, i) => `\n\n**${escapar(nomes[i]!)} (${g.length})**\n${g.map(mostrar).join(', ')}`).join('')}`,
-      ...(cabe ? { fields: campos } : {}),
+      description: `# Times sorteados!\n${times.join('\n')}\n\nSorteado por <@${quem}>`,
+      image: { url: `${site()}times.jpg` },
     }],
-    components: [linha(botao('sortear', 'Sortear de novo', 1))],
+    components: [linha(botao('sortear', 'Sortear de novo', 1), botao('ajustar', 'Ajustar', 2))],
   };
 }
 

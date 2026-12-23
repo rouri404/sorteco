@@ -1,4 +1,4 @@
-import { callsOcupadas, lerServidor } from './calls.js';
+import { botsPermitidos, callsOcupadas, lerServidor, pessoasNaCall } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
 import { participantes, recuperar, type Estado } from './estado.js';
 import { dividir, ErroDeUso, lerNomesLivres, linhas, MAX_TIMES, nomesDosTimes } from './sorteio.js';
@@ -23,18 +23,21 @@ export interface Interacao {
 type Resposta = { type: number; data?: unknown };
 type Mais = (tarefa: Promise<unknown>) => void;
 
+/** Todos abrem o mesmo painel. Registrados em scripts/registrar-comando.mjs. */
+const COMANDOS = new Set(['start', 'sortear']);
 const PRIVADA = 64;
 const aviso = (content: string): Resposta => ({ type: 4, data: { content, flags: PRIVADA } });
 const estadoDe = (i: Interacao) => recuperar(i.message?.embeds[0]?.author?.url);
-const opcoesDe = (i: Interacao) =>
-  i.message?.components?.flatMap((l) => l.components ?? []).find((c) => c.custom_id === 'call')?.options ?? opcoesDeCall([]);
+const menuDeCalls = (i: Interacao) => i.message?.components?.flatMap((l) => l.components ?? []).find((c) => c.custom_id === 'call');
+const ehPainel = (i: Interacao) => menuDeCalls(i) !== undefined;
+const opcoesDe = (i: Interacao) => menuDeCalls(i)?.options ?? opcoesDeCall([]);
 
 /** Responde na hora (o Discord dá 3 s) e deixa o trabalho demorado para `mais`. */
 export function responder(i: Interacao, mais: Mais): Resposta {
   if (i.type === 1) return { type: 1 };
   if (!i.guild_id || !i.member) return aviso('Eu só funciono dentro de um servidor.');
   try {
-    if (i.type === 2 && i.data?.name === 'start') {
+    if (i.type === 2 && COMANDOS.has(i.data?.name ?? '')) {
       mais(comAviso(i, () => abrir(i)));
       return { type: 5 };
     }
@@ -86,11 +89,7 @@ async function conferirAcesso(i: Interacao, e: Estado) {
   throw new ErroDeUso('Só quem abriu o painel ou está na call escolhida pode mexer aqui. Use **/start** para abrir o seu.');
 }
 
-async function lerCall(i: Interacao, id: string): Promise<string[]> {
-  const s = await lerServidor(i.guild_id!);
-  const bots = new Set(s.members.filter((m) => m.user.bot).map((m) => m.user.id));
-  return s.voice_states.filter((v) => v.channel_id === id && !v.member?.user.bot && !bots.has(v.user_id)).map((v) => v.user_id);
-}
+const lerCall = async (i: Interacao, id: string) => pessoasNaCall(await lerServidor(i.guild_id!), id);
 
 async function mexer(i: Interacao) {
   const e = estadoDe(i);
@@ -103,7 +102,17 @@ async function mexer(i: Interacao) {
     case 'sortear': {
       if (e.call) e.naCall = await lerCall(i, e.call); // alguém pode ter entrado ou saído
       nomesDosTimes(e.nomes, e.times);
-      await publicar(i, resultado(e, dividir(participantes(e), e.times), i.member!.user.id));
+      const times = resultado(e, dividir(participantes(e), e.times), i.member!.user.id);
+      // o painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista
+      await (ehPainel(i) ? editar(i, times) : publicar(i, times));
+      return;
+    }
+    case 'ajustar': {
+      const calls = callsOcupadas(await lerServidor(i.guild_id!), i.member!);
+      const call = calls.find((c) => c.id === e.call);
+      e.call = call?.id ?? null;
+      e.naCall = call?.pessoas ?? [];
+      await publicar(i, painel(e, opcoesDeCall(calls)));
       return;
     }
     case 'call': {
@@ -117,7 +126,7 @@ async function mexer(i: Interacao) {
     }
     case 'extras': {
       const usuarios = i.data.resolved?.users ?? {};
-      e.extras = valores.filter((id) => !usuarios[id]?.bot);
+      e.extras = valores.filter((id) => botsPermitidos() || !usuarios[id]?.bot);
       e.fora = e.fora.filter((id) => !e.extras.includes(id)); // adicionar de novo desfaz o "não joga"
       if (e.extras.length < valores.length) recado = 'Bots não entram no sorteio.';
       break;

@@ -69,9 +69,18 @@ export function podeVer(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: {
   return (p & VER) !== 0n;
 }
 
+/** Para testes: com PERMITIR_BOTS=true, bots contam como pessoas. */
+export const botsPermitidos = () => process.env.PERMITIR_BOTS === 'true';
+
+export function pessoasNaCall(s: Servidor, call: string): string[] {
+  const bots = new Set(s.members.filter((m) => m.user.bot).map((m) => m.user.id));
+  return s.voice_states
+    .filter((v) => v.channel_id === call && (botsPermitidos() || (!v.member?.user.bot && !bots.has(v.user_id))))
+    .map((v) => v.user_id);
+}
+
 /** Calls com pessoas: a de quem pediu primeiro, depois da mais cheia para a mais vazia. */
 export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'> & { user: { id: string } }): Call[] {
-  const bots = new Set(s.members.filter((m) => m.user.bot).map((m) => m.user.id));
   const eu = membro.user.id;
   return s.channels
     .filter((c) => c.type === 2)
@@ -79,7 +88,7 @@ export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'>
       canal: c,
       id: c.id,
       nome: c.name ?? 'Call',
-      pessoas: s.voice_states.filter((v) => v.channel_id === c.id && !v.member?.user.bot && !bots.has(v.user_id)).map((v) => v.user_id),
+      pessoas: pessoasNaCall(s, c.id),
     }))
     .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || podeVer(s, c.canal as never, eu, membro.roles)))
     .sort((a, b) => Number(b.pessoas.includes(eu)) - Number(a.pessoas.includes(eu)) || b.pessoas.length - a.pessoas.length)

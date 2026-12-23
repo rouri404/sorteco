@@ -67,6 +67,11 @@ describe('calls', () => {
     expect(c.map((x) => x.nome)).toEqual(['Pequena', 'Grande']);
     expect(c[0]!.pessoas).toEqual([ID(1)]);
   });
+  it('conta bots só com PERMITIR_BOTS', () => {
+    vi.stubEnv('PERMITIR_BOTS', 'true');
+    expect(callsOcupadas(servidor, membro(1))[0]!.pessoas).toEqual([ID(1), ID(90)]);
+    vi.unstubAllEnvs();
+  });
   it('sem call, ordena pela mais cheia', () => expect(callsOcupadas(servidor, membro(7))[0]!.nome).toBe('Grande'));
   it('respeita cargo, administrador e dono', () => {
     const secreta = servidor.channels[4] as never;
@@ -108,12 +113,21 @@ describe('interações', () => {
   const estadoFinal = () => recuperar(chamadas[0]!.corpo.embeds[0].author.url);
 
   it('responde ao ping', () => expect(responder({ type: 1 } as Interacao, () => {})).toEqual({ type: 1 }));
-  it('sorteia em mensagem nova, sem notificar', async () => {
+  it.each(['start', 'sortear'])('/%s abre o painel', (name) => {
+    expect(responder({ type: 2, token: 't', application_id: ID(5), guild_id: ID(100), member: membro(1), data: { name } }, (p) => void p.catch(() => {}))).toEqual({ type: 5 });
+  });
+  it('o painel vira o resultado, sem notificar', async () => {
     expect(await agir({ ...base, livres: ['Ana', 'Bia', 'Caio'] }, { data: { custom_id: 'sortear' } })).toEqual({ type: 6 });
     expect(chamadas).toHaveLength(1);
-    expect(chamadas[0]!.metodo).toBe('POST');
+    expect(chamadas[0]!.metodo).toBe('PATCH');
+    expect(chamadas[0]!.corpo.components).toHaveLength(1);
     expect(chamadas[0]!.corpo.allowed_mentions).toEqual({ parse: [] });
-    expect(chamadas[0]!.corpo.embeds[0].fields).toHaveLength(2);
+    expect(chamadas[0]!.corpo.embeds[0].description.match(/^## /gm)).toHaveLength(2);
+  });
+  it('sortear de novo publica outro e não mexe no anterior', async () => {
+    const e = { ...base, livres: ['Ana', 'Bia'] };
+    await agir(e, { data: { custom_id: 'sortear' }, message: resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)) as never });
+    expect(chamadas.map((c) => c.metodo)).toEqual(['POST']);
   });
   it('muda times, membros, nomes livres e quem não joga', async () => {
     await agir(base, { data: { custom_id: 'times', values: ['5'] } }); expect(estadoFinal().times).toBe(5); chamadas.length = 0;
@@ -129,6 +143,11 @@ describe('interações', () => {
     await agir(e, { data: { custom_id: 'times', values: ['3'] } }, 2);
     expect(estadoFinal().times).toBe(3);
   });
+  it('o resultado de uma call cheia cabe no limite do Discord', () => {
+    const ids = Array.from({ length: 99 }, (_, n) => ID(n));
+    const g = dividir(ids.map((id) => ({ id })), 10);
+    expect(resultado({ ...base, times: 10, nomes: Array.from({ length: 10 }, (_, n) => `${n}`.repeat(50)) }, g, ID(1)).embeds[0]!.description.length).toBeLessThanOrEqual(4096);
+  });
   it('abre a janela na hora', async () => expect(await agir(base, { data: { custom_id: 'nomes' } })).toMatchObject({ type: 9, data: { custom_id: 'nomes' } }));
-  it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.fields)).toContain('\\\\<\\\\@1\\\\>'));
+  it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.description)).toContain('\\\\<\\\\@1\\\\>'));
 });

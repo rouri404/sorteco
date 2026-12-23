@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --dir tests",
     "typecheck": "tsc --noEmit",
     "registrar": "node --env-file=.env scripts/registrar-comando.mjs",
     "ligar": "node --env-file=.env scripts/ligar-endpoint.mjs"

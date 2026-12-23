@@ -16,9 +16,10 @@ Sortear times entre as pessoas de uma call do Discord, com poucos cliques e sem 
 ### 2.1 Escolher a call
 
 - **[Pedido]** `/start` abre o sorteio. A primeira opção é a call em que o usuário está; depois vêm as outras calls com pessoas.
+- **[Pedido]** `/start` tem atalho: `/sortear`, que aparece como `/draw` para quem usa o Discord em inglês.
 - **[Proposta]** A call do usuário já vem selecionada, e as outras são ordenadas da mais cheia para a mais vazia.
 - **[Proposta]** Só aparecem calls que quem usou `/start` tem permissão de ver. Como o painel é público, os nomes dessas calls ficam visíveis no canal.
-- **[Proposta]** Bots, como os de música, não contam como pessoas.
+- **[Proposta]** Bots, como os de música, não contam como pessoas. Para testes, `PERMITIR_BOTS=true` libera a entrada deles.
 - **[Proposta]** O menu mostra no máximo 25 calls, que é o limite do Discord.
 - **[Proposta]** Se o usuário não estiver em uma call, a lista mostra só as calls ocupadas. Se não houver nenhuma, o sorteio segue com pessoas adicionadas à parte.
 
@@ -48,6 +49,8 @@ Sortear times entre as pessoas de uma call do Discord, com poucos cliques e sem 
 - **[Proposta]** Por isso, o painel e o resultado são públicos no canal. Podem mexer quem abriu o painel e quem está na call selecionada; os demais recebem um aviso privado.
 - **[Proposta]** Se duas pessoas mexerem ao mesmo tempo, vale a última alteração. O resultado mostra quem clicou em Sortear.
 - **[Proposta]** O resultado mostra os membros como menção, mas sem notificar ninguém.
+- **[Pedido]** Depois do sorteio, o painel não fica no canal: a mesma mensagem vira o resultado.
+- **[Proposta]** O botão "Ajustar" reabre o painel com tudo o que estava preenchido.
 - **[Proposta]** O botão "Sortear de novo" publica um novo resultado e mantém o anterior visível, para ninguém repetir o sorteio em segredo.
 
 ## 3. Fluxo
