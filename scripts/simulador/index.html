@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador do Sorteco</title><link rel="icon" href="/sorteco.png">
+<style>
+/* Cores e medidas tiradas de prints do Discord no computador. A fonte dele é proprietária; a Signika foi a mais parecida entre 87 fontes livres. */
+@font-face{font-family:Signika;src:url(/signika.woff2);font-weight:300 700;ascent-override:104%;descent-override:19%;line-gap-override:0%}
+:root{color-scheme:dark;--fundo:#000;--lado:#000;--cartao:#0a0a0c;--sobre:#0a0a0c;--linha:#242426;--campo:#000;--menu:#121213;--texto:#dcdcdf;--forte:#ececef;--fraco:#8b8c94;--hora:#73747d;--apagado:#d4d5d8;--cinza:#121213;--cinza2:#1e1e20;--men:#8ca0fd;--menf:#1d2043;--elo:#3572ef;--fio:#383940;--priv:#04050c}
+.escuro{--fundo:#1a1a1e;--lado:#121214;--cartao:#242429;--sobre:#212126;--linha:#323238;--campo:#1c1c20;--menu:#28282d;--cinza:#2c2c32;--cinza2:#38383f;--men:#a9b8ff;--menf:#2d3160;--fraco:#a0a1a9;--hora:#8a8b94;--apagado:#c9cacf;--fio:#4a4a52;--priv:#1e1f2b}
+.claro{color-scheme:light;--fundo:#fbfbfb;--lado:#f3f3f4;--cartao:#fff;--sobre:#f3f3f4;--linha:#dedee0;--campo:#fff;--menu:#fff;--texto:#2f3035;--forte:#1c1d20;--fraco:#5f6069;--hora:#70717a;--apagado:#3f4047;--cinza:#ededef;--cinza2:#dfdfe2;--men:#4752c4;--menf:#dfe2fb;--elo:#0b62d6;--fio:#c9c9ce;--priv:#eff0fd}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--fundo);color:var(--texto);font:16px/1.375 Signika,"Segoe UI",sans-serif;font-variant-numeric:proportional-nums}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}:focus-visible{outline:2px solid #5865f2;outline-offset:2px}svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.barra{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:8px 16px;background:#2a1a62;color:#fff;font-size:14px}
+.barra label{display:flex;align-items:center;gap:8px}.barra select,.barra button{background:#ffffff1f;color:#fff;border:0;border-radius:6px;padding:6px 10px}.barra option{background:#2a1a62}.barra [aria-pressed=true]{background:#fff;color:#2a1a62}.barra output{min-width:2ch;font-weight:630}
+.tela{flex:1;display:flex;min-height:0;justify-content:center}
+.lado{width:240px;background:var(--lado);border-right:1px solid var(--linha);padding:12px 8px;overflow:auto;flex:none;scrollbar-width:thin}
+.lado h2{display:flex;gap:6px;align-items:center;font-size:16px;font-weight:435;color:var(--fraco);margin:0;padding:5px 8px}.lado h2.aqui{background:var(--cinza2);color:var(--forte);border-radius:8px;margin-bottom:8px}.lado h2 svg{width:20px;height:20px}
+.lado .p{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 34px;color:var(--fraco);font-size:14px;font-weight:435}
+.canal{flex:1;display:flex;flex-direction:column;min-width:0}.cel .lado{display:none}.cel .canal{flex:none;width:390px;max-width:100%;border-inline:1px solid var(--linha)}
+.topo{display:flex;gap:8px;align-items:center;height:48px;flex:none;padding:0 16px;border-bottom:1px solid var(--linha);font-weight:550;color:var(--forte)}.topo svg{color:var(--fraco)}
+.msgs{flex:1;overflow:auto;padding:16px 0;scrollbar-width:thin}.vazio{color:var(--fraco);max-width:46ch;margin:16px}
+.msg{position:relative;padding:3px 48px 2px 72px;margin-bottom:17px}.msg:hover{background:var(--sobre)}.msg>.foto{position:absolute;left:16px;width:40px;height:40px;border-radius:50%;margin-top:4px;object-fit:cover}
+.usou{position:relative;top:0;display:flex;align-items:center;gap:4px;font-size:14px;line-height:18px;color:var(--fraco);margin-bottom:4px;white-space:nowrap}.usou::before{content:"";position:absolute;left:-36px;top:8px;width:32px;height:12px;border:solid var(--fio);border-width:2px 0 0 2px;border-top-left-radius:6px}
+.usou .av,.usou>img{width:16px;height:16px;border-radius:50%}.usou .app{margin-right:4px}.usou i{color:var(--apagado);overflow:hidden;text-overflow:ellipsis}.usou code{font:inherit;font-weight:435;background:var(--menf);color:var(--elo);border-radius:4px;padding:0 4px;display:flex;gap:3px;align-items:center}.usou code svg{width:10px;height:10px;fill:currentColor;stroke:none}.usou u{color:var(--texto);text-decoration:none}
+.quem{line-height:22px;margin-bottom:1px;display:flex;align-items:center;gap:4px}.quem b{font-weight:435}.quem time{font-size:12px;color:var(--hora);margin-left:5px;position:relative;top:3px}.quem .app{position:relative;top:1px}.app{background:#5865f2;color:#fff;font-size:12px;line-height:15px;font-weight:550;border-radius:4px;padding:0 5px}
+.so{font-size:12px;color:var(--fraco);margin-top:6px;display:flex;align-items:center;gap:4px}.so svg{width:16px;height:16px}.so button{color:var(--elo);padding:0}.so button:hover{text-decoration:underline}.msg.priv{background:var(--priv);box-shadow:inset 2px 0 #5865f2}.ed{font-size:10px;color:var(--hora);margin-top:4px}
+.emb{background:var(--cartao);border:1px solid var(--linha);border-left:4px solid;border-radius:4px;padding:2px 16px 16px 12px;width:fit-content;max-width:min(516px,100%);margin-top:4px;font-size:14px;line-height:18px;overflow-wrap:anywhere}.emb.com{max-width:min(432px,100%)}
+.aut{display:flex;align-items:center;gap:8px;font-weight:550;margin-top:8px}.aut img{width:24px;height:24px;border-radius:50%;object-fit:contain}.tit{font-size:16px;line-height:22px;font-weight:550;margin-top:8px}.desc{margin-top:8px;display:flow-root}
+.desc h1,.desc h2{word-spacing:-.05em;letter-spacing:.006em}.aut,.pe,.bt,.quem b{letter-spacing:.02em}.usou{letter-spacing:.008em}.desc h1,.desc h2,.desc h3{margin:16px 0 8px;line-height:1.375;font-weight:550}.desc h2 .e{width:25.5px;height:25.5px;margin:1px 1px 1px 0}.desc h1:first-child{margin-top:8px}.desc h1{font-size:24px}.desc h2{font-size:20px}.desc h3{font-size:16px}.desc strong,.msg strong{font-weight:630}
+.campo{margin-top:8px}.campo b{display:block;font-weight:550;margin-bottom:2px}.emb>.im{width:100%;border-radius:4px;margin-top:16px;display:block}.pe{color:var(--apagado);font-size:12px;line-height:16px;font-weight:435;margin-top:8px;white-space:pre-line}
+.e{width:1.375em;height:1.375em;object-fit:contain;vertical-align:bottom}.m{background:var(--menf);color:var(--men);border-radius:3px;padding:0 2px;font-weight:435}.desc h3 .m{line-height:21px;display:inline-block}
+.ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ln+.ln{margin-top:6px}.bt{height:32px;padding:0 11px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:435;color:#fff;display:flex;align-items:center;gap:4px;white-space:nowrap}.bt img{width:20px;height:20px;object-fit:contain}.usou kbd{position:relative;top:1px;width:18px;height:18px;border-radius:3px;background:var(--texto);color:var(--fundo);display:grid;place-items:center;font:italic 700 14px/1 Signika;margin-left:2px}
+.s1{background:#5865f2;border-color:#6571f3}.s2{background:var(--cinza);border-color:var(--linha);color:var(--texto)}.s3{background:#008545;border-color:#1a9157}.s4{background:#d22d39;border-color:#d7424d}.s1:hover{background:#4752c4}.s2:hover{background:var(--cinza2)}.s3:hover{background:#006e39}.s4:hover{background:#b0232e}
+.sel{position:relative;width:400px;max-width:100%}.sel summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;background:var(--campo);border:1px solid var(--linha);border-radius:8px;cursor:pointer}.sel summary::-webkit-details-marker{display:none}.sel summary>svg{width:16px;height:16px;margin-left:auto;transition:transform .15s}.sel[open] summary>svg{transform:rotate(180deg)}.sel summary>.vz{color:var(--fraco)}
+.chs{display:flex;flex-wrap:wrap;gap:4px 6px;margin-left:-6px}.ch{height:30px;border:1px solid var(--linha);border-radius:4px;padding:0 8px;font-size:14px;display:flex;gap:8px;align-items:center}.ch .av{width:16px;height:16px;font-size:9px}.ch button{padding:2px;color:var(--fraco)}.ch button:hover{color:var(--forte)}.ch svg{width:12px;height:12px}
+.lista{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:264px;overflow:auto;background:var(--menu);border:1px solid var(--linha);border-radius:8px;padding:8px;box-shadow:0 8px 24px #0006;scrollbar-width:thin}.lista.cima{top:auto;bottom:calc(100% + 4px)}
+.lista label,.lista button{width:100%;display:flex;gap:8px;align-items:center;padding:8px;border-radius:4px;cursor:pointer;text-align:left;font-size:14px;font-weight:435}.lista label:hover,.lista button:hover,.lista [aria-selected=true]{background:var(--cinza2)}.lista input{margin-left:auto;width:18px;height:18px;accent-color:#5865f2}
+.av{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;flex:none}.av img{width:78%;height:78%;object-fit:contain}
+.escreve{margin:0 8px 8px;display:flex;align-items:center;background:var(--sobre);border:1px solid var(--linha);border-radius:8px;height:56px;padding:0 8px 0 16px;flex:none}.escreve input{flex:1;min-width:0;background:none;border:0;outline:0}.escreve:focus-within{border-color:var(--fio)}
+dialog{background:var(--cartao);color:var(--texto);border:1px solid var(--linha);border-radius:12px;width:min(442px,94vw);padding:24px;overflow:visible}dialog::backdrop{background:#000000b3}dialog h2{margin:0 0 20px;font-size:20px;line-height:24px;font-weight:630;color:var(--forte)}dialog b{font-weight:435;color:var(--forte)}dialog p{margin:2px 0 8px;font-size:14px;color:var(--fraco)}
+dialog textarea{width:100%;height:112px;background:var(--campo);border:1px solid var(--linha);border-radius:8px;padding:10px 12px;resize:none}dialog .fim{display:flex;gap:8px;margin-top:24px}dialog .fim .bt{flex:1;height:40px;justify-content:center}
+@media(max-width:760px){.lado{display:none}.msg{padding-right:16px}}
+</style>
+<div class="barra"><b>Simulador do Sorteco</b>
+  <label>Bot <select id="versao"><option value="publicada">No Discord agora</option><option value="nova">Nova, sem publicar</option></select></label>
+  <label>Você é <select id="eu"></select></label>
+  <label>Pessoas na call <input id="qtd" type="range" min="0" max="60"><output id="n"></output></label>
+  <button id="cel" aria-pressed="false">Largura de celular</button><label>Tema <select id="tema"><option value="">Preto</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label><button id="limpar">Limpar canal</button></div>
+<div class="tela"><aside class="lado" id="lado"></aside>
+  <main class="canal"><div class="topo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M10 3 8 21M16 3l-2 18M4 8.5h17M3 15.5h17"/></svg>sorteio</div><div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="escreve" id="f"><input id="cmd" value="/sortear" aria-label="Conversar em #sorteio" placeholder="Conversar em #sorteio"><button class="bt s1">Enviar</button></form></main></div>
+<dialog id="dlg"></dialog>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...filhos) => { const { style, ...r } = props; const e = Object.assign(document.createElement(tag), r); if (style) e.style.cssText = style; e.append(...filhos.filter((x) => x != null)); return e; };
+const CORES = ['#ffd9d3', '#fff0c9', '#c9f1ed', '#e2d9ff', '#d3ecfd', '#ffdceb', '#e4f3cd', '#2a1a62'];
+let est, ocupado = false;
+const nome = (id) => est.usuarios.find((u) => u.id === id)?.nome ?? 'desconhecido';
+const foto = (u) => { const n = Math.max(0, est.usuarios.findIndex((x) => x.id === u.id)); return el('span', { className: 'av', style: `background:${CORES[n % CORES.length]}` }, el('img', { src: `/emoji/time_${(n * 3 + 5) % 10 + 1}.png`, alt: '' })); };
+
+const icone = (d, lado = 24) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', lado); s.setAttribute('height', lado); s.innerHTML = `<path d="${d}"/>`; return s; };
+const SETA = 'M5 9l7 7 7-7', XIS = 'M5 5l14 14M19 5L5 19', SOM = 'M4 9v6h4l5 4V5L8 9zM17 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13', OLHO = 'M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', CMD = 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z';
+const usuario = (id) => est.usuarios.find((u) => u.id === id) ?? { nome: 'desconhecido', id };
+const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** Só o Markdown que o bot usa. Tudo entra como texto, nunca como HTML. */
+function rico(texto) {
+  const saida = [], re = /\\([^\w\s])|\*\*([\s\S]+?)\*\*|<@(\d+)>|<:(\w+):\d+>|\n/g; let fim = 0;
+  for (const m of texto.matchAll(re)) {
+    saida.push(texto.slice(fim, m.index)); fim = m.index + m[0].length;
+    if (m[1]) saida.push(m[1]); else if (m[2]) saida.push(el('strong', {}, ...rico(m[2])));
+    else if (m[3]) saida.push(el('span', { className: 'm' }, `@${nome(m[3])}`));
+    else if (m[4]) saida.push(est.emojis.includes(m[4]) ? el('img', { className: 'e', src: `/emoji/${m[4]}.png`, alt: `:${m[4]}:` }) : `:${m[4]}:`);
+    else saida.push(el('br'));
+  }
+  return [...saida, texto.slice(fim)];
+}
+function markdown(texto) {
+  const blocos = []; let solto = [];
+  const fecha = () => { if (solto.length) blocos.push(el('div', {}, ...rico(solto.join('\n')))); solto = []; };
+  for (const l of texto.split('\n')) { const t = l.match(/^(#{1,3}) (.+)/); if (t) { fecha(); blocos.push(el(`h${t[1].length}`, {}, ...rico(t[2]))); } else solto.push(l); }
+  fecha(); return blocos;
+}
+
+async function pedir(rota, corpo) {
+  if (ocupado) return; ocupado = true;
+  try {
+    const r = await fetch(`/api/${rota}`, { method: 'POST', body: JSON.stringify({ ...corpo, versao: $('#versao').value }) }); const j = await r.json();
+    if (!r.ok) throw new Error(j.erro); est = j; desenhar(rota === 'interagir'); if (j.janela) abrir(j.janela, corpo.msg);
+  } catch (e) { alert(`O bot falhou: ${e.message}`); } finally { ocupado = false; }
+}
+const mexer = (msg, custom_id, values) => pedir('interagir', { quem: $('#eu').value, tipo: 3, msg, data: { custom_id, ...(values && { values }) } });
+
+/** Um menu aberto por vez, para cima se faltar espaço embaixo. */
+function menu(topo, lista) {
+  const caixa = el('details', { className: 'sel' }, topo, lista);
+  caixa.addEventListener('toggle', () => { if (!caixa.open) return; document.querySelectorAll('.sel[open]').forEach((d) => { if (d !== caixa) d.open = false; }); lista.classList.toggle('cima', innerHeight - topo.getBoundingClientRect().bottom < 330); });
+  return caixa;
+}
+addEventListener('click', (e) => document.querySelectorAll('.sel[open]').forEach((d) => { if (!e.composedPath().includes(d)) d.open = false; }));
+
+/** Menu de membros: marca vários e só envia ao fechar, como no Discord. */
+function membros(c, aoFechar) {
+  const antes = (c.default_values ?? []).map((v) => v.id), escolha = new Set(antes);
+  const topo = el('summary'), lista = el('div', { className: 'lista' }), caixa = menu(topo, lista);
+  const ficha = (id) => el('span', { className: 'ch' }, foto(usuario(id)), nome(id), el('button', { type: 'button', ariaLabel: `Tirar ${nome(id)}`, onclick: (ev) => { ev.preventDefault(); ev.stopPropagation(); escolha.delete(id); pinta(); if (!caixa.open) aoFechar?.([...escolha]); } }, icone(XIS)));
+  const pinta = () => topo.replaceChildren(escolha.size ? el('span', { className: 'chs' }, ...[...escolha].map(ficha)) : el('span', { className: 'vz' }, c.placeholder ?? 'Escolha pessoas'), icone(SETA));
+  caixa.addEventListener('toggle', () => {
+    if (caixa.open) return lista.replaceChildren(...est.usuarios.map((u) => { const k = el('input', { type: 'checkbox', checked: escolha.has(u.id) }); k.onchange = () => { if (k.checked && escolha.size >= c.max_values) { k.checked = false; return; } k.checked ? escolha.add(u.id) : escolha.delete(u.id); pinta(); }; return el('label', {}, foto(u), u.nome, u.bot ? el('span', { className: 'app' }, 'APP') : null, k); }));
+    if ([...escolha].join() !== antes.join()) aoFechar?.([...escolha]);
+  });
+  pinta(); return { caixa, escolha };
+}
+function componente(c, msg) {
+  if (c.type === 2) return el('button', { className: `bt s${c.style}`, onclick: () => mexer(msg, c.custom_id) }, c.emoji ? el('img', { src: `/emoji/${c.emoji.name}.png`, alt: '' }) : null, c.label);
+  if (c.type === 5) return membros(c, (v) => mexer(msg, c.custom_id, v)).caixa;
+  const atual = c.options.find((o) => o.default);
+  const caixa = menu(el('summary', {}, atual?.label ?? c.placeholder, icone(SETA)), el('div', { className: 'lista', role: 'listbox' }, ...c.options.map((o) => {
+    const b = el('button', { type: 'button', onclick: () => { caixa.open = false; if (o !== atual) mexer(msg, c.custom_id, [o.value]); } }, o.label); b.setAttribute('role', 'option'); b.setAttribute('aria-selected', o === atual); b.dataset.valor = o.value; return b; })));
+  caixa.dataset.menu = c.custom_id; return caixa;
+}
+function abrir(j, msg) {
+  const campo = j.components[0], c = campo.component, lista = c.type === 5 ? membros(c) : null, area = lista?.caixa ?? el('textarea', { value: c.value ?? '', placeholder: c.placeholder ?? '', maxLength: c.max_length });
+  const d = $('#dlg');
+  d.replaceChildren(el('h2', {}, j.title), el('b', {}, campo.label), el('p', {}, campo.description), area, el('div', { className: 'fim' }, el('button', { className: 'bt s2', onclick: () => d.close() }, 'Cancelar'),
+    el('button', { className: 'bt s1', onclick: () => { d.close(); pedir('interagir', { quem: $('#eu').value, tipo: 5, msg, data: { custom_id: j.custom_id, components: [{ component: lista ? { values: [...lista.escolha] } : { value: area.value } }] } }); } }, 'Enviar')));
+  d.showModal();
+}
+function cartao(e) {
+  return el('div', { className: e.image ? 'emb com' : 'emb', style: `border-left-color:#${e.color.toString(16).padStart(6, '0')}` },
+    e.author ? el('div', { className: 'aut' }, e.author.icon_url ? el('img', { src: e.author.icon_url, alt: '' }) : null, e.author.name) : null, e.title ? el('div', { className: 'tit' }, ...rico(e.title)) : null,
+    el('div', { className: 'desc' }, ...markdown(e.description ?? '')), ...(e.fields ?? []).map((f) => el('div', { className: 'campo' }, el('b', {}, f.name), ...rico(f.value))),
+    e.image ? el('img', { className: 'im', src: e.image.url, alt: '' }) : null, e.footer ? el('div', { className: 'pe' }, e.footer.text) : null);
+}
+function desenhar(descer) {
+  const eu = $('#eu').value, priv = (m) => (m.flags & 64) !== 0;
+  $('#qtd').value = est.naCall; $('#n').value = est.naCall;
+  $('#lado').replaceChildren(el('h2', { className: 'aqui' }, icone('M10 3 8 21M16 3l-2 18M4 8.5h17M3 15.5h17'), 'sorteio'), ...est.calls.flatMap((c) => [el('h2', {}, icone(SOM), c.nome), ...c.pessoas.map((u) => el('div', { className: 'p' }, foto(u), u.nome, u.bot ? el('span', { className: 'app' }, 'APP') : null))]));
+  const vistas = est.mensagens.filter((m) => !priv(m) || m.quem === eu);
+  const topo = $('#msgs').scrollTop;
+  $('#msgs').replaceChildren(...(vistas.length ? vistas.map((m) => el('div', { className: `msg${priv(m) ? ' priv' : ''}` },
+    m.comando ? el('div', { className: 'usou' }, foto(usuario(m.quem)), nome(m.quem), el('u', {}, ' usou '), el('code', {}, icone(CMD, 10), m.comando))
+      : m.resposta ? el('div', { className: 'usou' }, el('img', { src: '/perfil.png', alt: '' }), el('span', { className: 'app' }, 'APP'), el('span', {}, 'Sorteco'), el('i', {}, 'Clique para ver o comando'), el('kbd', {}, '/')) : null,
+    el('img', { className: 'foto', src: '/perfil.png', alt: '' }),
+    el('div', { className: 'quem' }, el('b', {}, 'Sorteco'), el('span', { className: 'app' }, 'APP'), el('time', {}, hora(m.hora))), m.content ? el('div', {}, ...rico(m.content)) : null, ...(m.embeds ?? []).map(cartao),
+    ...(m.components ?? []).map((l) => el('div', { className: 'ln' }, ...l.components.map((c) => componente(c, m.id)))), m.editado ? el('div', { className: 'ed' }, '(editado)') : null,
+    priv(m) ? el('div', { className: 'so' }, icone(OLHO), 'Só você pode ver esta mensagem •', el('button', { onclick: () => pedir('limpar', { msg: m.id }) }, 'Ignorar mensagem')) : null))
+    : [el('p', { className: 'vazio' }, 'O canal está vazio. Envie /sortear aqui embaixo para abrir o painel. O bot é o de verdade; o servidor e as pessoas são inventados.')]));
+  $('#msgs').scrollTop = topo; if (descer) requestAnimationFrame(() => { $('#msgs').scrollTop = 1e9; });
+}
+est = await (await fetch('/api/estado')).json();
+if (!est.versoes.includes('publicada')) { $('#versao').value = 'nova'; $('#versao').firstElementChild.disabled = true; }
+$('#eu').append(...[...est.usuarios.slice(0, 6), ...est.usuarios.slice(-3, -1)].map((u, i) => el('option', { value: u.id }, i < 6 ? u.nome : `${u.nome} (fora da call Jogos)`)));
+desenhar(true);
+$('#eu').onchange = () => desenhar();
+$('#qtd').oninput = () => { $('#n').value = $('#qtd').value; };
+$('#qtd').onchange = () => pedir('call', { naCall: $('#qtd').value });
+$('#limpar').onclick = () => pedir('limpar');
+$('#cel').onclick = (e) => e.target.setAttribute('aria-pressed', document.querySelector('.tela').classList.toggle('cel'));
+$('#tema').onchange = (e) => { document.body.className = e.target.value; };
+$('#f').onsubmit = (e) => { e.preventDefault(); const name = $('#cmd').value.trim().replace(/^\//, ''); if (name) pedir('interagir', { quem: $('#eu').value, tipo: 2, data: { name } }); };
+</script>
+</html>

@@ -195,5 +195,11 @@ describe('interações', () => {
     expect(resultado({ ...base, times: 10, nomes: Array.from({ length: 10 }, (_, n) => `${n}`.repeat(50)) }, g, ID(1)).embeds[0]!.description.length).toBeLessThanOrEqual(4096);
   });
   it('abre a janela na hora', async () => expect(await agir(base, { data: { custom_id: 'nomes' } })).toMatchObject({ type: 9, data: { custom_id: 'nomes' } }));
+  it('dá um dadinho a cada time e abre mão deles se o texto não couber', () => {
+    const texto = (n: number) => { const e = { ...base, times: 10, nomes: Array.from({ length: 10 }, (_, k) => String(k).repeat(50)) }; return resultado(e, Array.from({ length: 10 }, () => Array.from({ length: n }, () => ({ id: ID(1) }))), 'Ana').embeds[0]!.description; };
+    expect(texto(2)).toContain('<:time_10:');
+    expect(texto(14)).not.toContain('<:'); expect(texto(14).length).toBeLessThanOrEqual(4096);
+    expect(painel({ ...base, times: 10, nomes: Array.from({ length: 10 }, (_, k) => `${k}`.padEnd(50, '*')) }, []).embeds[0]!.fields[0]!.value.length).toBeLessThanOrEqual(1024);
+  });
   it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.description)).toContain('\\\\<\\\\@1\\\\>'));
 });

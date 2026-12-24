@@ -1,0 +1,18 @@
+// Gerado por npm run emojis. São do aplicativo, então funcionam em qualquer servidor.
+export const EMOJIS = {
+  dado: '1585487677745270834',
+  sorteco: '1585487680161054733',
+  sorteco_dorme: '1585487681423679693',
+  sorteco_feliz: '1585487683340468397',
+  sorteco_pisca: '1585487685051752549',
+  time_1: '1585487686733402245',
+  time_2: '1585487688260255826',
+  time_3: '1585487689874940019',
+  time_4: '1585487692328869888',
+  time_5: '1585487694124032030',
+  time_6: '1585487696355393718',
+  time_7: '1585487698150563972',
+  time_8: '1585487699798659154',
+  time_9: '1585487701938020433',
+  time_10: '1585487703447969812',
+} as const;

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="spec/assets/mascote.png" alt="Sorteco, um robô com cabeça de dado, piscando, com um dado na palma da mão" width="280">
+<img src="spec/assets/cabeca.png" alt="Cabeça do Sorteco, um robô em forma de dado, piscando" width="160">
 
 # Sorteco
 

@@ -31,6 +31,7 @@ Cada pessoa do sorteio é um dado com rosto. O branco ainda não tem time e est�
 - `../public/resultado.png`: 1200 x 300, sem fundo, para o cartão de resultado. Um dado coral e um amarelo em um cabo de guerra. É gerada por `assets/resultado.py`.
 - `../public/previa.jpg`: 1200 x 630, a imagem que aparece quando alguém compartilha o link do site. É gerada a partir de `assets/previa.html`.
 - `assets/mascote.png`: o personagem com fundo transparente.
+- `assets/cabeca.png`: só a cabeça, sem fundo, usada no README.
 - `../public/sorteco.png`: 256 x 256, só a cabeça, sem fundo. Aparece em tamanhos pequenos, como o ícone das mensagens do bot.
 - `../public/vivo/`: as peças do Sorteco que reage na abertura do site e as teclas 3D de som e tema. São geradas por `assets/vivo.py` e `assets/teclas.py` e juntadas por `assets/folhas.sh`.
 - `assets/sorteco.blend`: modelo 3D editável no Blender 5.2.
@@ -64,3 +65,13 @@ No modelo 3D, os materiais são um pouco mais fundos que as cores da interface, 
 - **Movimento reduzido:** quem pede menos movimento no sistema vê tudo parado, e o dado mostra o número direto.
 
 O código fica em `public/vida.js` e `public/vida.css`. Se as peças não carregarem, o site mostra a foto do mascote.
+
+## Emojis do bot
+
+São do aplicativo no Discord, então funcionam em qualquer servidor.
+
+- **`time_1` a `time_10`:** um dadinho por time, na mesma ordem de cores do site, no painel e no resultado.
+- **`dado`:** nos botões **Sortear** e **Sortear de novo**.
+- **`sorteco_feliz`:** no título do resultado. `sorteco`, `sorteco_pisca` e `sorteco_dorme` ainda não são usados.
+
+As imagens ficam em `assets/emojis/` e vêm de `assets/emojis.py`. `npm run emojis` envia as que faltarem ao Discord e grava os IDs em `src/emojis.ts`.

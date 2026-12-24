@@ -10,7 +10,9 @@
     "test": "vitest run --dir tests",
     "typecheck": "tsc --noEmit",
     "registrar": "node --env-file=.env scripts/registrar-comando.mjs",
-    "ligar": "node --env-file=.env scripts/ligar-endpoint.mjs"
+    "ligar": "node --env-file=.env scripts/ligar-endpoint.mjs",
+    "emojis": "node --env-file=.env scripts/enviar-emojis.mjs",
+    "simular": "tsc --noEmit false --outDir node_modules/.cache/sorteco && node scripts/simulador/servidor.mjs"
   },
   "dependencies": {
     "@vercel/functions": "^4.0.7"
