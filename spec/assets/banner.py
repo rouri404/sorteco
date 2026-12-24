@@ -1,5 +1,6 @@
-# Banner do Sorteco. Uso: blender -b --factory-startup -P banner.py -- saida.png 2040 384 garra
+# Materiais, formas e dados com rosto usados pelos outros scripts, e o banner antigo. Uso: blender -b --factory-startup -P banner.py -- saida.png 2040 384 garra
 import bpy, sys, math
+from math import sin,cos,pi
 from mathutils import Vector
 from math import radians as R
 a=sys.argv[sys.argv.index('--')+1:]
@@ -17,7 +18,7 @@ def mat(n,h,rough=.32,coat=.4,sss=.08,emit=0):
     I['Subsurface Weight'].default_value=sss; I['Subsurface Radius'].default_value=(.1,.06,.04)
     if emit: I['Emission Color'].default_value=lin(h); I['Emission Strength'].default_value=emit
     return m
-WHITE=mat('branco','#F7F3EA'); DARK=mat('pontos','#2B2558',.35); CORAL=mat('coral','#FF5A4C'); YEL=mat('amarelo','#FFC21A')
+WHITE=mat('branco','#F7F3EA'); DARK=mat('pontos','#2B2558',.35); CORAL=mat('coral','#F0503F',.46,.1,.02); YEL=mat('amarelo','#F5B21A',.46,.1,.02)
 GREY=mat('metal','#8E9BC4',.3); SCREEN=mat('tela','#17133A',.12,1,0); MINT=mat('olhos','#5CF7D0',.4,0,0,1.5)
 SHINE=mat('brilho','#FFFFFF',.4,0,0,2); PINK=mat('bochecha','#FF7FA0',.5,0,0,.5); BG=mat('fundo','#6CC8F0',.9,0,0)
 def fin(o,m,parent=None,smooth=True):
@@ -64,33 +65,54 @@ def die(size,r,pip,m,loc,rot,parent,faces,pm=None):
 INK=mat('tinta','#1E1640',.2,.8,0); LILAC=mat('lilas','#7A5BE0',.4,.3); NIGHT=mat('noite','#4A2A8C',.85,0,0); MOUTH=mat('boca','#5A1230',.5,.2,0); TONGUE=mat('lingua','#FF7F8E',.5,.2)
 STEEL=mat('garra','#B9C2E6',.22,1,0)
 P5=[(-.5,.5),(.5,-.5),(-.5,-.5),(.5,.5),(0,0)]; P3=[(-.5,.5),(0,0),(.5,-.5)]; P2=[(-.45,-.45),(.45,.45)]
-def shape(P,m,loc,parent):
-    cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=.004; cu.bevel_depth=.008; cu.bevel_resolution=3
+FURO=mat('furo','#1A1436',.34,.35,0)
+def acetinado(n,h,rough=.46,coat=.10,grao=.012):
+    m=mat(n,h,rough,coat,.02); t=m.node_tree; b=next(x for x in t.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Coat Roughness'].default_value=.35
+    if grao:  # textura finíssima de plástico injetado
+        tc=t.nodes.new('ShaderNodeTexCoord'); no=t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=90; bu=t.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.05; bu.inputs['Distance'].default_value=grao
+        t.links.new(tc.outputs['Object'],no.inputs['Vector']); t.links.new(no.outputs[0],bu.inputs['Height']); t.links.new(bu.outputs['Normal'],b.inputs['Normal'])
+    return m
+MARFIM=acetinado('marfim','#EFEAE0',.42,.12); MEMBRO=acetinado('membro_dado','#8A8FA8',.5,.05)
+def ret(w,h,r,n=16):
+    P=[]
+    for cx,cy,a0 in((w/2-r,h/2-r,0),(-w/2+r,h/2-r,90),(-w/2+r,-h/2+r,180),(w/2-r,-h/2+r,270)):
+        for i in range(n+1): t=R(a0+90*i/n); P.append((cx+r*cos(t),cy+r*sin(t)))
+    return P
+def chapa(P,m,pai,loc=(0,0,0),esp=.004,bev=0):
+    """contorno fechado (x,z) virado para a frente"""
+    cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='2D'; cu.fill_mode='BOTH'; cu.extrude=esp; cu.bevel_depth=bev; cu.bevel_resolution=4
     s=cu.splines.new('POLY'); s.points.add(len(P)-1)
     for p,q in zip(s.points,P): p.co=(q[0],q[1],0,1)
-    s.use_cyclic_u=True; o=bpy.data.objects.new('m',cu); sc.collection.objects.link(o); cu.materials.append(m); o.rotation_euler=(R(90),0,0); o.location=loc; o.parent=parent
-def rosto(e,ex):
-    y=-.5
-    def olho(x,k=1):
-        ball(.105*k,INK,(x,y,.1),e,(1,.22,1.3)); ball(.04*k,SHINE,(x+.03,y-.022,.16),e,(1,.25,1)); ball(.018*k,SHINE,(x-.035,y-.022,.05),e,(1,.25,1))
-    def arco(x):
-        tube([(x-.1,y-.005,.06),(x,y-.005,.16),(x+.1,y-.005,.06)],.026,INK,e)
-        for d in(-.1,.1): ball(.026,INK,(x+d,y-.005,.06),e)
-    def boca(w,h,z):
-        shape([(w*math.cos(R(t)),h*math.sin(R(t))) for t in range(180,361,8)],MOUTH,(0,y,z),e); ball(w*.55,TONGUE,(0,y-.006,z-h*.72),e,(1,.1,.5))
-    if ex=='riso': arco(-.19); arco(.19); boca(.17,.22,-.05)
-    elif ex=='pisca': olho(-.19); arco(.19); boca(.14,.17,-.07)
-    elif ex=='uau': olho(-.19,1.15); olho(.19,1.15); ball(.075,MOUTH,(0,y,-.17),e,(1,.15,1.25))
-    elif ex=='bravo':
-        olho(-.19); olho(.19); tube([(-.31,y-.02,.31),(-.09,y-.02,.23)],.028,INK,e); tube([(.31,y-.02,.31),(.09,y-.02,.23)],.028,INK,e)
-        tube([(-.13,y-.004,-.12),(.02,y-.004,-.17),(.16,y-.004,-.08)],.024,INK,e)
-    else: olho(-.19); olho(.19); boca(.16,.19,-.06)
-    for x in(-.34,.34): ball(.05,PINK,(x,y,-.06),e,(1.3,.15,.8))
+    s.use_cyclic_u=True; o=bpy.data.objects.new('c',cu); sc.collection.objects.link(o); cu.materials.append(m); o.rotation_euler=(R(90),0,0); o.location=loc; o.parent=pai; return o
+def traco(P,e):
+    """linha grossa com pontas redondas, como contorno fechado"""
+    def nor(i):
+        a_,b_=P[max(0,i-1)],P[min(len(P)-1,i+1)]; dx,dy=b_[0]-a_[0],b_[1]-a_[1]; l=math.hypot(dx,dy); return -dy/l,dx/l
+    A_=[(p[0]+nor(i)[0]*e,p[1]+nor(i)[1]*e) for i,p in enumerate(P)]; B_=[(p[0]-nor(i)[0]*e,p[1]-nor(i)[1]*e) for i,p in enumerate(P)]
+    def ponta(i,s):
+        n=nor(i); t0=math.atan2(n[1]*s,n[0]*s); return [(P[i][0]+e*cos(t0-pi*k/10),P[i][1]+e*sin(t0-pi*k/10)) for k in range(1,10)]
+    return A_+ponta(len(P)-1,1)+B_[::-1]+ponta(0,-1)
+def arco(l,h,n=18): return [(-l+2*l*i/n,h*(1-(2*i/n-1)**2)) for i in range(n+1)]
+def rosto(e,ex,m):
+    """rosto do dado: sinais lisos, na cor dos pontos. ex: riso, pisca, feliz, uau, bravo"""
+    y=-.504; bola=lambda r,k=1:[(r*math.cos(R(t)),r*k*math.sin(R(t))) for t in range(0,360,6)]
+    def olho(x,k=1,z=.09): chapa(bola(.08*k,1.08),m,e,(x,y,z))
+    def feito(x):  # olho decidido: a pálpebra corta o ponto em diagonal
+        P=[(u,v) for u,v in bola(.09,1.08) if v<.048+.24*u*(1 if x>0 else -1)]; chapa(P,m,e,(x,y,.09))
+    def alegre(x): chapa(traco(arco(.09,.085),.025),m,e,(x,y,.055))
+    def linha(l,h,z,g=0): chapa([(u*math.cos(g)-v*math.sin(g),u*math.sin(g)+v*math.cos(g)) for u,v in traco(arco(l,-h),.022)],m,e,(0,y,z))
+    def boca(w,h,z): chapa([(w*math.cos(R(t)),h*math.sin(R(t))) for t in range(180,361,6)],m,e,(0,y,z))
+    if ex=='riso': alegre(-.19); alegre(.19); boca(.13,.15,-.06)
+    elif ex=='pisca': olho(-.19); alegre(.19); linha(.1,.06,-.09)
+    elif ex=='uau': olho(-.18,1.12,.11); olho(.18,1.12,.11); chapa(bola(.05,1.2),m,e,(0,y,-.14))
+    elif ex=='bravo': feito(-.18); feito(.18); linha(.1,.035,-.12,.16)
+    else: olho(-.19); olho(.19); boca(.105,.115,-.07)
 def dado(loc,s,m,ex,rot=(0,0,0),fone=None,bracos=((-.85,.35),(.85,.35)),pernas=((-.2,-.72),(.2,-.72)),pip=None):
-    e=empty(loc,rot); e.scale=(s,)*3; pip=pip or WHITE
-    die(1,.2,.085,m,(0,0,0),(0,0,0),e,[(2,1,P5),(0,1,P3),(0,-1,P2)],pip); rosto(e,ex)
-    for sg,(x,z) in zip((-1,1),pernas): tube([(sg*.2,0,-.42),((sg*.2+x)/2+sg*.02,0,(z-.45)/2),(x,0,z+.04)],.06,m,e); ball(.12,(INK if m==WHITE else WHITE),(x,-.05,z+.05),e,(1,1.35,.75))
-    for sg,(x,z) in zip((-1,1),bracos): tube([(sg*.46,0,-.1),(sg*.68,-.05,-.1+(z>0)*.04),(x,-.12,z)],.055,m,e); ball(.115,(INK if m==WHITE else WHITE),(x,-.12,z),e)
+    """dado com rosto; pip é a cor dos pontos e do rosto"""
+    e=empty(loc,rot); e.scale=(s,)*3; pip=pip or FURO
+    die(1,.17,.082,m,(0,0,0),(0,0,0),e,[(2,1,P5),(0,1,P3),(0,-1,P2)],pip); rosto(e,ex,pip)
+    for sg,(x,z) in zip((-1,1),pernas): tube([(sg*.2,0,-.42),((sg*.2+x)/2+sg*.02,0,(z-.45)/2),(x,0,z+.04)],.06,m,e); ball(.12,MEMBRO,(x,-.05,z+.05),e,(1,1.35,.75))
+    for sg,(x,z) in zip((-1,1),bracos): tube([(sg*.46,0,-.1),(sg*.68,-.05,-.1+(z>0)*.04),(x,-.12,z)],.055,m,e); ball(.115,MEMBRO,(x,-.12,z),e)
     if fone:
         tube([(.6*math.cos(R(t)),0,.08+.57*math.sin(R(t))) for t in range(0,181,15)],.045,fone,e)
         for sg in(-1,1): cyl(.19,.14,fone,(sg*.56,0,.06),e,(0,90,0),.05)
@@ -118,11 +140,11 @@ if CENA=='garra':
     dado((-6.75,.1,g(1.45)),1.45,CORAL,'riso',(0,-5,14),None,((-.72,.55),(.7,.6)))
     dado((-5.05,-.3,g(1.2)),1.2,CORAL,'bravo',(0,4,16),YEL,((-.72,-.32),(.72,-.32)))
     dado((-3.35,.0,g(1.45)),1.45,CORAL,'feliz',(0,6,24),None,((-.72,-.3),(.85,.55)))
-    dado((3.35,-.0,g(1.45)),1.45,YEL,'pisca',(0,-6,-24),None,((-.85,.55),(.72,-.3)),pip=DARK)
-    dado((5.05,-.3,g(1.2)),1.2,YEL,'riso',(0,-3,-14),CORAL,((-.72,-.32),(.72,-.32)),pip=DARK)
-    dado((6.75,.1,g(1.45)),1.45,YEL,'bravo',(0,5,-14),None,((-.7,.6),(.72,.55)),pip=DARK)
+    dado((3.35,-.0,g(1.45)),1.45,YEL,'pisca',(0,-6,-24),None,((-.85,.55),(.72,-.3)))
+    dado((5.05,-.3,g(1.2)),1.2,YEL,'riso',(0,-3,-14),CORAL,((-.72,-.32),(.72,-.32)))
+    dado((6.75,.1,g(1.45)),1.45,YEL,'bravo',(0,5,-14),None,((-.7,.6),(.72,.55)))
     # garra com o dado ainda sem time
-    dado((0,-.3,3.05),1.65,WHITE,'uau',(4,7,-8),None,((-.66,-.42),(.68,-.36)),((-.32,-.74),(.26,-.8)),pip=DARK)
+    dado((0,-.3,3.05),1.65,WHITE,'uau',(4,7,-8),None,((-.66,-.42),(.68,-.36)),((-.32,-.74),(.26,-.8)))
     tube([(0,-.3,8),(0,-.3,5.1)],.09,STEEL); cyl(.5,.42,CORAL,(0,-.3,4.95),None,(0,0,0),.12); cyl(.3,.2,STEEL,(0,-.3,4.68),None,(0,0,0),.06)
     for a0 in(180,0,90):
         c,q=math.cos(R(a0)),math.sin(R(a0)); pt=lambda r,z:(r*c,-.3+r*q,z)
@@ -135,8 +157,8 @@ else: # gangorra
     o=rbox((14.6,1.7,.36),.16,LILAC,(0.3,0,2.05)); o.rotation_euler=(0,R(tilt),0)
     die(1.9,.36,.18,WHITE,(.3,.1,.85),(0,0,20),None,[(1,-1,P5),(0,1,P3),(2,1,P3)])
     for x,s,m,ex,rz,f in((-6,1.35,CORAL,'riso',12,None),(-4.3,1.1,CORAL,'uau',16,YEL),(-2.7,1.3,CORAL,'feliz',20,None),(3.1,1.3,YEL,'pisca',-20,None),(4.8,1.1,YEL,'riso',-14,CORAL),(6.5,1.4,YEL,'bravo',-14,None)):
-        dado((x,-.1,e(x)+.72*s-.1),s,m,ex,(0,tilt,rz),f,pip=DARK if m==YEL else None)
-    dado((.3,-.2,4.5),1.25,WHITE,'uau',(0,-10,-8),None,((-.8,.5),(.8,.5)),((-.4,-.7),(.35,-.78)),pip=DARK)
+        dado((x,-.1,e(x)+.72*s-.1),s,m,ex,(0,tilt,rz),f)
+    dado((.3,-.2,4.5),1.25,WHITE,'uau',(0,-10,-8),None,((-.8,.5),(.8,.5)),((-.4,-.7),(.35,-.78)))
 cu=[(-9,-.12),(4,-.12)]+[(4+3*math.sin(R(t)),2.88-3*math.cos(R(t))) for t in range(5,91,5)]+[(7,18)]
 me=bpy.data.meshes.new('cyc'); vs=[(x,y,z) for x in(-30,30) for y,z in cu]; n=len(cu)
 me.from_pydata(vs,[],[(i,i+n,i+n+1,i+1) for i in range(n-1)]); cyc=bpy.data.objects.new('cyc',me); sc.collection.objects.link(cyc); fin(cyc,NIGHT)

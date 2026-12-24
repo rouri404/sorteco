@@ -1,17 +1,15 @@
+# Recorte dos dados: renderize com 640 e rode convert dado-N.png -resize 50% -crop 210x190+55+61 +repage; perdido.png: -trim e redimensione para 480x405.
 # Imagens do site. Uso: blender -b --factory-startup -P site.py -- pasta mascote|dados|perdido largura amostras
 import os,sys
 aqui=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[sys.argv.index('--')+1:]
 PASTA,TIPO,LARG,AM=a[0],a[1],a[2],a[3]
-def corta(s,i,f):
-    p=s.index(i); return s[:p]+s[s.index(f,p):]
-if TIPO=='mascote':  # o mesmo personagem do avatar, sem confete e com fundo transparente
-    s=corta(open(f'{aqui}/sorteco.py').read(),'# confete','# ---- cen')
-    s=s.replace("if RES>=1024:","if False:")
-    sys.argv=['x','--',PASTA,LARG,AM,'corpo']; exec(compile(s,'sorteco.py','exec'))
+if TIPO=='mascote':  # corpo.png vira mascote.webp e mascote-720.webp; cabeca.png vira sorteco.png
+    s=open(f'{aqui}/sorteco.py').read().replace("if RES>=1024:","if False:")
+    sys.argv=['x','--',PASTA,LARG,AM,'corpo,cabeca']; exec(compile(s,'sorteco.py','exec'))
 else:  # um dadinho por time, mais o branco, que ainda não tem time
     s=open(f'{aqui}/banner.py').read(); s=s[:s.index('def palco')]
     sys.argv=['x','--',PASTA,LARG,AM,'']; exec(compile(s,'banner.py','exec'))
-    CORES=['#FF5A4C','#FFC21A','#1FB8AE','#7A5BE0','#4FB4F0','#FF86B8','#8CC63F','#FF8A2B','#3F55B5','#A5643C']
+    CORES=['#F0503F','#F5B21A','#1FB8AE','#7A5BE0','#4FB4F0','#FF86B8','#8CC63F','#FF8A2B','#3F55B5','#A5643C']
     EX=['riso','pisca','feliz','bravo']; BR=[((-.72,.55),(.7,.6)),((-.85,.5),(.72,-.32)),((-.72,-.32),(.8,.55)),((-.72,-.32),(.72,-.32))]
     def look(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
     for loc,e,t,c in(((-3,-5,5),260,3,(1,.96,.9)),((4,-4,2),90,3,(.85,.9,1)),((2,3,4),200,2,(1,1,1))):
@@ -28,6 +26,6 @@ else:  # um dadinho por time, mais o branco, que ainda não tem time
     for i in range(-1,0 if TIPO=='perdido' else len(CORES)):  # perdido: só o branco, grande, para a página 404
         for o in list(sc.objects):
             if o not in fixos: bpy.data.objects.remove(o)
-        if i<0: dado((0,0,0),1,WHITE.copy(),'uau',(3,5,-16),None,((-.72,-.3),(.72,-.3)),pip=DARK)
-        else: dado((0,0,0),1,mat('t',CORES[i]),EX[i%4],(3,(-5,5)[i%2],(16,-18)[i%2]),None,BR[i%4],pip=DARK if i in(1,4,5,6,7) else WHITE)
+        if i<0: dado((0,0,0),1,MARFIM,'uau',(3,5,-16),None,((-.72,-.3),(.72,-.3)))
+        else: dado((0,0,0),1,acetinado('t',CORES[i]),EX[i%4],(3,(-5,5)[i%2],(16,-18)[i%2]),None,BR[i%4],pip=MARFIM if i in(3,8,9) else None)  # rosto claro nas cores escuras
         sc.render.filepath=f'{PASTA}/perdido.png' if TIPO=='perdido' else f'{PASTA}/dado-{i+1}.png'; bpy.ops.render.render(write_still=True)

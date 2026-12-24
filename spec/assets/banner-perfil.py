@@ -1,4 +1,4 @@
-# Banner do perfil do bot: um dado de cada time batendo as mãos, com o fundo do site.
+# Banner do perfil do bot: um dado de cada time batendo as mãos, com o fundo do site e mais nada.
 # blender -b --factory-startup -P banner-perfil.py -- <saida.png> <largura> <amostras> perfil
 import os
 aqui=os.path.dirname(os.path.abspath(__file__)); base=open(os.path.join(aqui,'banner.py')).read()
@@ -15,16 +15,14 @@ k=math.tan(R(9)); H=20
 plano('n1','#37237C',[(-40,-H),(CX-H*k,-H),(CX+H*k,H),(-40,H)],6); plano('n2','#2A1A62',[(CX-H*k,-H),(40,-H),(40,H),(CX+H*k,H)],6)
 def heroi(m,ex,sg,alvo,s,pip=None):
     """sg=1: vem da esquerda; sg=-1: da direita. A mão da frente para no alvo."""
-    frente,tras=(.93,.7),(-.95,.3)
+    frente,tras=(.93,.7),(-.84,-.34)
     br=(tras,frente) if sg==1 else ((-frente[0],frente[1]),(-tras[0],tras[1]))
     pe=((-.52,-.66),(.12,-.78)) if sg==1 else ((-.12,-.78),(.52,-.66))
     e=dado((0,0,0),s,m,ex,rot=(6,9*sg,16*sg),bracos=br,pernas=pe,pip=pip); C.view_layer.update()
     e.location=Vector(alvo)-(e.matrix_world@Vector((sg*frente[0],-.12,frente[1])))
-heroi(CORAL,'riso',1,(CX-.2,-.3,1.24),1.85); heroi(YEL,'pisca',-1,(CX+.2,-.3,1.24),1.85,DARK)
-for ang in(38,64,90,116,142):  # estalo das mãos
-    d=Vector((math.cos(R(ang)),0,math.sin(R(ang)))); p=Vector((CX,-.3,1.24)); tube([p+d*.42,p+d*.64],.045,WHITE)
-for (x,y,z),t,r in(((-4.75,1,1.15),.8,(20,25,30)),((5.3,.5,-1.3),.85,(15,-20,-28))):
-    die(t,t*.2,t*.115,WHITE,(x,y,z),r,None,[(1,-1,P5),(0,1,P3),(0,-1,P2),(2,1,P2),(2,-1,P3)],INK)
+heroi(CORAL,'riso',1,(CX-.2,-.3,1.24),1.85); heroi(YEL,'pisca',-1,(CX+.2,-.3,1.24),1.85)
+for ang in(58,90,122):  # estalo das mãos
+    d=Vector((math.cos(R(ang)),0,math.sin(R(ang)))); p=Vector((CX,-.3,1.24)); tube([p+d*.42,p+d*.64],.04,MARFIM)
 def look(o,t): o.rotation_euler=(Vector(t)-o.location).to_track_quat('-Z','Y').to_euler()
 def luz(loc,e,s,c):
     l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=s; l.color=c; o=bpy.data.objects.new('l',l); sc.collection.objects.link(o); o.location=loc; look(o,(CX,0,0))

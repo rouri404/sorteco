@@ -1,0 +1,130 @@
+/* o Sorteco que reage: camadas alinhadas sobre a foto de abertura */
+.mascote .vivo { position: absolute; inset: 0; transform: translateX(-1.6%); opacity: 0; pointer-events: none }
+.mascote.pronto .vivo { opacity: 1 }
+.mascote.pronto > img { visibility: hidden }
+.vivo > * { position: absolute }
+.vivo .corpo, .vivo .rosto { inset: 0; width: 100%; height: 100%; transform: none }
+.vivo :is(.cabeca, .braco, .dado i) { background-repeat: no-repeat }
+.vivo .rosto { overflow: visible; fill: #23f0bc; stroke: none }
+.vivo .rosto path { fill: none; stroke: #23f0bc; stroke-width: .075; stroke-linecap: round }
+.vivo .rosto .riso { fill: #23f0bc; stroke: none }
+.vivo .dado { padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; border-radius: 24%; touch-action: manipulation; will-change: transform }
+.vivo .dado i { position: absolute; inset: 0; transition: transform .2s var(--curva) }
+.vivo .dado:hover i { transform: translateY(-4%) rotate(-5deg) }
+.deu { position: absolute; z-index: 2; left: 19.5%; top: 71.5%; translate: -50% 0; width: max-content; max-width: 190px; text-align: center; font-size: 17px; line-height: 22px; color: var(--branco) }
+.deu strong { display: block; font-weight: 600; font-size: 24px; line-height: 30px }
+.deu a { font-weight: 500; text-underline-offset: 4px; text-decoration-thickness: 2px; display: inline-block; padding: 6px 0 }
+
+/* botões: pílulas que sobem com o mouse e afundam até o fim */
+:root { --base: #171130 }
+.botao { --lado: #0d0824; --y: 0px; --alto: 7px; gap: 10px; min-height: 58px; padding: 0 26px; border-radius: 999px; font-weight: 600; margin-bottom: var(--alto); transform: translateY(var(--y)); box-shadow: inset 0 2px 0 rgb(255 255 255 / .42), inset 0 -2px 0 rgb(0 0 0 / .05), 0 calc(var(--alto) - var(--y)) 0 var(--lado); transition: background-color .15s var(--curva), transform .16s cubic-bezier(.3, 1.6, .5, 1), box-shadow .16s cubic-bezier(.3, 1.6, .5, 1) }
+.botao:hover { --y: -2px }
+.botao:active { --y: var(--alto); transition-duration: .04s }
+:is(.abre, .mesa form, footer, .perdido) .botao { --lado: #b06c00 }
+.levar .botao { --lado: #9d8fd0 }
+.levar #outro { background: #4b3d8c; color: var(--branco); --lado: #2f2560; box-shadow: inset 0 2px 0 rgb(255 255 255 / .16), 0 calc(var(--alto) - var(--y)) 0 var(--lado) }
+.levar #outro:hover { background: #57489d }
+.levar #copiar.feito { background: #23f0bc; --lado: #12a883 }
+
+/* a cabeça do Sorteco no botão de adicionar e o dado no de sortear */
+.botao[href='/adicionar']::before { content: ''; width: 34px; height: 34px; margin-left: -6px; background: url(logo-simbolo.svg) center / contain no-repeat; transform-origin: 50% 80%; transition: transform .3s cubic-bezier(.3, 1.8, .5, 1) }
+.botao[href='/adicionar']:hover::before { transform: translateY(-3px) rotate(-12deg) scale(1.12) }
+#sortear::before { content: ''; width: 50px; height: 50px; margin: -8px -6px -8px -16px; background: url(vivo/dado.webp) 100% 80% / 1400% 600% no-repeat }
+#sortear:is(:hover, :focus-visible)::before { animation: rola .6s steps(14, jump-none), quica .6s }
+.mesa:has(.sorteando) #sortear::before { animation: rola .5s steps(14, jump-none) infinite }
+@keyframes rola { from { background-position: 0% 80% } to { background-position: 100% 80% } }
+@keyframes quica { 40% { transform: translateY(-12px) } }
+
+/* contador: a telinha do Sorteco entre duas teclas */
+.passo { padding: 6px 6px 9px; gap: 6px; border-radius: 18px; background: var(--base); grid-template-columns: 46px 60px 46px }
+.passo input, [data-tema=escuro] .passo input { height: 46px; border: 0; border-radius: 10px; background: #07060f; color: #23f0bc; font-size: 26px; font-weight: 600; box-shadow: inset 0 0 0 2px #2b2350 }
+.passo button { height: 44px; border-radius: 11px; font-weight: 700; color: var(--tinta); background: #d9cff8; box-shadow: inset 0 2px 0 rgb(255 255 255 / .5), 0 4px 0 #9d8fd0; transition: background-color .15s var(--curva), transform .1s var(--curva), box-shadow .1s var(--curva) }
+.passo button:hover:not(:disabled) { background: #ebe5ff }
+.passo button:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .5), 0 0 0 #9d8fd0 }
+
+/* campos: uma luz acende em quem está recebendo texto */
+form textarea { border-radius: 16px; box-shadow: 0 5px 0 var(--base); transition: border-color .15s var(--curva); caret-color: var(--coral) }
+form > label { justify-content: flex-start }
+form > label small { margin-left: auto }
+form > label::before { content: ''; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: #b3a8d6; box-shadow: 0 0 0 3px var(--base); margin: 0 2px 0 3px; transition: background-color .15s }
+form > label:has(+ textarea:focus)::before { background: #23f0bc }
+.recado { margin-top: 8px }
+.arena { box-shadow: 0 8px 0 #0d0824 }
+
+/* o mouse vira peça do site: seta com mola e a telinha dizendo o que vai acontecer */
+.com-ponteiro, .com-ponteiro :not(textarea, input) { cursor: none !important }
+.ponteiro { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0 }
+.com-ponteiro .ponteiro { opacity: 1 }
+.ponteiro svg { display: block; width: 30px; height: 34px; margin: -3px 0 0 -3px; transform-origin: 3px 3px; transition: transform .1s var(--curva) }
+.ponteiro.aperta svg { transform: scale(.82) }
+.ponteiro span { position: absolute; left: 22px; top: 32px; padding: 5px 13px 6px; border-radius: 11px; background: #07060f; color: #23f0bc; border: 2px solid #4b3d8c; font: 600 16px/20px Gabarito, sans-serif; white-space: nowrap; transform-origin: 0 0 }
+.ponteiro:not(.fala) span { opacity: 0 }
+.ponteiro span { transition: opacity .12s }
+.ponteiro.vira span { left: auto; right: 8px; transform-origin: 100% 0 }
+
+/* a cena em laço: muda, sem moldura, no roxo da página */
+.filme { background: var(--noite-2); padding: 88px max(var(--margem), (100% - 1280px) / 2) 40px; overflow: hidden }
+.filme h2 { color: var(--branco); text-align: center; text-wrap: balance }
+#filme { position: relative; margin-top: 8px }
+.ciclo { display: block; width: 100%; height: auto; aspect-ratio: 2 }
+video.ciclo { position: absolute; inset: 0; opacity: 0; -webkit-mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 6% 92%, #0000); mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 6% 92%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect }
+.rodando video.ciclo { opacity: 1 }
+.rodando img.ciclo { visibility: hidden }
+.pausa { position: absolute; z-index: 1; right: 0; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: #4b3d8c; box-shadow: 0 4px 0 #1a1040; cursor: pointer; transition: transform .1s var(--curva), box-shadow .1s var(--curva), background-color .15s }
+.pausa[hidden] { display: none }
+.pausa:hover { background: #5d4da6 }
+.pausa:active { transform: translateY(4px); box-shadow: 0 0 0 #1a1040 }
+.pausa::before { content: ''; width: 14px; height: 16px; border: solid var(--branco); border-width: 0 5px; box-sizing: border-box }
+.pausa.parada::before { width: 0; height: 0; margin-left: 4px; border: solid transparent; border-width: 8px 0 8px 14px; border-left-color: var(--branco) }
+.filme :focus-visible { outline-color: var(--branco) }
+@media (max-width: 620px) { .filme { padding-block: 56px 32px } #filme { margin: 16px calc(var(--margem) * -1) 0 } .pausa { right: var(--margem); bottom: -8px } }
+
+/* comandos são teclinhas; links ganham pontos de dado */
+.abre kbd, .passos kbd { padding: 1px 9px 2px; border-radius: 8px; box-shadow: 0 3px 0 #0d0824 }
+.abre kbd { box-shadow: 0 3px 0 #a52a1d }
+nav a:hover, .texto:hover, .legal-links a:hover { text-decoration: underline dotted; text-decoration-thickness: 4px; text-underline-offset: 6px }
+
+/* teclas 3D do topo: som e tema */
+nav { align-items: center; gap: 20px }
+nav a { white-space: nowrap }
+.teclas { display: flex; gap: 4px; margin-left: 4px }
+.tecla { width: 58px; height: 58px; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.tecla i { display: block; width: 100%; height: 100%; background: url(vivo/teclas.webp) 0 0 / 400% 400% no-repeat }
+.tecla:hover i { filter: brightness(1.06) }
+@media (max-width: 480px) { nav a { display: none } .marca svg { height: 38px } }
+@media (max-width: 860px) { .deu { font-size: 16px; max-width: 150px } }
+
+/* alvos de toque com pelo menos 44 px */
+.marca { min-height: 44px; align-items: center }
+.legal-links a { padding: 10px 0 }
+
+/* regras: os dados chapados viram dados 3D que rolam até o número */
+.regras .rola { display: block; width: 108px; height: 108px; margin: -18px; background: url(vivo/dado.webp) 0 0 / 1400% 600% no-repeat }
+@media (max-width: 620px) { .regras .rola { width: 84px; height: 84px; margin: -14px } }
+
+/* tema escuro: a página inteira entra no roxo da abertura */
+[data-tema=escuro] { color-scheme: dark; --base: #392e69; --noite: #241858; --noite-2: #180f40; --osso: #140e2a; --tinta-2: #bcb3da; --lilas: #1c1438; --fio: rgb(255 255 255 / .16) }
+[data-tema=escuro] body { color: #f3efff }
+[data-tema=escuro] :focus-visible { outline-color: var(--branco) }
+[data-tema=escuro] :is(.discord, .regras) kbd { background: #3a2f6b }
+[data-tema=escuro] :is(textarea, input) { background: #1f1740; border-color: #7a6eae; color: #f3efff }
+[data-tema=escuro] textarea::placeholder { color: #a298c6 }
+[data-tema=escuro] .recado.erro { color: #ff9d92 }
+[data-tema=escuro] .arena { background: #221946 }
+[data-tema=escuro] .levar #copiar { background: #e4dcff }
+[data-tema=escuro] .levar #copiar:hover { background: var(--branco) }
+[data-tema=escuro] .regras li p { color: var(--tinta-2) }
+[data-tema=escuro] footer { background: #0f0a21 }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal }
+
+/* abertura: cortes secos e a costura da página se abre */
+.entrada { display: none }
+.entrando .entrada { display: block; position: fixed; inset: 0; z-index: 20; overflow: hidden; cursor: pointer }
+.entrada i { position: absolute; inset: -1px; transition: transform .55s cubic-bezier(.7, 0, .2, 1) }
+.entrada i:first-child { background: var(--noite); clip-path: polygon(0 0, 58% 0, 42.1% 100%, 0 100%) }
+.entrada i + i { background: var(--noite-2); clip-path: polygon(57.9% 0, 100% 0, 100% 100%, 42% 100%) }
+.entrada b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: clamp(110px, 25vw, 420px); line-height: 1; letter-spacing: -.045em; color: var(--amarelo); white-space: nowrap }
+.entrada.abre-se b { visibility: hidden }
+.entrada.abre-se i:first-child { transform: translateX(-62%) }
+.entrada.abre-se i + i { transform: translateX(62%) }
+@media (prefers-reduced-motion: reduce) { .vivo .dado:hover i, .botao[href='/adicionar']:hover::before { transform: none } }

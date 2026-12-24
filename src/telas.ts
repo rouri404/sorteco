@@ -2,8 +2,8 @@ import type { Call } from './calls.js';
 import { callNoMenu, guardar, participantes, site, type Estado, type Pessoa } from './estado.js';
 import { MAX_TIMES, MIN_TIMES, nomesDosTimes } from './sorteio.js';
 
-const CORAL = 0xff5a4c;
-const AMARELO = 0xffc21a;
+const CORAL = 0xf0503f;
+const AMARELO = 0xf5b21a;
 export const SEM_CALL = 'nenhuma';
 export interface Opcao { label: string; value: string; default?: boolean }
 
@@ -11,7 +11,7 @@ const plural = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 export const escapar = (s: string) => s.replace(/[\\*_~`|<>[\]()#@:]/g, '\\$&');
 const mostrar = (p: Pessoa) => ('id' in p ? `<@${p.id}>` : escapar(p.nome));
 const cortar = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const autor = (e: Estado) => ({ name: 'Sorteco', url: guardar(e), icon_url: `${site()}sorteco.png` });
+const autor = (e: Estado) => ({ name: 'Sorteco', url: guardar(e), icon_url: `${site()}sorteco.png?v=2` });
 const linha = (...components: object[]) => ({ type: 1, components });
 const botao = (custom_id: string, label: string, style: number) => ({ type: 2, custom_id, label, style });
 const padrao = (ids: string[]) => ids.map((id) => ({ id, type: 'user' }));
@@ -63,7 +63,7 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string) {
       author: autor(e),
       color: AMARELO,
       description: `# Times sorteados!\n${times.join('\n')}`,
-      image: { url: `${site()}resultado.png` },
+      image: { url: `${site()}resultado.png?v=2` },
       footer: { text: `Sorteado por ${quem}` }, // só o nome: uma menção aqui parece mais um jogador
     }],
     components: [linha(botao('sortear', 'Sortear de novo', 1), botao('ajustar', 'Ajustar', 2))],

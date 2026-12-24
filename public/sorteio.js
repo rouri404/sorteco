@@ -1,6 +1,6 @@
 // O mesmo sorteio do bot: lista embaralhada por inteiro e times com no máximo 1 pessoa de diferença.
 const MIN = 2, MAX = 10, MAX_PESSOAS = 25, MAX_NOME = 32, MAX_TIME = 50;
-const CORES = ['#ff5a4c', '#ffc21a', '#1fb8ae', '#7a5be0', '#4fb4f0', '#ff86b8', '#8cc63f', '#ff8a2b', '#6478e0', '#b9774f'];
+const CORES = ['#f0503f', '#f5b21a', '#1fb8ae', '#7a5be0', '#4fb4f0', '#ff86b8', '#8cc63f', '#ff8a2b', '#6478e0', '#b9774f'];
 const $ = (id) => document.getElementById(id);
 const arena = $('arena'), nomes = $('nomes'), times = $('times'), equipes = $('equipes'), recado = $('recado');
 const palco = $('palco'), levar = $('levar'), copia = $('copia'), textoTimes = $('texto-times');
@@ -269,6 +269,7 @@ function comemorar() {
   Promise.allSettled(minha.map((a) => a.finished)).then(() => { if (festa === minha) { festa = []; papel.remove(); } });
 }
 
+let voltaCopiar = 0;
 async function copiar() {
   const texto = resultado.map((t) => `${t.titulo} (${t.gente.length})\n${t.gente.join(', ')}`).join('\n\n'), deste = resultado;
   copia.textContent = '';
@@ -276,6 +277,7 @@ async function copiar() {
   try { await navigator.clipboard.writeText(texto); } catch { deu = false; } // sem permissão ou sem suporte
   if (resultado !== deste || rodada) return;
   textoTimes.hidden = deu;
+  if (deu) { const b = $('copiar'); clearTimeout(voltaCopiar); b.textContent = 'Copiado'; b.classList.add('feito'); voltaCopiar = setTimeout(() => { b.textContent = 'Copiar times'; b.classList.remove('feito'); }, 1800); }
   copia.textContent = deu ? 'Times copiados. Agora é só colar na conversa.' : 'Não deu para copiar sozinho. O texto está selecionado aqui embaixo, é só copiar.';
   if (!deu) { textoTimes.value = texto; textoTimes.focus(); textoTimes.select(); }
 }

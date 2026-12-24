@@ -1,6 +1,6 @@
 @font-face { font-family: Gabarito; src: url(fonte/gabarito.woff2) format('woff2'); font-weight: 400 900; font-display: swap }
 :root {
-  --tinta: #1e1640; --tinta-2: #514a6e; --osso: #f6f3ff; --branco: #fffdf8; --amarelo: #ffc21a; --coral: #ff5a4c; --noite: #37237c; --noite-2: #2a1a62; --lilas: #e4dcff; --fio: rgb(30 22 64 / .14);
+  --tinta: #1e1640; --tinta-2: #514a6e; --osso: #f6f3ff; --branco: #fffdf8; --amarelo: #f5b21a; --coral: #f0503f; --noite: #37237c; --noite-2: #2a1a62; --lilas: #e4dcff; --fio: rgb(30 22 64 / .14);
   --curva: cubic-bezier(.22, 1, .36, 1); --margem: clamp(20px, 5vw, 80px);
 }
 * { box-sizing: border-box; margin: 0 }
@@ -108,7 +108,7 @@ textarea:focus-visible, input:focus-visible { outline-offset: 1px; border-radius
 .confete i { position: absolute; width: 9px; height: 14px; border-radius: 2px; opacity: 0 }
 
 /* painel do Discord */
-.discord { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: 80px; align-items: center; padding-top: 0 }
+.discord { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: 80px; align-items: center }
 .discord ol { list-style: none; padding: 0; margin-top: 40px; display: grid; gap: 32px; max-width: 480px }
 .discord li p, .regras li p { margin-top: 4px; color: var(--tinta-2) }
 figure { min-width: 0 }
