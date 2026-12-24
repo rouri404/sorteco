@@ -33,7 +33,7 @@ Cada pessoa do sorteio é um dado com rosto. O branco ainda não tem time e est�
 - `assets/mascote.png`: o personagem com fundo transparente.
 - `assets/cabeca.png`: só a cabeça, sem fundo, usada no README.
 - `../public/sorteco.png`: 256 x 256, só a cabeça, sem fundo. Aparece em tamanhos pequenos, como o ícone das mensagens do bot.
-- `../public/vivo/`: as peças do Sorteco que reage na abertura do site e as teclas 3D de som e tema. São geradas por `assets/vivo.py` e `assets/teclas.py` e juntadas por `assets/folhas.sh`.
+- `../public/vivo/`: as peças do Sorteco que reage na abertura do site e as teclas 3D de som, tema e GitHub. São geradas por `assets/vivo.py` e `assets/teclas.py` e juntadas por `assets/folhas.sh`.
 - `assets/sorteco.blend`: modelo 3D editável no Blender 5.2.
 - `assets/sorteco.py`: script que gera o modelo e as imagens, renderizando na placa de vídeo. O vídeo usa o mesmo modelo.
 

@@ -84,14 +84,22 @@ video.ciclo { position: absolute; inset: 0; opacity: 0; -webkit-mask: linear-gra
 .abre kbd { box-shadow: 0 3px 0 #a52a1d }
 nav a:hover, .texto:hover, .legal-links a:hover { text-decoration: underline dotted; text-decoration-thickness: 4px; text-underline-offset: 6px }
 
-/* teclas 3D do topo: som e tema */
+/* teclas 3D do topo: som, tema e GitHub */
 nav { align-items: center; gap: 20px }
 nav a { white-space: nowrap }
+nav a.tecla { padding: 0 }
 .teclas { display: flex; gap: 4px; margin-left: 4px }
-.tecla { width: 58px; height: 58px; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
-.tecla i { display: block; width: 100%; height: 100%; background: url(vivo/teclas.webp) 0 0 / 400% 400% no-repeat }
+.tecla { position: relative; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+.tecla i { position: absolute; inset: -32.76%; pointer-events: none; background: url(vivo/teclas.webp?v=6) 0 0 / 1400% 700% no-repeat }
+.topo { overflow-x: clip }
+@media (prefers-reduced-motion: no-preference) {
+  .tecla i { animation: tecla-cai .55s cubic-bezier(.3, 1.5, .5, 1) backwards } .tecla:nth-child(2) i { animation-delay: .09s } .tecla:nth-child(3) i { animation-delay: .18s }
+}
+@keyframes tecla-cai { from { opacity: 0; transform: translateY(-46px) rotate(-14deg) } }
+.tecla[data-tecla=github] i { background-position: 0 100% }
 .tecla:hover i { filter: brightness(1.06) }
-@media (max-width: 480px) { nav a { display: none } .marca svg { height: 38px } }
+@media (max-width: 480px) { nav > a { display: none } .marca svg { height: 38px } }
+@media (max-width: 370px) { .teclas { gap: 0 } .tecla { width: 48px; height: 48px } }
 @media (max-width: 860px) { .deu { font-size: 16px; max-width: 150px } }
 
 /* alvos de toque com pelo menos 44 px */

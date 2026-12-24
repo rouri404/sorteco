@@ -18,18 +18,27 @@ function nota(t, midi, vol = .1, dur = .7) {
 const SONS = { desce: (t) => { estalo(t, 1500, .22); estalo(t, 320, .3, .05); }, sobe: (t) => estalo(t, 2600, .12, .02), joga: (t) => estalo(t, 700, .25, .07), pega: (t) => { estalo(t, 900, .4, .04); estalo(t + .035, 1300, .2, .03); } };
 const raiz = document.documentElement;
 
-/* ---------- teclas do topo: afundam quadro a quadro e trocam de estado ao soltar ---------- */
-function tecla3d(nome, linha, aoMudar) {
-  const b = $(`[data-tecla=${nome}]`); if (!b) return null; const i = b.firstElementChild; let v = false, quadro = 0, alvo = 0, relogio = 0;
-  const pinta = () => { i.style.backgroundPosition = `${quadro / 3 * 100}% ${(linha + (v ? 1 : 0)) / 3 * 100}%`; };
-  const anda = () => { if (relogio) return; relogio = setInterval(() => { if (quadro === alvo) { clearInterval(relogio); relogio = 0; return; } quadro += Math.sign(alvo - quadro); pinta(); }, 22); };
-  const curso = (q) => { if (calmo.matches) return; alvo = q; anda(); };
-  b.addEventListener('pointerdown', () => { curso(3); toca(SONS.desce); }); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(e, () => curso(0));
-  b.addEventListener('click', (e) => { if (!e.detail) { curso(3); setTimeout(() => curso(0), 110); } toca(SONS.sobe); aoMudar(!v, b); });
-  return (novo) => { v = novo; b.setAttribute('aria-pressed', v); pinta(); };
+/* ---------- teclas do topo: folha de 14x7 quadros. Colunas 0-3 afundam, 4-13 reagem ao mouse; a cambalhota troca o estado ---------- */
+function tecla3d(nome, base, aoMudar) {
+  const b = $(`[data-tecla=${nome}]`); if (!b) return null;
+  const i = b.firstElementChild; let v = false, sobre = false, virar = false, girando = 0, col = 0, relogio = 0;
+  const pinta = (linha, c) => { col = c; i.style.backgroundPosition = `${c / 13 * 100}% ${linha / 6 * 100}%`; };
+  const roda = (linha, cols, ms, fim) => { clearTimeout(relogio); const passo = () => { if (!cols.length) { relogio = 0; fim?.(); return; } pinta(linha, cols.shift()); relogio = setTimeout(passo, ms); }; passo(); };
+  const linha = () => base + (v ? 1 : 0), faixa = (a, z) => Array.from({ length: Math.abs(z - a) + 1 }, (_, k) => a + k * Math.sign(z - a));
+  const solta = () => roda(linha(), [2, 1, 0], 24);
+  const entra = () => { sobre = true; if (!calmo.matches && !girando) roda(linha(), faixa(4, 13), 38); };
+  const sai = () => { if (!sobre) return; sobre = false; if (!calmo.matches && !girando) { if (col > 3) roda(linha(), [...faixa(col, 4).filter((c) => c % 2 === 0), 0], 24); else if (col) solta(); } };
+  const gira = () => { const c = girando ? col : v ? 0 : 13; girando = 1; roda(base + 2, faixa(c, v ? 13 : 0), 34, () => { girando = 0; solta(); }); };
+  b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && entra()); b.addEventListener('pointerleave', sai);
+  b.addEventListener('focus', () => b.matches(':focus-visible') && entra()); b.addEventListener('blur', sai);
+  b.addEventListener('pointerdown', () => { toca(SONS.desce); if (!calmo.matches && !girando) roda(linha(), [1, 2, 3], 20); });
+  for (const e of ['pointerup', 'pointercancel']) b.addEventListener(e, () => { if (!calmo.matches && !girando) solta(); });
+  b.addEventListener('click', () => { toca(SONS.sobe); virar = !calmo.matches; aoMudar?.(!v, b); });
+  return (novo) => { v = novo; b.setAttribute('aria-pressed', v); if (virar) { virar = false; gira(); } else pinta(linha(), 0); };
 }
 const poeSom = tecla3d('som', 0, (v) => { ligado = v; poeSom(v); guarda.poe('sorteco:som', v ? '1' : ''); if (v) toca((t) => { nota(t, 77); nota(t + .09, 84); }); });
-const poeTema = tecla3d('tema', 2, (v, b) => {
+tecla3d('github', 6);
+const poeTema = tecla3d('tema', 3, (v, b) => {
   const troca = () => { raiz.dataset.tema = v ? 'escuro' : 'claro'; poeTema(v); }; guarda.poe('sorteco:tema', v ? 'escuro' : 'claro'); toca((t) => { nota(t, v ? 72 : 77, .07); nota(t + .1, v ? 65 : 84, .07); }); dispatchEvent(new CustomEvent('sorteco:tema', { detail: v }));
   if (!document.startViewTransition || calmo.matches) { troca(); return; }
   const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, raio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -79,7 +88,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) 
     if (b.matches('.dado')) return 'rola o dado'; if (b.matches('[href="/adicionar"]')) return 'abre o Discord';
     if (b.id === 'sortear' || b.id === 'outro') return b.textContent.includes('Ver') ? 'pula o suspense' : 'embaralha todo mundo'; if (b.id === 'copiar') return 'pronto para colar';
     if (b.id === 'mais') return 'mais um time'; if (b.id === 'menos') return 'menos um time'; if (b.matches('.pausa')) return b.matches('.parada') ? 'solta os dados' : 'congela tudo';
-    if (b.matches('.tecla')) { const liga = b.getAttribute('aria-pressed') !== 'true'; return /som/i.test(b.id + b.getAttribute('aria-label') + b.textContent) ? (liga ? 'liga o som' : 'desliga o som') : (liga ? 'apaga a luz' : 'acende a luz'); } return ''; };
+    if (b.matches('[data-tecla=github]')) return 'espia o código'; if (b.matches('.tecla')) { const liga = b.getAttribute('aria-pressed') !== 'true'; return /som/i.test(b.id + b.getAttribute('aria-label') + b.textContent) ? (liga ? 'liga o som' : 'desliga o som') : (liga ? 'apaga a luz' : 'acende a luz'); } return ''; };
   const p = document.createElement('div'); p.className = 'ponteiro'; p.setAttribute('aria-hidden', 'true');
   p.innerHTML = '<svg viewBox="0 0 30 34"><path d="M3 3v23l6-5 4.500 9.500 5.500-2.600L14.600 18.500l8.200-.6z" fill="#f0503f" stroke="#fffdf8" stroke-width="2.600" stroke-linejoin="round"/></svg><span></span>'; document.body.append(p);
   const rot = p.lastChild; let x = 0, y = 0, px = 0, py = 0, vx = 0, vy = 0, quadro = 0, t0 = 0, dentro = '', sobre = null;
