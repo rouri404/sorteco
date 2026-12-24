@@ -46,3 +46,9 @@ Para verificar o código, use `npm test` e `npm run typecheck`.
 - [Hospedagem](spec/hospedagem.md)
 - [Identidade](spec/identidade.md)
 - [Ideias futuras](spec/futuro.md)
+
+## Licença
+
+O código está sob a [licença MIT](LICENSE). O nome, a logo, o mascote e as demais imagens do Sorteco não fazem parte dela: © 2026 Gabriel Couto, todos os direitos reservados. A marca do GitHub pertence ao GitHub.
+
+As fontes Gabarito e Signika têm licença própria, a [SIL Open Font License](public/fonte/OFL.txt).
