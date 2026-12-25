@@ -137,7 +137,9 @@ function monte() {
   resultado = null; fim = -Infinity; levar.hidden = true;
   for (const n of [...pecas.keys()]) if (!lista.includes(n)) pecas.delete(n);
   rotular('Sortear');
-  avisar(`${pessoas(lista.length)} no sorteio${repetidos ? ', sem contar os repetidos' : ''}`);
+  const sobram = linhas(equipes.value).length - Number(times.value);
+  avisar(`${pessoas(lista.length)} no sorteio${repetidos ? ', sem contar os repetidos' : ''}`
+    + (sobram > 0 ? `. ${sobram === 1 ? '1 nome de time fica' : `${sobram} nomes de time ficam`} de fora` : ''));
   if (!lista.length) { palco.replaceChildren(Object.assign(criar('p', 'Escreva os nomes e eles aparecem aqui'), { className: 'vazia' })); return; }
   const quadro = Object.assign(criar('div'), { className: 'quadro monte' }), ul = criar('ul');
   ul.append(...lista.slice(0, MAX_PESSOAS).map((n, i) => peca(n, i)));
@@ -288,7 +290,19 @@ $('menos').addEventListener('click', () => passo(-1));
 $('mais').addEventListener('click', () => passo(1));
 times.addEventListener('input', () => { limites(); monte(); });
 nomes.addEventListener('input', monte);
-equipes.addEventListener('input', () => { if (resultado) monte(); });
+/** O campo cresce com os nomes, e escrever um nome a mais já pede mais um time. */
+let ditos = 0;
+function lerEquipes() {
+  const antes = ditos;
+  ditos = linhas(equipes.value).length;
+  equipes.rows = Math.min(MAX, Math.max(2, equipes.value.split('\n').length));
+  if (ditos > antes && ditos > Number(times.value) && Number(times.value) < MAX) {
+    times.value = Math.min(MAX, ditos); limites();
+    times.dispatchEvent(new Event('change'));
+  }
+  monte();
+}
+equipes.addEventListener('input', lerEquipes);
 $('form').addEventListener('submit', (e) => { e.preventDefault(); sortear(); });
 palco.addEventListener('click', () => { if (rodada) pular(); });
 $('copiar').addEventListener('click', copiar);
@@ -302,5 +316,5 @@ addEventListener('resize', () => { // só a largura importa: no celular, a altur
 });
 document.fonts.ready.then(() => { if (!rodada) ajustar(); });
 limites();
-monte();
+lerEquipes();
 CORES.forEach((_, i) => { new Image().src = `img/dado-${i + 1}.webp`; }); // já deixa os times carregados

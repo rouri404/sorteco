@@ -21,14 +21,14 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="logo-simbolo.svg">
 <link rel="preload" href="fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { if (localStorage.getItem('sorteco:tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch {}</script>
-<link rel="stylesheet" href="estilo.css?v=6">
-<link rel="stylesheet" href="vida.css?v=6">
+<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="vida.css?v=7">
 <script>
   // Abertura só na primeira visita, no topo da página e para quem aceita movimento.
   try { if (!localStorage.getItem('sorteco:visto') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entrando'); } catch {}
 </script>
-<script src="sorteio.js?v=6" type="module"></script>
-<script src="vida.js?v=6" type="module"></script>
+<script src="sorteio.js?v=7" type="module"></script>
+<script src="vida.js?v=7" type="module"></script>
 <script>
   // O link do bot traz o estado do sorteio depois do #. Ele sai do endereço antes da contagem de visitas.
   if (location.hash.length > 20) history.replaceState(null, '', location.pathname + location.search);
@@ -128,7 +128,6 @@ Zeca</textarea>
       <div>
         <p class="quem"><b>Sorteco</b> <span>APP</span> <small>21:00</small></p>
         <div class="cartao">
-          <p class="autor"><img src="sorteco.png" width="24" height="24" alt=""> Sorteco</p>
           <p class="t">Bora sortear os times?</p>
           <p><b>7 pessoas no sorteio</b><br><i>@Ana</i>, <i>@Bia</i>, <i>@Caio</i>, <i>@Duda</i>, <i>@Edu</i>, <i>@Fê</i>, Primo do Caio</p>
           <p><b>Times</b><br>Lobos, Time 2</p>

@@ -44,6 +44,7 @@
 
 /* campos: uma luz acende em quem está recebendo texto */
 form textarea { border-radius: 16px; box-shadow: 0 5px 0 var(--base); transition: border-color .15s var(--curva); caret-color: var(--coral) }
+form textarea { scrollbar-width: thin; scrollbar-color: #9d8fd0 transparent }
 form > label { justify-content: flex-start }
 form > label small { margin-left: auto }
 form > label::before { content: ''; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: #b3a8d6; box-shadow: 0 0 0 3px var(--base); margin: 0 2px 0 3px; transition: background-color .15s }

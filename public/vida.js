@@ -103,6 +103,8 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) 
   addEventListener('scroll', () => { if (sobre) { sobre = document.elementFromPoint(x, y); muda(); } }, { passive: true });
   addEventListener('pointerdown', () => p.classList.add('aperta')); addEventListener('pointerup', () => p.classList.remove('aperta')); addEventListener('click', () => setTimeout(muda, 60));
   document.documentElement.addEventListener('pointerleave', () => { sobre = null; muda(); });
+  const troca = new MutationObserver(() => muda()); // o botão muda de função sozinho quando o sorteio acaba, mesmo com o mouse parado
+  for (const b of ['#sortear', '#outro']) if ($(b)) troca.observe($(b), { childList: true, characterData: true, subtree: true });
 }
 
 /* ---------- contador: o número entra pelo lado da tecla usada ---------- */
