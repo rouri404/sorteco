@@ -124,7 +124,15 @@ describe('interações', () => {
     await Promise.all(espera);
     return r;
   };
-  const estadoFinal = () => recuperar(chamadas[0]!.corpo.embeds[0].author.url);
+  const estadoFinal = () => recuperar(chamadas[0]!.corpo.embeds[0].url);
+
+  it('ainda lê mensagens antigas, com o estado na linha do autor', async () => {
+    const e: Estado = { dono: ID(1), call: null, naCall: [], extras: [], livres: ['Ana', 'Bia'], fora: [], times: 2, nomes: [] };
+    const { url, ...antigo } = resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)).embeds[0]!;
+    await agir(e, { data: { custom_id: 'sortear' }, message: { embeds: [{ ...antigo, author: { url } }] } as never });
+    expect(estadoFinal().livres).toEqual(['Ana', 'Bia']);
+    expect(chamadas[0]!.corpo.embeds[0].author).toBeUndefined();
+  });
 
   it('responde ao ping', () => expect(responder({ type: 1 } as Interacao, () => {})).toEqual({ type: 1 }));
   it.each(['start', 'sortear'])('/%s abre o painel', (name) => {

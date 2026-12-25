@@ -12,7 +12,6 @@ const plural = (n: number) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
 export const escapar = (s: string) => s.replace(/[\\*_~`|<>[\]()#@:]/g, '\\$&');
 const mostrar = (p: Pessoa) => ('id' in p ? `<@${p.id}>` : escapar(p.nome));
 const cortar = (s: string, max: number) => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
-const autor = (e: Estado) => ({ name: 'Sorteco', url: guardar(e), icon_url: `${site()}sorteco.png?v=2` });
 const linha = (...components: object[]) => ({ type: 1, components });
 type Emoji = keyof typeof EMOJIS;
 const botao = (custom_id: string, label: string, style: number, emoji?: Emoji) =>
@@ -42,10 +41,9 @@ export function painel(e: Estado, opcoes: Opcao[]) {
   return {
     allowed_mentions: { parse: [] },
     embeds: [{
-      author: autor(e),
-      title: 'Bora sortear os times?',
+      url: guardar(e), // sem título no cartão, o endereço não aparece
       color: CORAL,
-      description: cortar(`**${plural(pessoas.length)} no sorteio**\n${lista}${fora}`, 4000),
+      description: cortar(`### Bora sortear os times?\n**${plural(pessoas.length)} no sorteio**\n${lista}${fora}`, 4000),
       fields: [{ name: 'Times', value: comEmojis(nomes.map((n, i) => doTime(i) + escapar(n)).join('\u2003'), 1024) }],
       footer: { text: 'Alguém não está no servidor? Use Adicionar por nome.\nQuem abriu o painel e quem está na call podem mexer.' },
     }],
@@ -68,7 +66,7 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string) {
   return {
     allowed_mentions: { parse: [] },
     embeds: [{
-      author: autor(e),
+      url: guardar(e),
       color: AMARELO,
       description: comEmojis(`# ${icone('sorteco_feliz')}Times sorteados!\n${times.join('\n')}`, 4096),
       image: { url: `${site()}resultado.png?v=2` },

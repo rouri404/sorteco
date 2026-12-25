@@ -42,7 +42,7 @@ dialog textarea{width:100%;height:112px;background:var(--campo);border:1px solid
 @media(max-width:760px){.lado{display:none}.msg{padding-right:16px}}
 </style>
 <div class="barra"><b>Simulador do Sorteco</b>
-  <label>Bot <select id="versao"><option value="publicada">No Discord agora</option><option value="nova">Nova, sem publicar</option></select></label>
+  <label>Bot <select id="versao" autocomplete="off"><option value="nova">Versão deste computador</option><option value="publicada">Versão publicada</option></select></label>
   <label>Você é <select id="eu"></select></label>
   <label>Pessoas na call <input id="qtd" type="range" min="0" max="60"><output id="n"></output></label>
   <button id="cel" aria-pressed="false">Largura de celular</button><label>Tema <select id="tema"><option value="">Preto</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label><button id="limpar">Limpar canal</button></div>
@@ -149,7 +149,8 @@ function desenhar(descer) {
   $('#msgs').scrollTop = topo; if (descer) requestAnimationFrame(() => { $('#msgs').scrollTop = 1e9; });
 }
 est = await (await fetch('/api/estado')).json();
-if (!est.versoes.includes('publicada')) { $('#versao').value = 'nova'; $('#versao').firstElementChild.disabled = true; }
+if (!est.versoes.includes('publicada')) { $('#versao').value = 'nova'; $('#versao').lastElementChild.disabled = true; }
+$('#versao').addEventListener('change', () => $('#limpar').click()); // cada versão começa com o canal limpo
 $('#eu').append(...[...est.usuarios.slice(0, 6), ...est.usuarios.slice(-3, -1)].map((u, i) => el('option', { value: u.id }, i < 6 ? u.nome : `${u.nome} (fora da call Jogos)`)));
 desenhar(true);
 $('#eu').onchange = () => desenhar();

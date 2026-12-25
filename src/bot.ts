@@ -11,7 +11,7 @@ export interface Interacao {
   application_id: string;
   guild_id?: string;
   member?: { user: { id: string; username?: string; global_name?: string | null }; nick?: string | null; roles: string[] };
-  message?: { embeds: { author?: { url?: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
+  message?: { embeds: { url?: string; author?: { url?: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
   data?: {
     name?: string;
     custom_id?: string;
@@ -27,7 +27,8 @@ const COMANDOS = new Set(['start', 'sortear']);
 const PRIVADA = 64;
 const aviso = (content: string): Resposta => ({ type: 4, data: { content, flags: PRIVADA } });
 const nomeDe = (m: NonNullable<Interacao['member']>) => m.nick ?? m.user.global_name ?? m.user.username ?? 'alguém';
-const estadoDe = (i: Interacao) => recuperar(i.message?.embeds[0]?.author?.url);
+/** Mensagens antigas guardam o estado na linha do autor, que saiu do cartão. */
+const estadoDe = (i: Interacao) => recuperar(i.message?.embeds[0]?.url ?? i.message?.embeds[0]?.author?.url);
 const menuDeCalls = (i: Interacao) => i.message?.components?.flatMap((l) => l.components ?? []).find((c) => c.custom_id === 'call');
 const ehPainel = (i: Interacao) => menuDeCalls(i) !== undefined;
 const opcoesDe = (i: Interacao) => menuDeCalls(i)?.options ?? opcoesDeCall([]);
