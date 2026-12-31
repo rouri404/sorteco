@@ -1,4 +1,6 @@
 // O que faz a página reagir: abertura, Sorteco que olha e joga o dado, e som opcional. O sorteio de verdade fica no sorteio.js.
+import './paginas.js?v=1';
+
 const calmo = matchMedia('(prefers-reduced-motion: reduce)'), $ = (s, r = document) => r.querySelector(s);
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const guarda = { le: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, poe: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento, vale só agora */ } } };
@@ -6,9 +8,9 @@ const guarda = { le: (k) => { try { return localStorage.getItem(k); } catch { re
 /* ---------- som: sintetizado na hora, desligado até alguém ligar ---------- */
 let ctx = null, ligado = false;
 function toca(f) { if (!ligado) return; ctx ??= new AudioContext(); if (ctx.state === 'suspended') ctx.resume(); f(ctx.currentTime + .005); }
-function estalo(t, freq = 1800, vol = .25, dur = .03) {
+function estalo(t, freq = 1800, vol = .25, dur = .03, saida = ctx.destination) {
   const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4;
-  const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = freq * (.94 + Math.random() * .12); q.Q.value = 1.1; g.gain.value = vol * 2.4; s.connect(q).connect(g).connect(ctx.destination); s.start(t);
+  const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = freq * (.94 + Math.random() * .12); q.Q.value = 1.1; g.gain.value = vol * 2.4; s.connect(q).connect(g).connect(saida); s.start(t);
 }
 function nota(t, midi, vol = .1, dur = .7) {
   const o = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain(), f = 440 * 2 ** ((midi - 69) / 12);
@@ -37,6 +39,9 @@ function tecla3d(nome, base, aoMudar) {
   b.addEventListener('click', () => { toca(SONS.sobe); virar = !calmo.matches; aoMudar?.(!v, b); });
   return (novo) => { v = novo; b.setAttribute('aria-pressed', v); if (virar) { virar = false; gira(); } else pinta(linha(), 0); };
 }
+let teclado = false;
+function ligaTeclas() {
+if (teclado || !$('.teclas')) return; teclado = true;
 const poeSom = tecla3d('som', 0, (v) => { ligado = v; poeSom(v); guarda.poe('sorteco:som', v ? '1' : ''); if (v) toca((t) => { nota(t, 77); nota(t + .09, 84); }); });
 tecla3d('github', 6);
 const poeTema = tecla3d('tema', 3, (v, b) => {
@@ -51,10 +56,7 @@ if (poeSom) {
   addEventListener('pointerdown', (e) => tecla(e) && toca(SONS.desce)); addEventListener('pointerup', (e) => tecla(e) && toca(SONS.sobe));
   // no Discord de exemplo: um estalo por pessoa que muda de call
   addEventListener('sorteco:demo', ({ detail: { tipo, quantos } }) => toca((t) => { if (tipo === 'sorteio') [65, 72, 77].forEach((n, i) => nota(t + i * .07, n, .08, .9)); else for (let i = 0; i < quantos; i++) estalo(t + .28 + i * .07, 1100 + i * 120, .22, .035); }));
-  const arena = $('#arena'); let antes = false;
-  if (arena) new MutationObserver(() => { const s = arena.classList.contains('sorteando'); if (s === antes) return; antes = s;
-    toca((t) => { if (s) for (let i = 0; i < 12; i++) estalo(t + i * .075 + Math.random() * .02, 900 + i * 90, .1 + i * .008); else [65, 72, 77, 81].forEach((n, i) => nota(t + i * .07, n, .09, 1.1)); });
-  }).observe(arena, { attributes: true, attributeFilter: ['class'] });
+}
 }
 
 /* ---------- abertura ---------- */
@@ -67,8 +69,24 @@ async function abertura() {
 }
 if (raiz.classList.contains('entrando') && entrada) { guarda.poe('sorteco:visto', '1'); abertura(); } else entrada?.remove();
 
-/* ---------- o Sorteco ---------- */
-const caixa = $('.mascote');
+/* ---------- o que só existe na página inicial: roda uma vez, quando ela aparece ---------- */
+let caixa = null, observa = () => {};
+function montaInicio() {
+if (caixa || !$('.mascote')) return; caixa = $('.mascote');
+/* sorteio com som */
+{
+  const arena = $('#arena'); let antes = false, mesa = null;
+  // os estalos abrem espaço aos poucos enquanto os dados giram, e cada dado bate quando chega ao time
+  addEventListener('sorteco:sorteio', ({ detail: chegadas }) => toca((t) => {
+    mesa = ctx.createGain(); mesa.connect(ctx.destination); const ultima = chegadas.at(-1), gira = chegadas.length < 4 ? ultima - .25 : chegadas[0] - .1; // com pouca gente, o giro preenche a espera entre as chegadas
+    for (let q = 0, i = 0; q < gira; q += .075 + .006 * i, i++) estalo(t + q + Math.random() * .02, 900 + Math.min(i, 11) * 90, .1 + Math.min(i, 11) * .008, .03, mesa);
+    const vol = Math.max(.12, .26 - chegadas.length * .006); for (const c of chegadas) estalo(t + c, 1100 + 500 * (c - chegadas[0]) / (ultima - chegadas[0] || 1), vol, .045, mesa);
+  }));
+  if (arena) new MutationObserver(() => { const s = arena.classList.contains('sorteando'); if (s === antes) return; antes = s;
+    if (s) return; if (mesa) { mesa.gain.setTargetAtTime(0, ctx.currentTime, .01); mesa = null; } // quem pula a animação não ouve o resto dela
+    toca((t) => [65, 72, 77, 81].forEach((n, i) => nota(t + i * .07, n, .09, 1.1)));
+  }).observe(arena, { attributes: true, attributeFilter: ['class'] });
+}
 /* ---------- cena em laço: um arquivo por tema, só roda à vista; parada, fica a foto ---------- */
 { const f = $('#filme'), b = f?.querySelector('button');
   if (f) {
@@ -84,6 +102,13 @@ const caixa = $('.mascote');
     new MutationObserver(ajusta).observe(document.documentElement, { attributeFilter: ['data-tema'] }); calmo.addEventListener('change', ajusta);
     b.addEventListener('click', () => { parada = !parada; b.classList.toggle('parada', parada); b.setAttribute('aria-label', parada ? 'Continuar animação' : 'Pausar animação'); ajusta(); });
   } }
+
+/* ---------- contador: o número entra pelo lado da tecla usada ---------- */
+{ const t = $('#times'); let antes = Number(t?.value); const ver = () => { const v = Number(t.value); if (v !== antes && !calmo.matches) t.animate([{ paddingTop: v > antes ? '26px' : 0, paddingBottom: v > antes ? 0 : '26px', color: '#0c6d57' }, { padding: 0, color: '#23f0bc' }], { duration: 160, easing: 'ease-out' }); antes = v; };
+  if (t) for (const [e, q] of [['#menos', 'click'], ['#mais', 'click'], ['#times', 'change']]) $(e).addEventListener(q, () => setTimeout(ver)); }
+for (const b of ['#sortear', '#outro']) observa($(b));
+const vai = () => acorda().catch(() => { /* sem as peças, fica a foto */ }); if (document.readyState === 'complete') vai(); else addEventListener('load', vai, { once: true });
+}
 
 /* ---------- ponteiro com mola, só com mouse de verdade ---------- */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) {
@@ -108,12 +133,8 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) 
   addEventListener('click', () => setTimeout(muda, 60));
   document.documentElement.addEventListener('pointerleave', () => { sobre = null; muda(); });
   const troca = new MutationObserver(() => muda()); // o botão muda de função sozinho quando o sorteio acaba, mesmo com o mouse parado
-  for (const b of ['#sortear', '#outro']) if ($(b)) troca.observe($(b), { childList: true, characterData: true, subtree: true });
+  observa = (b) => troca.observe(b, { childList: true, characterData: true, subtree: true });
 }
-
-/* ---------- contador: o número entra pelo lado da tecla usada ---------- */
-{ const t = $('#times'); let antes = Number(t?.value); const ver = () => { const v = Number(t.value); if (v !== antes && !calmo.matches) t.animate([{ paddingTop: v > antes ? '26px' : 0, paddingBottom: v > antes ? 0 : '26px', color: '#0c6d57' }, { padding: 0, color: '#23f0bc' }], { duration: 160, easing: 'ease-out' }); antes = v; };
-  if (t) for (const [e, q] of [['#menos', 'click'], ['#mais', 'click'], ['#times', 'change']]) $(e).addEventListener(q, () => setTimeout(ver)); }
 
 /* ---------- regras: cada dado rola uma vez até o seu número quando aparece, e de novo sob o mouse ---------- */
 function regras3d(quadros) {
@@ -203,4 +224,6 @@ async function acorda() {
   caixa.dataset.pronto = '1';
   regras3d(JOGA);
 }
-if (caixa) { const vai = () => acorda().catch(() => { /* sem as peças, fica a foto */ }); if (document.readyState === 'complete') vai(); else addEventListener('load', vai, { once: true }); }
+
+const monta = () => { ligaTeclas(); montaInicio(); };
+monta(); addEventListener('sorteco:pagina', monta);

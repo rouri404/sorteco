@@ -27,15 +27,15 @@
       if (!sessionStorage.getItem('sorteco:chegou')) { sessionStorage.setItem('sorteco:chegou', '1'); r.classList.add('chegou'); } } catch {} }
 </script>
 <link rel="stylesheet" href="estilo.css?v=9">
-<link rel="stylesheet" href="vida.css?v=9">
+<link rel="stylesheet" href="vida.css?v=10">
 <link rel="stylesheet" href="demo.css?v=2">
 <script>
   // Abertura só na primeira visita, no topo da página e para quem aceita movimento.
   try { if (!localStorage.getItem('sorteco:visto') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entrando'); } catch {}
 </script>
-<script src="sorteio.js?v=8" type="module"></script>
-<script src="demo.js?v=3" type="module"></script>
-<script src="vida.js?v=10" type="module"></script>
+<script src="sorteio.js?v=10" type="module"></script>
+<script src="demo.js?v=5" type="module"></script>
+<script src="vida.js?v=12" type="module"></script>
 <script>
   // O link do bot traz o estado do sorteio depois do #. Ele sai do endereço antes da contagem de visitas.
   if (location.hash.length > 20) history.replaceState(null, '', location.pathname + location.search);

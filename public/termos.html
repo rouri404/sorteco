@@ -8,9 +8,15 @@
 <meta name="theme-color" content="#37237c">
 <link rel="icon" type="image/png" sizes="256x256" href="sorteco.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="logo-simbolo.svg">
-<script>try { if (localStorage.getItem('sorteco:tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch {}</script>
+<script>
+  // Antes da primeira pintura: tema, som e se a pessoa acabou de chegar. As teclas só caem na chegada, não a cada página.
+  { const r = document.documentElement; r.classList.add('js');
+    try { if (localStorage.getItem('sorteco:tema') === 'escuro') r.dataset.tema = 'escuro'; if (localStorage.getItem('sorteco:som') === '1') r.dataset.som = '1';
+      if (!sessionStorage.getItem('sorteco:chegou')) { sessionStorage.setItem('sorteco:chegou', '1'); r.classList.add('chegou'); } } catch {} }
+</script>
 <link rel="stylesheet" href="estilo.css?v=9">
-<link rel="stylesheet" href="vida.css?v=9">
+<link rel="stylesheet" href="vida.css?v=10">
+<script src="vida.js?v=12" type="module"></script>
 </head>
 <body class="legal">
 <header class="topo"><a class="marca" href="./" aria-label="Sorteco, início">

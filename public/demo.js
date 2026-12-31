@@ -1,5 +1,5 @@
 // O Discord de exemplo: os mesmos passos e textos do bot, com pessoas inventadas. Nada se mexe até alguém clicar.
-import { dividirDeNovo } from './sorteio.js?v=8';
+import { dividirDeNovo } from './sorteio.js?v=10';
 
 const raiz = document.getElementById('demo'), calmo = matchMedia('(prefers-reduced-motion: reduce)');
 const CALLS = ['Sala geral', 'Sala 2', 'Sala 3', 'Sala 4'];

@@ -234,6 +234,7 @@ function animar(grupos, antes, centro, repete) {
     if (velha) mexer(velha, [{ opacity: 1 }, { opacity: 0 }], { duration: 150 });
     mexer(rotulo, [{ opacity: 1 }, { opacity: 0, offset: 250 / (chega + 150) }, { opacity: 0, offset: chega / (chega + 150) }, { opacity: 1 }], { duration: chega + 150 });
   });
+  dispatchEvent(new CustomEvent('sorteco:sorteio', { detail: fila.map((_, k) => (SAI + (total > 1 ? JANELA * k / (total - 1) : 0) + VOO) / 1000) })); // o som acompanha as chegadas
   const relogio = arena.animate([{ opacity: 1 }, { opacity: 1 }], FIM + 150);
   anims.push(relogio);
   relogio.finished.then(() => { if (rodada === anims) concluir(true); }, () => {}); // cancelar não é erro
@@ -315,8 +316,8 @@ palco.addEventListener('click', () => { if (rodada) pular(); });
 $('copiar').addEventListener('click', copiar);
 calmo.addEventListener('change', () => { if (rodada) pular(); });
 let largura = innerWidth;
-addEventListener('resize', () => { // só a largura importa: no celular, a altura muda a cada rolagem
-  if (innerWidth === largura) return;
+for (const ev of ['resize', 'sorteco:pagina']) addEventListener(ev, () => { // só a largura importa: no celular, a altura muda a cada rolagem
+  if (innerWidth === largura || !arena.offsetParent) return; // em outra página do site, espera voltar
   largura = innerWidth;
   if (rodada) pular();
   ajustar();

@@ -144,6 +144,10 @@ html:not(.js) .teclas { display: none }
 .entrada.abre-se i + i { transform: translateX(62%) }
 @media (prefers-reduced-motion: reduce) { .vivo .dado:hover i, .botao[href='/adicionar']:hover::before { transform: none } }
 
+/* as páginas já visitadas ficam escondidas no mesmo documento (paginas.js) */
+:is(.pular, .topo, main, footer)[hidden] { display: none }
+main:focus { outline: none }
+
 /* de uma página para outra: a marca e as teclas ficam no lugar, e só o resto se dissolve */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; types: pagina }
