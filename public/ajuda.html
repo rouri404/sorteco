@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda | Sorteco</title>
+<meta name="description" content="Como sortear times com o Sorteco, o que faz cada opção do /sortear e o que fazer quando ele não consegue mover as pessoas.">
+<meta name="theme-color" content="#37237c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sorteco">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Ajuda do Sorteco">
+<meta property="og:description" content="As opções do /sortear, os botões e o que fazer quando algo não funciona.">
+<meta property="og:url" content="https://sorteco.cotoo.dev/ajuda">
+<meta property="og:image" content="https://sorteco.cotoo.dev/previa.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="256x256" href="sorteco.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="logo-simbolo.svg">
+<link rel="preload" href="fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Antes da primeira pintura: tema, som e se a pessoa acabou de chegar. As teclas só caem na chegada, não a cada página.
+  { const r = document.documentElement; r.classList.add('js');
+    try { if (localStorage.getItem('sorteco:tema') === 'escuro') r.dataset.tema = 'escuro'; if (localStorage.getItem('sorteco:som') === '1') r.dataset.som = '1';
+      if (!sessionStorage.getItem('sorteco:chegou')) { sessionStorage.setItem('sorteco:chegou', '1'); r.classList.add('chegou'); } } catch {} }
+</script>
+<link rel="stylesheet" href="estilo.css?v=9">
+<link rel="stylesheet" href="vida.css?v=9">
+<link rel="stylesheet" href="ajuda.css?v=1">
+<script src="ajuda.js?v=1" type="module"></script>
+<script src="vida.js?v=10" type="module"></script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="ajuda">
+<a class="pular" href="#comecar">Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="./" aria-label="Sorteco, início">
+    <svg viewBox="2 -9 274 74" aria-hidden="true"><path d="M30 17v-3c-1-3 7-2 6-5s-6-1-4-5" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="-1.5" r="5.5" fill="#f0503f"/><rect x="4" y="18" width="56" height="44" rx="15" fill="#fffdf8" stroke="#1e1640" stroke-width="4"/><rect x="11.5" y="25.5" width="41" height="29" rx="9.5" fill="#1e1640"/><circle cx="23" cy="36.5" r="5.4" fill="#5cf7d0"/><path d="M36.5 38q4.5-6 9 0" fill="none" stroke="#5cf7d0" stroke-width="3.8" stroke-linecap="round"/><path d="M27 46.2q5 4.6 10 0" fill="none" stroke="#5cf7d0" stroke-width="3.6" stroke-linecap="round"/><path transform="translate(74.00 60.5) scale(0.0580 -0.0580)" d="M295 -17Q234 -17 182 1Q130 19 89 54Q49 89 22 142L145 221Q173 178 215 155Q256 131 304 131Q344 131 364 147Q384 163 384 189Q384 205 375 218Q366 231 341 242Q316 254 270 264Q184 284 134 314Q84 344 63 387Q42 429 42 483Q42 543 73 592Q103 640 160 668Q218 697 296 697Q385 697 447 662Q509 627 544 571L421 483Q396 516 358 530Q321 544 285 544Q248 544 227 530Q205 516 205 490Q205 466 228 451Q250 435 316 420Q400 400 452 371Q504 342 529 299Q553 257 553 196Q553 134 522 86Q490 38 433 10Q375 -17 295 -17Z" fill="#fffdf8"/><path transform="translate(106.83 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/><path transform="translate(138.84 60.5) scale(0.0580 -0.0580)" d="M168 490 210 353V0H48V490ZM172 258 146 269V397L156 408Q168 426 192 448Q215 470 245 486Q276 503 309 503Q325 503 338 500Q351 498 358 493V345H325Q263 345 224 325Q186 304 172 258Z" fill="#fffdf8"/><path transform="translate(160.13 60.5) scale(0.0580 -0.0580)" d="M280 -8Q193 -8 144 33Q94 74 94 169V484L92 490L126 609H256V213Q256 177 273 162Q289 147 316 147Q331 147 345 150Q358 153 367 156V4Q348 -2 327 -5Q306 -8 280 -8ZM18 340V490H367V340Z" fill="#fffdf8"/><path transform="translate(183.45 60.5) scale(0.0580 -0.0580)" d="M266 -9Q192 -9 137 22Q81 53 50 110Q19 167 19 245Q19 320 50 378Q81 436 137 469Q192 503 266 503Q343 503 398 468Q453 433 483 375Q513 318 513 247Q513 231 512 218Q511 205 509 197H140V307H384L370 271Q370 318 345 348Q320 378 268 378Q220 378 192 350Q164 322 164 275V220Q164 169 194 141Q224 114 278 114Q321 114 346 130Q372 147 389 173L497 115Q466 58 406 24Q346 -9 266 -9Z" fill="#fffdf8"/><path transform="translate(213.84 60.5) scale(0.0580 -0.0580)" d="M271 -13Q196 -13 139 20Q83 53 51 112Q19 171 19 246Q19 320 51 378Q83 436 139 469Q196 503 271 503Q356 503 417 462Q478 421 504 352L359 286Q346 314 326 330Q306 345 273 345Q234 345 208 318Q181 291 181 246Q181 199 208 172Q234 146 273 146Q306 146 326 161Q346 176 359 203L504 139Q478 70 416 28Q355 -13 271 -13Z" fill="#fffdf8"/><path transform="translate(243.01 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/></svg>
+  </a>
+  <nav aria-label="Site"><a href="/#sorteio">Sortear no site</a><div class="teclas"><button class="tecla" type="button" data-tecla="som" aria-pressed="false" aria-label="Som" title="Som"><i></i></button><button class="tecla" type="button" data-tecla="tema" aria-pressed="false" aria-label="Tema escuro" title="Tema escuro"><i></i></button><a class="tecla" href="https://github.com/rouri404/sorteco" data-tecla="github" draggable="false" aria-label="Código no GitHub" title="Código no GitHub"><i></i></a></div></nav>
+</header>
+
+<main>
+<div class="capa">
+  <div><h1>Como usar o Sorteco</h1><p>Entre em uma call, use <kbd>/sortear</kbd> e clique em Sortear. O resto desta página é para quando você quiser mais.</p></div>
+  <img src="sorteco.png" width="256" height="256" alt="">
+</div>
+
+<div class="guia">
+<div class="indice" role="navigation" aria-label="Nesta página">
+  <ul>
+    <li><a href="#comecar">Começar</a></li>
+    <li><a href="#opcoes">Opções do /sortear</a></li>
+    <li><a href="#botoes">Botões</a></li>
+    <li><a href="#mover">Mover para as calls</a></li>
+    <li><a href="#problemas">Não funcionou?</a></li>
+  </ul>
+</div>
+
+<div class="texto-guia">
+<section id="comecar" aria-labelledby="t-comecar">
+  <h2 id="t-comecar">Começar</h2>
+  <ol class="passos">
+    <li><a href="/adicionar">Adicione o Sorteco</a> ao servidor. Quem faz isso precisa poder gerenciar o servidor.</li>
+    <li>Entre em uma call com quem vai jogar.</li>
+    <li>Em um canal de texto, use <kbd>/sortear</kbd>. O painel abre com todo mundo da call na lista.</li>
+    <li>Clique em <strong>Sortear</strong>. Os times aparecem no canal, sem notificar ninguém.</li>
+  </ol>
+</section>
+
+<section id="opcoes" aria-labelledby="t-opcoes">
+  <h2 id="t-opcoes">Opções do /sortear</h2>
+  <p>Todas são opcionais. Com qualquer uma preenchida, o sorteio sai direto, sem abrir o painel. Toque nas opções para ver como o comando fica.</p>
+  <div class="comando">
+    <p class="barra" id="barra"><b>/sortear</b> <span class="par"><i>times</i><span>3</span></span></p>
+    <p class="faz" id="faz" aria-live="polite">Sorteia 3 times com quem está na sua call.</p>
+  </div>
+  <ul class="opcoes">
+      <li><button type="button" class="op" data-op="times" aria-pressed="true" data-diz="tira do comando">times</button><p>Quantos times, de 2 a 10. Sem esta opção, vale a quantidade de nomes. Sem as duas, são 2.</p></li>
+      <li><button type="button" class="op" data-op="nomes" aria-pressed="false" data-diz="põe no comando">nomes</button><p>Os nomes dos times, separados por vírgula. Os que faltarem viram Time 2, Time 3 e assim por diante.</p></li>
+      <li><button type="button" class="op" data-op="call" aria-pressed="false" data-diz="põe no comando">call</button><p>Sorteia outra call, que precisa ter gente e ser visível para você. Sem ela, vale a sua.</p></li>
+      <li><button type="button" class="op" data-op="adicionar" aria-pressed="false" data-diz="põe no comando">adicionar</button><p>Quem joga e não está na call. Marque com @ ou escreva o nome de quem não está no servidor, separando por vírgula. Cargos não funcionam.</p></li>
+      <li><button type="button" class="op" data-op="fora" aria-pressed="false" data-diz="põe no comando">fora</button><p>Quem está na call, mas não joga. Marque com @.</p></li>
+      <li><button type="button" class="op" data-op="separar" aria-pressed="false" data-diz="põe no comando">separar</button><p>Quem não pode cair no mesmo time, como os dois que mais jogam. Marque pelo menos 2 pessoas com @.</p></li>
+  </ul>
+  <p>Ao marcar alguém, digite @ e escolha a pessoa na lista que o Discord abre. Se algo não der certo, o painel abre com o que o bot entendeu, e só você vê o motivo.</p>
+</section>
+
+<section id="botoes" aria-labelledby="t-botoes">
+  <h2 id="t-botoes">Botões</h2>
+  <h3>No painel</h3>
+  <ul class="botoes">
+      <li><span class="bt verde"><img src="img/emoji/dado.webp" width="20" height="20" alt="">Sortear</span><p>Olha a call mais uma vez e mostra os times.</p></li>
+      <li><span class="bt "><img src="img/emoji/adicionar.webp" width="20" height="20" alt="">Adicionar nome</span><p>Inclui quem não está no servidor. Um nome por linha, até 25.</p></li>
+      <li><span class="bt "><img src="img/emoji/nomes.webp" width="20" height="20" alt="">Nomes dos times</span><p>Troca Time 1 e Time 2 pelos nomes que vocês quiserem.</p></li>
+      <li><span class="bt "><img src="img/emoji/separar.webp" width="20" height="20" alt="">Separar</span><p>Espalha as pessoas marcadas entre os times. O resto continua ao acaso, e o resultado avisa quantas foram separadas.</p></li>
+      <li><span class="bt "><img src="img/emoji/sorteco_dorme.webp" width="20" height="20" alt="">Quem não joga</span><p>Só aparece com mais de 25 pessoas. Com menos, basta desmarcar no menu quem não vai jogar.</p></li>
+      <li><span class="bt vermelho"><img src="img/emoji/cancelar.webp" width="20" height="20" alt="">Cancelar</span><p>Apaga o painel. Se você veio de Ajustar, traz os times de volta.</p></li>
+  </ul>
+  <h3>No resultado</h3>
+  <ul class="botoes">
+      <li><span class="bt azul"><img src="img/emoji/dado.webp" width="20" height="20" alt="">Sortear de novo</span><p>Publica outro sorteio, com quem entrou na call depois e sem repetir a mesma divisão.</p></li>
+      <li><span class="bt "><img src="img/emoji/mover.webp" width="20" height="20" alt="">Mover para as calls</span><p>Leva cada time para uma call.</p></li>
+      <li><span class="bt "><img src="img/emoji/juntar.webp" width="20" height="20" alt="">Juntar todos</span><p>Traz todo mundo de volta para a call do sorteio.</p></li>
+      <li><span class="bt "><img src="img/emoji/ajustar.webp" width="20" height="20" alt="">Ajustar</span><p>Reabre o painel já preenchido, na mesma mensagem.</p></li>
+  </ul>
+  <h3>Quem pode clicar</h3>
+  <p>Quem abriu o painel e quem está na call do sorteio. Para mover e juntar, é preciso estar em uma das calls do sorteio ou já ter a permissão <strong>Mover membros</strong>.</p>
+</section>
+
+<section id="mover" aria-labelledby="t-mover">
+  <h2 id="t-mover">Mover para as calls</h2>
+  <p>O bot escolhe as calls sozinho. Em geral, um time fica onde está, e os outros vão para as calls vazias mais próximas.</p>
+  <h3>Para usar sempre as mesmas calls</h3>
+  <p>Dê a elas os nomes dos times, como <strong>Time 1</strong> e <strong>Time 2</strong>. Se você usa outros nomes no sorteio, use os mesmos nas calls.</p>
+  <h3>Quais calls ele não usa</h3>
+  <p>As que têm gente de fora do sorteio, as pequenas demais para o time, a call AFK e as que o bot ou alguém do grupo não pode abrir.</p>
+  <h3>Quem ele move</h3>
+  <p>Só quem está nas calls do sorteio. Ele não puxa ninguém de outra call.</p>
+</section>
+
+<section id="problemas" aria-labelledby="t-problemas">
+  <h2 id="t-problemas">Não funcionou?</h2>
+  <div class="problema" id="call-privada">
+    <h3>O bot diz que a call é fechada para ele</h3>
+    <p>As regras de uma call valem mais que as permissões do servidor. Por isso, liberar o bot no servidor não basta. Quem administra o servidor resolve assim:</p>
+    <ol>
+      <li>Na call, abra <strong>Editar canal</strong> e depois <strong>Permissões</strong>.</li>
+      <li>Adicione o cargo <strong>Sorteco</strong>.</li>
+      <li>Libere <strong>Ver canal</strong>, <strong>Conectar</strong> e <strong>Mover membros</strong>.</li>
+      <li>Volte ao resultado e clique de novo em <strong>Mover para as calls</strong>.</li>
+    </ol>
+    <p>Se preferir não mexer na call, façam o sorteio em uma que seja aberta.</p>
+  </div>
+  <div class="problema" id="permissao">
+    <h3>O bot pede as permissões Conectar e Mover membros</h3>
+    <p>Quem administra o servidor abre o link <strong>liberar aqui</strong>, que vem no aviso, e confirma. É uma vez só por servidor. O sorteio funciona mesmo sem isso.</p>
+  </div>
+  <div class="problema" id="calls-vazias">
+    <h3>O bot diz que falta call vazia</h3>
+    <p>Cada time precisa de uma call. Pode haver uma vazia que ele não usa, por ser pequena demais ou fechada para o bot ou para alguém do grupo. Crie outra que todo mundo possa abrir e clique de novo.</p>
+  </div>
+  <div class="problema" id="opcoes-sumiram">
+    <h3>As opções não aparecem no /sortear</h3>
+    <p>Recarregue o Discord com <kbd>Ctrl</kbd> + <kbd>R</kbd>. No celular, feche e abra o aplicativo. Com o Discord em inglês, o comando é <kbd>/draw</kbd>, e as opções são <em>teams</em>, <em>names</em>, <em>voice</em>, <em>add</em>, <em>out</em> e <em>split</em>.</p>
+  </div>
+  <div class="problema" id="sem-botoes">
+    <h3>Um resultado antigo ficou sem botões</h3>
+    <p>É de propósito: só o sorteio mais recente pode ser usado, para ninguém mover as pessoas pelos times errados. Os times antigos continuam no canal. Para sortear outra vez, use <kbd>/sortear</kbd>.</p>
+  </div>
+  <div class="problema" id="muitos-sorteios">
+    <h3>O bot diz que já foram muitos sorteios hoje</h3>
+    <p>O Discord limita quantas vezes por dia o bot pode olhar as calls. Tente de novo mais tarde.</p>
+  </div>
+  <p>É outra coisa? <a href="https://github.com/rouri404/sorteco/issues">Conte o que aconteceu no GitHub</a>, com um print se puder.</p>
+</section>
+</div>
+</div>
+</main>
+
+<footer>
+  <div><p>Leve o Sorteco para o seu servidor.</p><a class="botao" href="/adicionar">Adicionar ao Discord</a><p class="legal-links"><a href="/">Início</a> <a href="/privacidade">Privacidade</a> <a href="/termos">Termos de uso</a> <a class="github" href="https://github.com/rouri404/sorteco"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Código no GitHub</a></p></div>
+  <img src="img/dado-1.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-0.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-2.webp" width="210" height="190" alt="" loading="lazy">
+</footer>
+</body>
+</html>

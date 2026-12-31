@@ -27,7 +27,7 @@ export function conferirBot(s: Servidor, call: string, bot: string): void {
   const falta = PRECISA.filter(([p]) => nega(VER) || nega(p)).map(([, nome]) => `**${nome}**`);
   if (!falta.length) return;
   if (!pode(s, {}, bot, cargos, VER | CONECTAR | MOVER)) throw semPermissao(s.id);
-  throw new ErroDeUso(`A call <#${call}> é fechada para mim, então não consigo mover ninguém de lá nem para lá. Quem administra o servidor pode abrir **Editar canal → Permissões** nela, adicionar o cargo **Sorteco** e liberar ${new Intl.ListFormat('pt-BR').format(falta)}. Outra saída é fazer o sorteio em uma call aberta.`);
+  throw new ErroDeUso(`A call <#${call}> é fechada para mim, então não consigo mover ninguém de lá nem para lá. Quem administra o servidor pode abrir **Editar canal → Permissões** nela, adicionar o cargo **Sorteco** e liberar ${new Intl.ListFormat('pt-BR').format(falta)}. Outra saída é fazer o sorteio em uma call aberta. [Ver o passo a passo](<${site()}ajuda#call-privada>)`);
 }
 
 /**

@@ -7,7 +7,7 @@
 Bot de Discord que sorteia times entre as pessoas de uma call.<br>
 Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal.
 
-**[Adicionar ao Discord](https://sorteco.cotoo.dev/adicionar)** · [Site](https://sorteco.cotoo.dev) · [Quick Start](#quick-start) · [Documentação](#documentação)
+**[Adicionar ao Discord](https://sorteco.cotoo.dev/adicionar)** · [Site](https://sorteco.cotoo.dev) · [Ajuda](https://sorteco.cotoo.dev/ajuda) · [Quick Start](#quick-start) · [Documentação](#documentação)
 
 </div>
 

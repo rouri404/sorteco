@@ -58,9 +58,11 @@ No modelo 3D, os materiais são um pouco mais fundos que as cores da interface, 
 - **O Sorteco reage:** a cabeça segue o cursor, ele pisca e cochila se ninguém mexer. Um clique no dado da mão sorteia um número, que vira um atalho para a quantidade de times.
 - **Abertura:** nomes em cortes secos, só na primeira visita. Um clique pula.
 - **Discord de exemplo:** o painel do bot, clicável, com sete pessoas inventadas. Dá para tirar gente, mudar os times, sortear, mover para as calls, juntar e ajustar. Os textos repetem `src/telas.ts`: se um mudar, mude o outro. Cores e medidas são as do simulador. Só o botão Sortear acena, uma vez.
+- **Ajuda:** a página `/ajuda` explica as opções, os botões e os problemas comuns. Tocar em uma opção monta um comando de exemplo e diz o que ele faz. O bot leva direto a `#call-privada`, então não mude esse endereço. Ao mudar um botão ou uma opção, atualize a página.
+- **Entre as páginas:** a marca e as teclas ficam no lugar, e o resto se dissolve em 0,28 s. As teclas só caem na chegada ao site. Navegadores sem essa transição trocam a página direto.
 - **Regras:** os seis dados são 3D e rolam até o próprio número quando aparecem.
 - **Botões:** pílulas que sobem com o mouse e afundam até a base. O de adicionar traz a cabeça do Sorteco, e o de sortear, um dado que rola.
-- **Ponteiro:** com mouse, uma seta coral. Sobre o que é clicável, uma telinha com mola diz o que vai acontecer. Campos de texto, toque e movimento reduzido usam o cursor do sistema.
+- **Ponteiro:** com mouse, uma seta coral. Ela é o cursor do navegador, feita no CSS: desenhada pela página, ela se duplicava ao trocar de página. Sobre o que é clicável, uma telinha com mola diz o que vai acontecer. Campos de texto, toque e movimento reduzido usam o cursor do sistema.
 - **Cena em laço:** 6 s, muda, no roxo da página, um arquivo por tema e botão de pausa (`video/ciclo.sh`; se `--noite-2` mudar, gere de novo). Nenhum trecho pode piscar mais de 3 vezes por segundo; meça com `video/flashes.py`.
 - **Teclas:** o som começa desligado. O tema escuro escurece a página inteira. As duas escolhas ficam guardadas no navegador.
 - **Movimento reduzido:** quem pede menos movimento no sistema vê tudo parado, e o dado mostra o número direto.

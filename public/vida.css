@@ -52,12 +52,13 @@ form > label:has(+ textarea:focus)::before { background: #23f0bc }
 .recado { margin-top: 8px }
 .arena { box-shadow: 0 8px 0 #0d0824 }
 
-/* o mouse vira peça do site: seta com mola e a telinha dizendo o que vai acontecer */
-.com-ponteiro, .com-ponteiro :not(textarea, input) { cursor: none !important }
-.ponteiro { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0 }
-.com-ponteiro .ponteiro { opacity: 1 }
-.ponteiro svg { display: block; width: 30px; height: 34px; margin: -3px 0 0 -3px; transform-origin: 3px 3px; transition: transform .1s var(--curva) }
-.ponteiro.aperta svg { transform: scale(.82) }
+/* o mouse vira peça do site: a seta é o cursor do próprio navegador, para não atrasar nem duplicar entre as páginas. O site só desenha a telinha com mola */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html { --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cg transform='translate%283 3%29 scale%281%29 translate%28-3 -3%29'%3E%3Cpath d='M3 3v23l6-5 4.500 9.500 5.500-2.600L14.600 18.500l8.200-.6z' fill='%23f0503f' stroke='%23fffdf8' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 3 3, auto }
+  html:active { --seta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cg transform='translate%283 3%29 scale%280.82%29 translate%28-3 -3%29'%3E%3Cpath d='M3 3v23l6-5 4.500 9.500 5.500-2.600L14.600 18.500l8.200-.6z' fill='%23f0503f' stroke='%23fffdf8' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E") 3 3, auto }
+  html, html :not(textarea, input, select) { cursor: var(--seta) !important }
+}
+.ponteiro { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none }
 .ponteiro span { position: absolute; left: 22px; top: 32px; padding: 5px 13px 6px; border-radius: 11px; background: #07060f; color: #23f0bc; border: 2px solid #4b3d8c; font: 600 16px/20px Gabarito, sans-serif; white-space: nowrap; transform-origin: 0 0 }
 .ponteiro:not(.fala) span { opacity: 0 }
 .ponteiro span { transition: opacity .12s }
@@ -94,9 +95,14 @@ nav a.tecla { padding: 0 }
 .tecla i { position: absolute; inset: -32.76%; pointer-events: none; background: url(vivo/teclas.webp?v=6) 0 0 / 1400% 700% no-repeat }
 .topo { overflow-x: clip }
 @media (prefers-reduced-motion: no-preference) {
-  .tecla i { animation: tecla-cai .55s cubic-bezier(.3, 1.5, .5, 1) backwards } .tecla:nth-child(2) i { animation-delay: .09s } .tecla:nth-child(3) i { animation-delay: .18s }
+  .chegou .tecla i { animation: tecla-cai .55s cubic-bezier(.3, 1.5, .5, 1) backwards } .tecla:nth-child(2) i { animation-delay: .09s } .tecla:nth-child(3) i { animation-delay: .18s }
 }
 @keyframes tecla-cai { from { opacity: 0; transform: translateY(-46px) rotate(-14deg) } }
+html:not(.js) .teclas { display: none }
+/* o estado certo já na primeira pintura, antes do vida.js */
+[data-som] .tecla[data-tecla=som] i { background-position: 0 16.667% }
+.tecla[data-tecla=tema] i { background-position: 0 50% }
+[data-tema=escuro] .tecla[data-tecla=tema] i { background-position: 0 66.667% }
 .tecla[data-tecla=github] i { background-position: 0 100% }
 .tecla:hover i { filter: brightness(1.06) }
 @media (max-width: 480px) { nav > a { display: none } .marca svg { height: 38px } }
@@ -137,3 +143,14 @@ nav a.tecla { padding: 0 }
 .entrada.abre-se i:first-child { transform: translateX(-62%) }
 .entrada.abre-se i + i { transform: translateX(62%) }
 @media (prefers-reduced-motion: reduce) { .vivo .dado:hover i, .botao[href='/adicionar']:hover::before { transform: none } }
+
+/* de uma página para outra: a marca e as teclas ficam no lugar, e só o resto se dissolve */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; types: pagina }
+  html:active-view-transition-type(pagina) .marca { view-transition-name: marca }
+  html:active-view-transition-type(pagina) .teclas { view-transition-name: teclas }
+  /* a página antiga fica firme por baixo: se as duas sumissem juntas, o roxo clarearia no meio */
+  html:active-view-transition-type(pagina)::view-transition-new(root) { animation: pagina-entra .28s ease-out both }
+  html:active-view-transition-type(pagina)::view-transition-group(*) { animation-duration: .28s }
+}
+@keyframes pagina-entra { from { opacity: 0 } }

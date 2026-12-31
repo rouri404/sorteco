@@ -1,0 +1,80 @@
+/* página de ajuda */
+.ajuda .topo { position: absolute }
+.capa { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 136px max(var(--margem), (100% - 1080px) / 2) 56px; color: var(--branco); background: linear-gradient(99deg, var(--noite) 62%, var(--noite-2) 62%) }
+.capa h1 { font-size: clamp(44px, 6.4vw, 84px); line-height: .98; letter-spacing: -.03em }
+.capa p { max-width: 520px; margin-top: 20px; font-size: 20px }
+.capa kbd { background: var(--coral); color: var(--tinta); box-shadow: 0 3px 0 #a52a1d }
+.capa img { width: clamp(140px, 17vw, 220px); height: auto; flex: none }
+.guia { display: grid; grid-template-columns: 208px minmax(0, 760px); gap: 72px; justify-content: space-between; padding: 64px max(var(--margem), (100% - 1080px) / 2) 112px }
+.indice ul { position: sticky; top: 32px; list-style: none; padding: 0; display: grid }
+.indice a { display: flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none }
+.indice a:hover { text-decoration: underline dotted; text-decoration-thickness: 4px; text-underline-offset: 6px }
+.texto-guia { display: grid; grid-template-columns: minmax(0, 1fr); gap: 80px }
+.texto-guia section { scroll-margin-top: 32px }
+.texto-guia h2 { font-size: clamp(32px, 3.6vw, 44px); margin-bottom: 20px }
+.texto-guia h3 { margin: 32px 0 8px }
+.texto-guia strong { font-weight: 600 }
+.texto-guia em { font-style: normal; font-weight: 500 }
+.texto-guia :is(p, li) > a { font-weight: 500; text-underline-offset: 4px; text-decoration-thickness: 2px }
+.texto-guia kbd { padding: 1px 8px 2px; border-radius: 8px; box-shadow: 0 3px 0 #0d0824 }
+.ajuda ol { padding-left: 24px; display: grid; gap: 10px }
+.ajuda ol li::marker { font-weight: 600 }
+.texto-guia .passos { gap: 14px }
+
+/* o comando de exemplo, com as cores do Discord */
+.comando { position: sticky; top: 12px; z-index: 1; margin: 24px 0 8px; padding: 16px 20px 18px; border-radius: 20px; background: #313338; color: #dbdee1; box-shadow: 0 6px 0 #1a1b1e }
+.barra { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 17px; line-height: 24px }
+.barra b { font-weight: 600; color: #f2f3f5; margin-right: 2px }
+.par { display: inline-flex; max-width: 100%; border-radius: 6px; background: #1e1f22; overflow: hidden }
+.par > * { padding: 4px 9px 5px; overflow-wrap: anywhere }
+.par > i { font-style: normal; color: #b5bac1; background: #404249 }
+.barra mark { padding: 0 3px; border-radius: 4px; color: #c9cdfb; background: #3c4270 }
+.barra mark.sala::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 4px; vertical-align: -1px; background: currentColor; clip-path: polygon(0 30%, 28% 30%, 62% 0, 62% 100%, 28% 70%, 0 70%) }
+.faz { margin-top: 10px; padding-top: 10px; border-top: 1px solid #45474e; font-size: 16px; line-height: 24px }
+.opcoes, .botoes { list-style: none; padding: 0 }
+.opcoes li { display: grid; grid-template-columns: 148px 1fr; gap: 20px; align-items: start; padding: 16px 0 20px; border-bottom: 1px solid var(--fio) }
+.opcoes li p { padding-top: 8px }
+.opcoes + p { margin-top: 24px }
+.op { min-height: 44px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 12px; font: 600 17px/1 Gabarito, system-ui, sans-serif; color: var(--tinta); background: #d9cff8; box-shadow: 0 4px 0 #9d8fd0; cursor: pointer; transition: background-color .15s var(--curva), transform .1s var(--curva), box-shadow .1s var(--curva) }
+.op::before { content: ''; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px #6d5fa3 }
+.op:hover { background: #ebe5ff }
+.op:active { transform: translateY(4px); box-shadow: 0 0 0 #9d8fd0 }
+.op[aria-pressed=true] { background: var(--amarelo); box-shadow: 0 4px 0 #a8740a }
+.op[aria-pressed=true]:active { box-shadow: 0 0 0 #a8740a }
+.op[aria-pressed=true]::before { background: var(--tinta); box-shadow: none }
+
+/* os botões, como aparecem no Discord */
+.botoes li { display: grid; grid-template-columns: 214px 1fr; gap: 20px; align-items: start; padding: 12px 0 14px; border-bottom: 1px solid var(--fio) }
+.botoes li p { padding-top: 3px }
+.bt { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 14px 0 11px; border-radius: 8px; font-size: 15px; font-weight: 500; line-height: 20px; color: #fff; background: #4e5058; white-space: nowrap }
+.bt.verde { background: #008545 }
+.bt.azul { background: #5865f2 }
+.bt.vermelho { background: #d22d39 }
+
+.problema { margin: 0 -24px; padding: 20px 24px 24px; border-radius: 20px; scroll-margin-top: 32px }
+.problema h3 { margin-top: 0 }
+.problema ol { margin: 12px 0 }
+.problema:target { background: var(--lilas); box-shadow: inset 6px 0 0 var(--coral) }
+.problema + p { margin-top: 24px }
+[data-tema=escuro] .texto-guia kbd { background: #3a2f6b }
+[data-tema=escuro] .comando { background: #26272b }
+@media (prefers-reduced-motion: no-preference) { .nova { animation: encaixa .3s cubic-bezier(.3, 1.6, .5, 1) } }
+@keyframes encaixa { from { opacity: 0; transform: translateY(-10px) scale(.94) } }
+
+@media (max-width: 960px) {
+  .guia { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-top: 32px }
+  .indice ul { position: static; display: flex; flex-wrap: wrap; gap: 0 24px }
+}
+@media (max-width: 620px) {
+  .capa { padding-top: 112px; padding-bottom: 40px; gap: 16px }
+  .capa p { font-size: 18px }
+  .capa img { display: none }
+  .texto-guia { gap: 64px }
+  .opcoes li, .botoes li { grid-template-columns: minmax(0, 1fr); gap: 8px }
+  .opcoes li p, .botoes li p { padding-top: 0 }
+  .op { justify-self: start }
+  .comando { margin-inline: -8px; padding: 14px 16px 16px }
+  .barra { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none }
+  .barra > * { flex: none; max-width: none; white-space: nowrap }
+  .problema { margin: 0 -12px; padding: 16px 12px 20px }
+}

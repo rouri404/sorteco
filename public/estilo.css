@@ -4,7 +4,8 @@
   --curva: cubic-bezier(.22, 1, .36, 1); --margem: clamp(20px, 5vw, 80px);
 }
 * { box-sizing: border-box; margin: 0 }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+html { -webkit-text-size-adjust: 100% }
+html.macio { scroll-behavior: smooth } /* só depois de carregar: quem chega por um link com # já abre no lugar certo */
 body { font: 400 18px/28px Gabarito, system-ui, sans-serif; color: var(--tinta); background: var(--osso); overflow-x: hidden }
 h1, h2, h3 { font-weight: 600; text-wrap: balance }
 h2 { font-size: clamp(36px, 4.6vw, 60px); line-height: 1.04; letter-spacing: -.02em }
@@ -184,6 +185,6 @@ footer img { width: 104px; height: auto }
 .perdido .botao:hover { background: #ffd35c }
 .perdido :focus-visible { outline-color: var(--branco) }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto }
+  html.macio { scroll-behavior: auto }
   *, *::before, *::after { transition: none !important; animation: none !important }
 }

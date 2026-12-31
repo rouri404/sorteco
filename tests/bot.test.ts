@@ -564,7 +564,7 @@ describe('mover para as calls', () => {
   it('em uma call fechada para o bot, diz o que mudar nela em vez de mandar liberar o servidor', async () => {
     const nega = (bits: number, ...mais: any[]) => { canais[0] = canal(10, 'Geral', { permission_overwrites: [{ id: retrato().id, type: 0, allow: '0', deny: String(bits) }, ...mais] }); esquecer(retrato().id); };
     nega(1 << 10); await sorteado(); await clicar('mover');
-    expect(privados[0]).toContain(`<#${GERAL}> é fechada para mim`); expect(privados[0]).toContain('liberar **Ver canal**, **Conectar** e **Mover membros**.'); expect(privados[0]).not.toContain('/adicionar');
+    expect(privados[0]).toContain(`<#${GERAL}> é fechada para mim`); expect(privados[0]).toContain('liberar **Ver canal**, **Conectar** e **Mover membros**.'); expect(privados[0]).toContain('/ajuda#call-privada'); expect(privados[0]).not.toContain('/adicionar');
     nega((1 << 10) + (1 << 20)); await clicar('mover'); expect(privados).toHaveLength(2);
     expect(movidos).toEqual([]);
     nega(1 << 10, { id: ID(101), type: 0, allow: String(1 << 10), deny: '0' }); await clicar('mover'); // o cargo do bot entrou na call

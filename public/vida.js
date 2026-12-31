@@ -17,6 +17,7 @@ function nota(t, midi, vol = .1, dur = .7) {
 }
 const SONS = { desce: (t) => { estalo(t, 1500, .22); estalo(t, 320, .3, .05); }, sobe: (t) => estalo(t, 2600, .12, .02), joga: (t) => estalo(t, 700, .25, .07), pega: (t) => { estalo(t, 900, .4, .04); estalo(t + .035, 1300, .2, .03); } };
 const raiz = document.documentElement;
+addEventListener('load', () => requestAnimationFrame(() => raiz.classList.add('macio')), { once: true });
 
 /* ---------- teclas do topo: folha de 14x7 quadros. Colunas 0-3 afundam, 4-13 reagem ao mouse; a cambalhota troca o estado ---------- */
 function tecla3d(nome, base, aoMudar) {
@@ -45,7 +46,7 @@ const poeTema = tecla3d('tema', 3, (v, b) => {
   document.startViewTransition(troca).ready.then(() => raiz.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${raio}px at ${x}px ${y}px)`] }, { duration: 520, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
 });
 if (poeSom) {
-  $('.teclas').hidden = false; ligado = guarda.le('sorteco:som') === '1'; poeSom(ligado); poeTema(raiz.dataset.tema === 'escuro');
+  ligado = guarda.le('sorteco:som') === '1'; poeSom(ligado); poeTema(raiz.dataset.tema === 'escuro');
   const tecla = (e) => e.target.closest?.('.botao, .passo button');
   addEventListener('pointerdown', (e) => tecla(e) && toca(SONS.desce)); addEventListener('pointerup', (e) => tecla(e) && toca(SONS.sobe));
   // no Discord de exemplo: um estalo por pessoa que muda de call
@@ -92,19 +93,19 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) 
     if (b.id === 'mais') return 'mais um time'; if (b.id === 'menos') return 'menos um time'; if (b.matches('.pausa')) return b.matches('.parada') ? 'solta os dados' : 'congela tudo';
     if (b.matches('[data-tecla=github]')) return 'espia o código'; if (b.matches('.tecla')) { const liga = b.getAttribute('aria-pressed') !== 'true'; return /som/i.test(b.id + b.getAttribute('aria-label') + b.textContent) ? (liga ? 'liga o som' : 'desliga o som') : (liga ? 'apaga a luz' : 'acende a luz'); } return ''; };
   const p = document.createElement('div'); p.className = 'ponteiro'; p.setAttribute('aria-hidden', 'true');
-  p.innerHTML = '<svg viewBox="0 0 30 34"><path d="M3 3v23l6-5 4.500 9.500 5.500-2.600L14.600 18.500l8.200-.6z" fill="#f0503f" stroke="#fffdf8" stroke-width="2.600" stroke-linejoin="round"/></svg><span></span>'; document.body.append(p);
+  p.innerHTML = '<span></span>'; document.body.append(p); // a seta em si é o cursor, no vida.css
   const rot = p.lastChild; let x = 0, y = 0, px = 0, py = 0, vx = 0, vy = 0, quadro = 0, t0 = 0, dentro = '', sobre = null;
   const anda = (t) => { const dt = Math.max(0, Math.min(.032, (t - t0) / 1000)); t0 = t; vx += ((x - px) * 520 - vx * 32) * dt; vy += ((y - py) * 520 - vy * 32) * dt; px += vx * dt; py += vy * dt;
     p.style.transform = `translate(${x}px, ${y}px)`; rot.style.transform = `translate(${px - x}px, ${py - y}px) rotate(${Math.max(-14, Math.min(14, vx * .012))}deg)`;
     quadro = dentro || Math.abs(vx) + Math.abs(vy) > 2 ? requestAnimationFrame(anda) : 0; };
   const nativo = 'textarea, input, select'; // nesses, o cursor do sistema ajuda mais
   const muda = () => { const vivo = !!sobre?.isConnected && !sobre.closest(nativo), novo = vivo ? diz(sobre) : ''; if (novo && !dentro) { px = x; py = y; vx = vy = 0; }
-    if (novo) { rot.textContent = novo; p.classList.toggle('vira', x > innerWidth - 230); } dentro = novo; p.classList.toggle('fala', !!novo); document.documentElement.classList.toggle('com-ponteiro', vivo);
+    if (novo) { rot.textContent = novo; p.classList.toggle('vira', x > innerWidth - 230); } dentro = novo; p.classList.toggle('fala', !!novo);
     p.style.transform = `translate(${x}px, ${y}px)`; if (novo && !quadro) { t0 = performance.now(); quadro = requestAnimationFrame(anda); } };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; sobre = e.target; muda(); }, { passive: true });
   const confere = () => { if (sobre) { sobre = document.elementFromPoint(x, y); muda(); } };
   addEventListener('scroll', confere, { passive: true, capture: true }); addEventListener('sorteco:tela', confere);
-  addEventListener('pointerdown', () => p.classList.add('aperta')); addEventListener('pointerup', () => p.classList.remove('aperta')); addEventListener('click', () => setTimeout(muda, 60));
+  addEventListener('click', () => setTimeout(muda, 60));
   document.documentElement.addEventListener('pointerleave', () => { sobre = null; muda(); });
   const troca = new MutationObserver(() => muda()); // o botão muda de função sozinho quando o sorteio acaba, mesmo com o mouse parado
   for (const b of ['#sortear', '#outro']) if ($(b)) troca.observe($(b), { childList: true, characterData: true, subtree: true });
