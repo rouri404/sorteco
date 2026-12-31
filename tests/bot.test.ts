@@ -193,7 +193,7 @@ describe('interações', () => {
     const e = { ...base, livres: ['Ana', 'Bia'] };
     await agir(e, { data: { custom_id: 'sortear' }, message: resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)) as never });
     expect(chamadas.map((c) => c.metodo)).toEqual(['POST', 'PATCH']);
-    expect(Object.keys(chamadas[1]!.corpo)).toEqual(['components']); expect(JSON.stringify(chamadas[1]!.corpo)).not.toContain('disabled'); // só devolve os botões
+    expect(chamadas[1]!.corpo).toEqual({ components: [] }); // o anterior fica só como registro
   });
   it.each([['por falta de gente', ['Ana'], false], ['porque o Discord falhou', ['Ana', 'Bia'], true]])('se não sorteou %s, os botões voltam', async (_, livres, quebra) => {
     vi.spyOn(console, 'error').mockImplementation(() => {}); falhar = quebra;
@@ -384,7 +384,7 @@ describe('mover para as calls', () => {
   it('sortear depois de ajustar publica outro e devolve o anterior ao lugar', async () => {
     await sorteado(); const antes = mensagem; await clicar('ajustar'); envios = []; todas = [];
     await clicar('sortear');
-    expect(envios).toEqual(['POST', 'PATCH']); expect(todas[1]).toEqual(antes);
+    expect(envios).toEqual(['POST', 'PATCH']); expect(todas[1]).toEqual({ ...antes, components: [] }); // continua à vista, sem botões
     expect(recuperar(todas[0].embeds[0].url).antes).toBeUndefined();
     expect(todas[0].embeds[0].fields).not.toEqual(antes.embeds[0].fields);
   });
@@ -410,6 +410,18 @@ describe('mover para as calls', () => {
     const e = { ...base, call: ids[0]!, naCall: ids, times: 10, grupos: dividir(ids.map((_, n) => n), 10), salas: ids.slice(0, 10) };
     const p = { ...e, grupos: [], antes: { estado: e, quem: 'x'.repeat(32), mudanca: 'feita' as const } };
     expect(guardar(p).length).toBeLessThanOrEqual(2048); expect(recuperar(guardar(p))).toEqual(p);
+  });
+  it('com um resultado, nunca há mais de uma mensagem com botões, por mais que se ajuste', async () => {
+    await sorteado(); todas = [];
+    for (let n = 0; n < 4; n++) { await clicar('ajustar'); const painelAberto = mensagem; todas = []; mensagem = painelAberto; await clicar('sortear'); expect(todas.map((c) => c.components.length > 0)).toEqual([true, false]); mensagem = todas[0]; }
+  });
+  it('sortear de novo com os times separados oferece juntar, e ajustar e cancelar não inventam calls', async () => {
+    await sorteado(); await clicar('mover'); await clicar('sortear');
+    expect(botoes()).toEqual(['sortear', 'mover', 'juntar', 'ajustar']); expect(JSON.stringify(mensagem.embeds)).not.toMatch(/<#\d/);
+    const novo = mensagem; await clicar('ajustar'); await clicar('cancelar'); expect(mensagem).toEqual(novo);
+    falhas = Object.fromEntries(naSala(DOIS).map((p) => [p, [new Response('{}', { status: 500 })]]));
+    await clicar('juntar'); expect(JSON.stringify(mensagem.embeds)).not.toMatch(/<#\d/); expect(botoes()).toContain('juntar');
+    await clicar('juntar'); expect(naSala(GERAL)).toHaveLength(5); expect(botoes()).toEqual(['sortear', 'mover', 'ajustar']);
   });
   it('mover e juntar também mostram que estão trabalhando, e devolvem os botões se falhar', async () => {
     await sorteado(); avisos = []; devolvidos = [];

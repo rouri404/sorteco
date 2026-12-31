@@ -106,7 +106,8 @@ async function comAviso(i: Interacao, tarefa: () => Promise<unknown>) {
 const temBotao = (i: Interacao, id: string) => !!i.message?.components?.some((l) => l.components?.some((c) => c.custom_id === id));
 /** Quem sorteou, tirado do rodapé do resultado. */
 const quemSorteou = (i: Interacao) => i.message?.embeds[0]?.footer?.text.split('\n')[0]!.replace(ASSINATURA, '') ?? nomeDe(i.member!);
-const mudancaDe = (i: Interacao): Mudanca => (!temBotao(i, 'juntar') ? 'nenhuma' : temBotao(i, 'mover') ? 'incompleta' : 'feita');
+/** Só mostra as calls dos times quem já os moveu. O botão Juntar não basta: ele também aparece num sorteio novo com o pessoal ainda espalhado. */
+const mudancaDe = (i: Interacao): Mudanca => (!/<#\d/.test(JSON.stringify(i.message?.embeds ?? [])) ? 'nenhuma' : temBotao(i, 'mover') ? 'incompleta' : 'feita');
 /** O resultado como estava antes de Ajustar. */
 const comoEstava = ({ estado, quem, mudanca }: Antes) => resultado(estado, gruposDe(estado), quem, mudanca);
 
@@ -183,7 +184,7 @@ async function mudar(i: Interacao, e: Estado, separar: boolean) {
 
   if (separar) e.salas = salas;
   else if (!ficaram.length) e.salas = [];
-  await editar(i, resultado(e, grupos, quemSorteou(i), !e.salas.length ? 'nenhuma' : separar && ficaram.length ? 'incompleta' : 'feita'));
+  await editar(i, resultado(e, grupos, quemSorteou(i), !e.salas.length ? 'nenhuma' : !separar ? mudancaDe(i) : ficaram.length ? 'incompleta' : 'feita'));
   const ausentes = separar ? ids.flat().filter((id) => !onde.has(id)) : [];
   const lista = (g: string[]) => g.map((id) => `<@${id}>`).join(', ');
   const recados = [
@@ -208,11 +209,10 @@ async function mexer(i: Interacao) {
       const antes = e.antes, anterior = gruposDe(antes?.estado ?? e); // antes de reler a call, que muda as posições
       if (e.call) e.naCall = pessoasNaCall(await lerReunido(i, e), e.call); // alguém pode ter entrado ou saído
       const times = sortear(e, nomeDe(i.member!), anterior);
-      // o painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista, mesmo se passou por Ajustar
-      if (ehPainel(i) && !antes) return void (await editar(i, times));
-      const original = antes ? comoEstava(antes) : { components: botoesDe(i, estadoDe(i)) };
+      if (ehPainel(i) && !antes) return void (await editar(i, times)); // o painel vira o resultado
+      // já havia um resultado: ele continua à vista, mas sem botões, para só o mais recente poder ser usado
       await publicar(i, times);
-      await editar(i, original);
+      await editar(i, { ...(antes && comoEstava(antes)), components: [] });
       return;
     }
     case 'cancelar':

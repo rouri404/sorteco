@@ -67,7 +67,7 @@ export function painel(e: Estado, opcoes: Opcao[]) {
 /** Um time por coluna e um nome por linha, para cada um se achar de relance. Com muita gente, os nomes voltam a ficar em texto corrido. */
 const MUITA_GENTE = 30;
 
-/** Mover só aparece se alguém do sorteio estava na call. Se a mudança ficou pela metade, os dois botões aparecem. */
+/** Mover só aparece se alguém do sorteio estava na call, e Juntar, se há gente espalhada. Com a mudança pela metade, ou num sorteio novo antes de juntar, aparecem os dois. */
 export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: Mudanca = 'nenhuma') {
   const mover = mudanca !== 'feita' && e.call !== null && grupos.flat().some((p) => 'id' in p && e.naCall.includes(p.id));
   const onde = (i: number) => (mudanca !== 'nenhuma' && e.salas[i] ? `<#${e.salas[i]}>\n` : '');
@@ -87,7 +87,7 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: 
       // só o nome: uma menção aqui parece mais um jogador. A segunda linha avisa que a divisão não foi toda ao acaso
       footer: { text: `${ASSINATURA}${quem}${separados ? `\n${separados} pessoas foram separadas entre os times` : ''}` },
     }],
-    components: [linha(botao('sortear', 'Sortear de novo', 1, 'dado'), ...(mover ? [botao('mover', 'Mover para as calls', 2, 'mover')] : []), ...(mudanca === 'nenhuma' ? [] : [botao('juntar', 'Juntar todos', 2, 'juntar')]), botao('ajustar', 'Ajustar', 2, 'ajustar'))],
+    components: [linha(botao('sortear', 'Sortear de novo', 1, 'dado'), ...(mover ? [botao('mover', 'Mover para as calls', 2, 'mover')] : []), ...(mudanca === 'nenhuma' && !e.salas.some(Boolean) ? [] : [botao('juntar', 'Juntar todos', 2, 'juntar')]), botao('ajustar', 'Ajustar', 2, 'ajustar'))],
   };
 }
 

@@ -30,9 +30,9 @@ Times separados, na mesma mensagem
 - **`/sortear times:3`**, ou com qualquer outra opção, pula o painel e já mostra o resultado.
 - **Sortear** transforma o painel no resultado, para não sobrar mensagem no canal.
 - **Cancelar** apaga o painel sem sortear. Se ele veio de **Ajustar**, traz o resultado de volta.
-- **Sortear de novo** publica outro resultado e mantém o anterior visível, para ninguém repetir o sorteio em segredo.
+- **Sortear de novo** publica outro resultado e mantém o anterior visível, mas sem botões, para ninguém repetir o sorteio em segredo.
 - **Mover para as calls** separa os times em um clique, e **Juntar todos** traz todo mundo de volta.
-- **Ajustar** transforma o resultado no painel, já preenchido. Sortear ali publica outro resultado e devolve o anterior.
+- **Ajustar** transforma o resultado no painel, já preenchido. Sortear ali publica outro resultado e devolve o anterior, sem botões.
 
 ## Situações especiais
 

@@ -130,12 +130,13 @@ function painel(m) {
 }
 
 /* ---------- resultado ---------- */
-/** O painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista. */
+/** O painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista, sem botões. */
 function sortear(de, m = { times: de.times, fora: new Set(de.fora), hora: new Date() }) {
   const jogam = GENTE.filter((n) => !de.fora.has(n)), faltam = de.times - jogam.length;
   if (faltam > 0) return avisar(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${de.times} times.`);
   m.grupos = dividirDeNovo(jogam, de.times, (de.antes ?? de).grupos ?? []);
-  if (de.antes) voltar(de);
+  // só o resultado mais recente tem botões; o anterior fica como registro
+  if (de.antes) { de.antes.velho = true; voltar(de); } else if (m !== de) { de.velho = true; resultado(de); }
   m.separados = false; m.editada = m === de;
   const peca = resultado(m);
   if (!calmo.matches) peca.querySelectorAll('.dc-time .dc-m').forEach((p, i) => p.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 60 + i * 45, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
@@ -160,8 +161,9 @@ function resultado(m) {
         m.separados ? el('div', {}, el('span', { className: 'dc-m sala' }, traco('som'), CALLS[i])) : null, g.map((n) => el('div', {}, mencao(n)))))),
       el('img', { className: 'dc-imagem', src: 'img/resultado.webp', width: 864, height: 216, alt: '' }),
       el('div', { className: 'dc-pe' }, 'Sorteado por Ana')),
-    el('div', { className: 'dc-acoes' }, botao('Sortear de novo', 'azul', 'embaralha outra vez', () => sortear(m), 'dado'),
-      m.separados ? botao('Juntar todos', 'cinza', 'traz todo mundo de volta', () => mover(m, false), 'juntar') : botao('Mover para as calls', 'cinza', 'separa os times', () => mover(m, true), 'mover'),
+    m.velho ? null : el('div', { className: 'dc-acoes' }, botao('Sortear de novo', 'azul', 'embaralha outra vez', () => sortear(m), 'dado'),
+      m.separados ? null : botao('Mover para as calls', 'cinza', 'separa os times', () => mover(m, true), 'mover'),
+      [...onde.values()].some(Boolean) ? botao('Juntar todos', 'cinza', 'traz todo mundo de volta', () => mover(m, false), 'juntar') : null,
       botao('Ajustar', 'cinza', 'muda quem joga', () => ajustar(m), 'ajustar')),
   ]);
 }
