@@ -13,18 +13,23 @@ async function chamar(metodo, caminho, corpo) {
 }
 
 const ingles = (texto) => ({ 'en-US': texto, 'en-GB': texto });
+const opcao = (type, name, emIngles, description, descricaoEmIngles, limites) =>
+  ({ type, name, description, required: false, name_localizations: ingles(emIngles), description_localizations: ingles(descricaoEmIngles), ...limites });
 const comum = {
   type: 1,
   description: 'Sorteia times com quem está na call',
   description_localizations: ingles('Split the people in your voice channel into random teams'),
   integration_types: [0], // instalado em servidores
   contexts: [0], // usado dentro de servidores
-  options: [{
-    type: 4, name: 'times', min_value: 2, max_value: 10, required: false,
-    description: 'Quantos times. Preencha para sortear direto, sem abrir o painel',
-    name_localizations: ingles('teams'),
-    description_localizations: ingles('How many teams. Fill it in to draw right away, without the panel'),
-  }],
+  // todas opcionais; com qualquer uma, o sorteio sai direto, sem abrir o painel. Lidas em src/pedido.ts
+  options: [
+    opcao(4, 'times', 'teams', 'Quantos times, de 2 a 10', 'How many teams, from 2 to 10', { min_value: 2, max_value: 10 }),
+    opcao(3, 'nomes', 'names', 'Nomes dos times, separados por vírgula: Lobos, Corujas', 'Team names, separated by commas: Wolves, Owls', { max_length: 600 }),
+    opcao(7, 'call', 'voice', 'Call do sorteio. Sem isto, vale a sua', 'Voice channel to draw from. Yours by default', { channel_types: [2] }),
+    opcao(3, 'adicionar', 'add', 'Quem mais joga: marque com @ ou escreva nomes separados por vírgula', 'Who else plays: @mention them or type names separated by commas', { max_length: 1000 }),
+    opcao(3, 'fora', 'out', 'Quem está na call mas não joga: marque com @', 'Who is in the call but not playing: @mention them', { max_length: 1000 }),
+    opcao(3, 'separar', 'split', 'Quem não pode cair no mesmo time: marque com @', 'Who must not end up on the same team: @mention them', { max_length: 1000 }),
+  ],
 };
 const comandos = await chamar('PUT', `/applications/${app}/commands`, [
   { ...comum, name: 'start' },

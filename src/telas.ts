@@ -1,6 +1,6 @@
 import type { Call } from './calls.js';
 import { EMOJIS } from './emojis.js';
-import { callNoMenu, guardar, participantes, separadosNoJogo, site, type Estado, type Pessoa } from './estado.js';
+import { callNoMenu, guardar, participantes, separadosNoJogo, site, type Estado, type Mudanca, type Pessoa } from './estado.js';
 import { MAX_TIMES, MIN_TIMES, nomesDosTimes } from './sorteio.js';
 
 const CORAL = 0xf0503f;
@@ -68,7 +68,7 @@ export function painel(e: Estado, opcoes: Opcao[]) {
 const MUITA_GENTE = 30;
 
 /** Mover só aparece se alguém do sorteio estava na call. Se a mudança ficou pela metade, os dois botões aparecem. */
-export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: 'nenhuma' | 'feita' | 'incompleta' = 'nenhuma') {
+export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: Mudanca = 'nenhuma') {
   const mover = mudanca !== 'feita' && e.call !== null && grupos.flat().some((p) => 'id' in p && e.naCall.includes(p.id));
   const onde = (i: number) => (mudanca !== 'nenhuma' && e.salas[i] ? `<#${e.salas[i]}>\n` : '');
   const separados = separadosNoJogo(e).length;

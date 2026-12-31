@@ -124,7 +124,8 @@ function painel(m) {
       el('div', { className: 'dc-campo' }, el('b', {}, 'Times'), Array.from({ length: m.times }, (_, i) => el('span', {}, emoji(`time_${i + 1}`), ` Time ${i + 1}`))),
       el('div', { className: 'dc-pe' }, 'Quem abriu o painel e quem está na call podem mexer.')),
     quem, times,
-    el('div', { className: 'dc-acoes' }, botao('Sortear', 'verde', 'embaralha todo mundo', () => sortear(m, m), 'dado')),
+    el('div', { className: 'dc-acoes' }, botao('Sortear', 'verde', 'embaralha todo mundo', () => (m.antes ? sortear(m) : sortear(m, m)), 'dado'),
+      m.antes ? botao('Cancelar', 'vermelho', 'volta para os times', () => voltar(m), 'cancelar') : null),
   ]);
 }
 
@@ -133,7 +134,8 @@ function painel(m) {
 function sortear(de, m = { times: de.times, fora: new Set(de.fora), hora: new Date() }) {
   const jogam = GENTE.filter((n) => !de.fora.has(n)), faltam = de.times - jogam.length;
   if (faltam > 0) return avisar(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${de.times} times.`);
-  m.grupos = dividirDeNovo(jogam, de.times, de.grupos ?? []);
+  m.grupos = dividirDeNovo(jogam, de.times, (de.antes ?? de).grupos ?? []);
+  if (de.antes) voltar(de);
   m.separados = false; m.editada = m === de;
   const peca = resultado(m);
   if (!calmo.matches) peca.querySelectorAll('.dc-time .dc-m').forEach((p, i) => p.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 60 + i * 45, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' }));
@@ -147,6 +149,9 @@ async function mover(m, separar) {
   leitor.textContent = separar ? `Times separados. ${m.grupos.map((_, i) => `Time ${i + 1} em ${CALLS[i]}`).join(', ')}.` : `Todo mundo de volta em ${CALLS[0]}.`;
   return resultado(m);
 }
+/** Ajustar troca o resultado pelo painel na mesma mensagem; voltar desfaz isso. */
+function ajustar(m) { return painel({ times: m.times, fora: new Set(m.fora), hora: m.hora, comando: m.comando, peca: m.peca, editada: true, antes: m }); }
+function voltar(m) { m.antes.peca = m.peca; m.antes.editada = true; return resultado(m.antes); }
 function resultado(m) {
   return mostrar(m, [
     el('div', { className: 'dc-cartao amarelo' },
@@ -157,7 +162,7 @@ function resultado(m) {
       el('div', { className: 'dc-pe' }, 'Sorteado por Ana')),
     el('div', { className: 'dc-acoes' }, botao('Sortear de novo', 'azul', 'embaralha outra vez', () => sortear(m), 'dado'),
       m.separados ? botao('Juntar todos', 'cinza', 'traz todo mundo de volta', () => mover(m, false), 'juntar') : botao('Mover para as calls', 'cinza', 'separa os times', () => mover(m, true), 'mover'),
-      botao('Ajustar', 'cinza', 'muda quem joga', () => painel({ times: m.times, fora: new Set(m.fora), hora: new Date() }), 'ajustar')),
+      botao('Ajustar', 'cinza', 'muda quem joga', () => ajustar(m), 'ajustar')),
   ]);
 }
 

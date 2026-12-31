@@ -23,13 +23,13 @@
 <script>try { if (localStorage.getItem('sorteco:tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch {}</script>
 <link rel="stylesheet" href="estilo.css?v=8">
 <link rel="stylesheet" href="vida.css?v=7">
-<link rel="stylesheet" href="demo.css?v=1">
+<link rel="stylesheet" href="demo.css?v=2">
 <script>
   // Abertura só na primeira visita, no topo da página e para quem aceita movimento.
   try { if (!localStorage.getItem('sorteco:visto') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entrando'); } catch {}
 </script>
 <script src="sorteio.js?v=8" type="module"></script>
-<script src="demo.js?v=1" type="module"></script>
+<script src="demo.js?v=2" type="module"></script>
 <script src="vida.js?v=8" type="module"></script>
 <script>
   // O link do bot traz o estado do sorteio depois do #. Ele sai do endereço antes da contagem de visitas.

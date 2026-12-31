@@ -17,7 +17,12 @@ export interface Estado {
   salas: string[];
   /** Quem não deve cair no mesmo time. */
   separados: string[];
+  /** Só no painel aberto por Ajustar: o resultado que estava na mensagem, para poder voltar. */
+  antes?: Antes;
 }
+export type Mudanca = 'nenhuma' | 'feita' | 'incompleta';
+export interface Antes { estado: Estado; quem: string; mudanca: Mudanca }
+const MUDANCAS: Mudanca[] = ['nenhuma', 'feita', 'incompleta'];
 
 /** Endereço público do bot, de SITE_URL, sempre terminando em barra. */
 export function site(): string {
@@ -34,9 +39,10 @@ const deId36 = (s: string) => {
   return n.toString();
 };
 
+const empacotar = (e: Estado): unknown[] => [1, id36(e.dono), e.call && id36(e.call), e.naCall.map(id36).join(' '), e.extras.map(id36).join(' '), e.fora.map(id36).join(' '), e.livres, e.times, e.nomes, e.grupos, e.salas.map((s) => s && id36(s)), e.separados.map(id36).join(' '), ...(e.antes ? [[empacotar({ ...e.antes.estado, antes: undefined }), e.antes.quem, MUDANCAS.indexOf(e.antes.mudanca)]] : [])];
+
 export function guardar(e: Estado): string {
-  const dados = [1, id36(e.dono), e.call && id36(e.call), e.naCall.map(id36).join(' '), e.extras.map(id36).join(' '), e.fora.map(id36).join(' '), e.livres, e.times, e.nomes, e.grupos, e.salas.map((s) => s && id36(s)), e.separados.map(id36).join(' ')];
-  const url = `${site()}#${deflateRawSync(JSON.stringify(dados), { level: 9 }).toString('base64url')}`;
+  const url = `${site()}#${deflateRawSync(JSON.stringify(empacotar(e)), { level: 9 }).toString('base64url')}`;
   if (url.length > LIMITE_URL) throw new ErroDeUso('É gente demais para um sorteio só. Tire alguns nomes ou escolha uma call menor.');
   return url;
 }
@@ -44,9 +50,12 @@ export function guardar(e: Estado): string {
 export function recuperar(url: string | undefined): Estado {
   const codigo = url?.split('#')[1];
   if (!codigo) throw new ErroDeUso('Não consegui ler este painel. Use **/sortear** para abrir outro.');
-  const [, dono, call, naCall, extras, fora, livres, times, nomes, grupos, salas, separados] = JSON.parse(inflateRawSync(Buffer.from(codigo, 'base64url')).toString());
+  return desempacotar(JSON.parse(inflateRawSync(Buffer.from(codigo, 'base64url')).toString()));
+}
+
+function desempacotar([, dono, call, naCall, extras, fora, livres, times, nomes, grupos, salas, separados, antes]: any[]): Estado {
   const ids = (s: string) => (s ? s.split(' ').map(deId36) : []);
-  return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes, grupos: grupos ?? [], salas: (salas ?? []).map((s: string) => s && deId36(s)), separados: ids(separados) }; // mensagens antigas não têm os três últimos
+  return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes, grupos: grupos ?? [], salas: (salas ?? []).map((s: string) => s && deId36(s)), separados: ids(separados), ...(antes && { antes: { estado: desempacotar(antes[0]), quem: antes[1], mudanca: MUDANCAS[antes[2]]! } }) }; // mensagens antigas não têm os últimos
 }
 
 const MAX_NO_MENU = 25; // limite do Discord

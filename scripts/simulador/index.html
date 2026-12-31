@@ -169,6 +169,13 @@ $('#mover').onchange = (e) => pedir('permissao', { podeMover: e.target.checked }
 $('#limpar').onclick = () => pedir('limpar');
 $('#cel').onclick = (e) => e.target.setAttribute('aria-pressed', document.querySelector('.tela').classList.toggle('cel'));
 $('#tema').onchange = (e) => { document.body.className = e.target.value; };
-$('#f').onsubmit = (e) => { e.preventDefault(); const [name, ...resto] = $('#cmd').value.trim().replace(/^\//, '').split(/\s+/), n = resto.join('').match(/^times:(\d+)$/)?.[1]; if (name) pedir('interagir', { quem: $('#eu').value, tipo: 2, data: { name, ...(n && { options: [{ name: 'times', type: 4, value: Number(n) }] }) } }); };
+$('#f').onsubmit = (e) => {
+  e.preventDefault();
+  const [, name, resto = ''] = $('#cmd').value.trim().match(/^\/?(\S+)\s*(.*)$/) ?? [], TIPO = { times: 4, nomes: 3, call: 7, adicionar: 3, fora: 3, separar: 3 };
+  // como no Discord, @Nome vira a menção e a call vira o ID
+  const mencoes = (t) => [...est.usuarios].sort((a, b) => b.nome.length - a.nome.length).reduce((s, u) => s.replaceAll(`@${u.nome}`, `<@${u.id}>`), t);
+  const options = [...resto.matchAll(/(times|nomes|call|adicionar|fora|separar):(.*?)(?=\s+(?:times|nomes|call|adicionar|fora|separar):|$)/g)].map(([, n, v]) => ({ name: n, type: TIPO[n], value: n === 'times' ? Number(v) : n === 'call' ? est.calls.find((c) => c.nome === v.trim())?.id : mencoes(v.trim()) }));
+  if (name) pedir('interagir', { quem: $('#eu').value, tipo: 2, data: { name, ...(options.length && { options }) } });
+};
 </script>
 </html>

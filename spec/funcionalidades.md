@@ -5,8 +5,17 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 ## Comandos
 
 - `/sortear` abre o painel de sorteio. Para quem usa o Discord em inglês, aparece como `/draw`.
-- `/sortear times:3` sorteia direto quem está na call de quem usou o comando, sem abrir o painel. Se não der, o painel abre preenchido e o motivo aparece só para a pessoa. Em inglês, a opção se chama `teams`.
-- `/start` é um atalho que faz o mesmo, com a mesma opção.
+- Com qualquer opção preenchida, o sorteio sai direto, sem abrir o painel. Se algo não der, o painel abre com o que foi entendido, e o motivo aparece só para a pessoa.
+- `/start` é um atalho que faz o mesmo, com as mesmas opções.
+
+| Opção | Em inglês | Regra |
+| --- | --- | --- |
+| `times` | `teams` | De 2 a 10. Sem ela, vale a quantidade de `nomes`; sem as duas, 2 |
+| `nomes` | `names` | Separados por vírgula. Os que faltarem recebem o nome padrão |
+| `call` | `voice` | Precisa ter gente e ser visível para quem pediu. Sem ela, vale a call da pessoa |
+| `adicionar` | `add` | Menções e nomes livres, juntos. Cargos não valem |
+| `fora` | `out` | Só menções |
+| `separar` | `split` | Só menções, pelo menos 2, de quem está no sorteio |
 
 ## Escolha da call
 
@@ -50,6 +59,13 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 - Não são usadas a call de ausentes, as que têm gente de fora, as pequenas demais e as que alguém do grupo não pode abrir.
 - Só é movido quem está nas calls do sorteio. O bot não puxa ninguém de outra call. A call de um time deixa de contar quando ninguém do sorteio está nela.
 - Pode mover quem está em uma das calls do sorteio ou quem já tem a permissão de mover membros. Ter aberto o painel não basta.
+
+## Ajustar
+
+- O próprio resultado vira o painel, na mesma mensagem. Clicar várias vezes não enche o canal.
+- **Cancelar** traz os times de volta, como estavam.
+- **Sortear** publica o resultado novo e devolve o anterior ao lugar dele, para ninguém refazer um sorteio em segredo.
+- Resultados antigos, que não guardavam os times, abrem um painel à parte.
 
 ## Quem pode mexer
 

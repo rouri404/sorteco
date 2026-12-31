@@ -17,7 +17,16 @@ Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal
 2. Ajuste os participantes e os times, se precisar.
 3. Clique em **Sortear**.
 
-Com pressa? `/sortear times:3` sorteia direto, sem abrir o painel.
+Com pressa? Preencha qualquer opção e o sorteio sai direto, sem abrir o painel:
+
+| Opção | O que faz | Exemplo |
+| --- | --- | --- |
+| `times` | Quantos times, de 2 a 10 | `3` |
+| `nomes` | Nomes dos times | `Lobos, Corujas` |
+| `call` | Sorteia outra call, e não a sua | `Sala 2` |
+| `adicionar` | Quem mais joga | `@Ana, Primo do Caio` |
+| `fora` | Quem está na call mas não joga | `@Bia` |
+| `separar` | Quem não pode cair no mesmo time | `@Caio @Duda` |
 
 ## Quick Start
 

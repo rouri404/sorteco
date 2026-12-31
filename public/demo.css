@@ -101,6 +101,8 @@
 .dc .azul:hover { background: #4752c4 }
 .dc .verde { background: #008545; border-color: #1a9157 }
 .dc .verde:hover { background: #006e39 }
+.dc .vermelho { background: #d22d39; border-color: #da4a54 }
+.dc .vermelho:hover { background: #b42831 }
 .dc .cinza { background: var(--menu); border-color: var(--linha); color: var(--texto) }
 .dc .cinza:hover { background: var(--sobre) }
 .dc-bt.pensa > * { opacity: 0 }
