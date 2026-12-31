@@ -3,7 +3,7 @@ import { createPublicKey, verify } from 'node:crypto';
 const BASE = 'https://discord.com/api/v10';
 
 export class ErroDaApi extends Error {
-  constructor(readonly status: number, mensagem: string) { super(mensagem); }
+  constructor(readonly status: number, mensagem: string, /** segundos */ readonly espera = 0, readonly codigo = 0) { super(mensagem); }
 }
 
 export async function api<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
@@ -15,7 +15,10 @@ export async function api<T>(metodo: string, caminho: string, corpo?: unknown): 
     ...(corpo === undefined ? {} : { body: JSON.stringify(corpo) }),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!r.ok) throw new ErroDaApi(r.status, `Discord respondeu ${r.status} em ${metodo} ${caminho.split('/')[1]}: ${(await r.text()).slice(0, 500)}`);
+  if (!r.ok) {
+    const texto = await r.text();
+    throw new ErroDaApi(r.status, `Discord respondeu ${r.status} em ${metodo} ${caminho.split('/')[1]}: ${texto.slice(0, 500)}`, Number(r.headers.get('retry-after')) || 0, Number(texto.match(/"code":\s*(\d+)/)?.[1]) || 0);
+  }
   return (r.status === 204 ? undefined : await r.json()) as T;
 }
 

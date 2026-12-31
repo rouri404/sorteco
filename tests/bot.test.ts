@@ -1,16 +1,17 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { callsOcupadas, contarUso, podeVer } from '../src/calls.js';
+import { callsOcupadas, contarUso, esquecer, pode, reunir, VER } from '../src/calls.js';
 import { assinaturaValida } from '../src/discord.js';
 import { guardar, participantes, recuperar, type Estado } from '../src/estado.js';
-import { dividir, ErroDeUso, lerNomesLivres, nomesDosTimes } from '../src/sorteio.js';
+import { escolherSalas, levar } from '../src/mudanca.js';
+import { dividir, dividirDeNovo, ErroDeUso, lerNomesLivres, mesmaDivisao, nomesDosTimes } from '../src/sorteio.js';
 import { opcoesDeCall, painel, resultado } from '../src/telas.js';
 import { GET as saude } from '../api/saude.js';
 import { responder, type Interacao } from '../src/bot.js';
 
 process.env.SITE_URL = 'https://sorteco.exemplo';
 const ID = (n: number) => String(1_100_000_000_000_000_000n + BigInt(n) * 7_919_123_457n);
-const base: Estado = { dono: ID(1), call: null, naCall: [], extras: [], livres: [], fora: [], times: 2, nomes: [] };
+const base: Estado = { dono: ID(1), call: null, naCall: [], extras: [], livres: [], fora: [], times: 2, nomes: [], grupos: [], salas: [], separados: [] };
 
 describe('sorteio', () => {
   it('não perde nem repete ninguém e difere em no máximo 1', () => {
@@ -28,6 +29,21 @@ describe('sorteio', () => {
     expect(noPrimeiro / N).toBeCloseTo(0.5, 1); expect(primeiroMaior / N).toBeCloseTo(0.5, 1);
   });
   it('avisa quando falta gente', () => expect(() => dividir([1], 3)).toThrow('Faltam 2 pessoas'));
+  it('separa por igual, sem desequilibrar os times nem favorecer ninguém', () => {
+    for (let n = 2; n <= 14; n++) for (let t = 2; t <= Math.min(n, 5); t++) for (let s = 0; s <= n; s++) {
+      const todos = Array.from({ length: n }, (_, i) => i), g = dividir(todos, t, (p) => p < s);
+      expect(g.flat().sort((a, b) => a - b)).toEqual(todos);
+      for (const conta of [g.map((x) => x.length), g.map((x) => x.filter((p) => p < s).length)]) expect(Math.max(...conta) - Math.min(...conta)).toBeLessThanOrEqual(1);
+    }
+    let maior = 0, primeiro = 0; const N = 20_000; // 5 pessoas, 1 e 2 separadas: a 1 não pode ir sempre para o time maior nem abrir a lista
+    for (let i = 0; i < N; i++) { const g = dividir([1, 2, 3, 4, 5], 2, (p) => p < 3).find((x) => x.includes(1))!; if (g.length === 3) maior++; if (g[0] === 1) primeiro++; }
+    expect(maior / N).toBeCloseTo(0.5, 1); expect(primeiro / N).toBeCloseTo(0.4167, 1);
+  });
+  it('sortear de novo nunca repete a divisão, mas não trava quando só existe uma', () => {
+    for (let i = 0; i < 300; i++) { const g = dividir([1, 2, 3], 2); expect(mesmaDivisao(dividirDeNovo([1, 2, 3], 2, g), g)).toBe(false); }
+    expect(mesmaDivisao([[1, 2], [3]], [[3], [2, 1]])).toBe(true); // só trocou o nome dos times
+    expect(dividirDeNovo([1, 2], 2, [[1], [2]]).flat().sort()).toEqual([1, 2]);
+  });
   it('completa os nomes e recusa repetidos', () => {
     expect(nomesDosTimes(['Lobos'], 3)).toEqual(['Lobos', 'Time 2', 'Time 3']);
     expect(() => nomesDosTimes(['time 2'], 2)).toThrow(ErroDeUso);
@@ -37,7 +53,7 @@ describe('sorteio', () => {
 
 describe('estado', () => {
   it('vai e volta sem perder nada', () => {
-    const e = { ...base, call: ID(9), naCall: [ID(1), ID(2)], extras: [ID(3)], livres: ['Zé 🎲', 'a#b'], fora: [ID(2)], times: 4, nomes: ['Lobos'] };
+    const e = { ...base, call: ID(9), naCall: [ID(1), ID(2)], extras: [ID(3)], livres: ['Zé 🎲', 'a#b'], fora: [ID(2)], times: 4, nomes: ['Lobos'], grupos: [[0], [2, 1], [], []], salas: [ID(9), '', ID(10), ID(11)], separados: [ID(2), ID(3)] };
     expect(recuperar(guardar(e))).toEqual(e);
     expect(recuperar(guardar(base))).toEqual(base);
   });
@@ -45,7 +61,7 @@ describe('estado', () => {
     expect(participantes({ ...base, naCall: [ID(1), ID(2)], extras: [ID(2)], fora: [ID(1)], livres: ['Ana'] })).toEqual([{ id: ID(2) }, { nome: 'Ana' }]));
   it('comporta uma call de 60 e recusa exagero com aviso', () => {
     const ids = (n: number) => Array.from({ length: n }, () => String(BigInt(Math.floor(Math.random() * 2 ** 52)) * 300n + 10n ** 17n));
-    expect(guardar({ ...base, naCall: ids(60) }).length).toBeLessThanOrEqual(2048);
+    expect(guardar({ ...base, naCall: ids(60), times: 10, grupos: dividir(Array.from({ length: 60 }, (_, n) => n), 10), salas: ids(10) }).length).toBeLessThanOrEqual(2048);
     expect(() => guardar({ ...base, naCall: ids(400) })).toThrow(ErroDeUso);
   });
 });
@@ -71,10 +87,10 @@ describe('calls', () => {
   it('sem call, ordena pela mais cheia', () => expect(callsOcupadas(servidor, membro(7))[0]!.nome).toBe('Grande'));
   it('respeita cargo, administrador e dono', () => {
     const secreta = servidor.channels[4] as never;
-    expect(podeVer(servidor, secreta, ID(7), [])).toBe(false);
-    expect(podeVer(servidor, secreta, ID(7), [ID(101)])).toBe(true);
-    expect(podeVer(servidor, secreta, ID(7), [ID(102)])).toBe(true);
-    expect(podeVer(servidor, secreta, ID(50), [])).toBe(true);
+    expect(pode(servidor, secreta, ID(7), [], VER)).toBe(false);
+    expect(pode(servidor, secreta, ID(7), [ID(101)], VER)).toBe(true);
+    expect(pode(servidor, secreta, ID(7), [ID(102)], VER)).toBe(true);
+    expect(pode(servidor, secreta, ID(50), [], VER)).toBe(true);
   });
 });
 
@@ -127,7 +143,7 @@ describe('interações', () => {
   const estadoFinal = () => recuperar(chamadas[0]!.corpo.embeds[0].url);
 
   it('ainda lê mensagens antigas, com o estado na linha do autor', async () => {
-    const e: Estado = { dono: ID(1), call: null, naCall: [], extras: [], livres: ['Ana', 'Bia'], fora: [], times: 2, nomes: [] };
+    const e: Estado = { ...base, livres: ['Ana', 'Bia'] };
     const { url, ...antigo } = resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)).embeds[0]!;
     await agir(e, { data: { custom_id: 'sortear' }, message: { embeds: [{ ...antigo, author: { url } }] } as never });
     expect(estadoFinal().livres).toEqual(['Ana', 'Bia']);
@@ -144,7 +160,8 @@ describe('interações', () => {
     expect(chamadas[0]!.metodo).toBe('PATCH');
     expect(chamadas[0]!.corpo.components).toHaveLength(1);
     expect(chamadas[0]!.corpo.allowed_mentions).toEqual({ parse: [] });
-    expect(chamadas[0]!.corpo.embeds[0].description.match(/^## /gm)).toHaveLength(2);
+    expect(chamadas[0]!.corpo.embeds[0].fields.map((f: any) => f.inline)).toEqual([true, true]);
+    expect(chamadas[0]!.corpo.embeds[0].fields.flatMap((f: any) => f.value.split('\n')).sort()).toEqual(['Ana', 'Bia', 'Caio']); // um nome por linha
   });
   it('cancelar apaga o painel, mas só para quem pode mexer', async () => {
     await agir(base, { data: { custom_id: 'cancelar' } });
@@ -156,6 +173,7 @@ describe('interações', () => {
   it('nenhuma linha passa de 5 botões', () => {
     const cheia = painel({ ...base, naCall: Array.from({ length: 30 }, (_, n) => ID(n)) }, []);
     expect(Math.max(...cheia.components.map((l) => l.components.length))).toBeLessThanOrEqual(5);
+    expect(cheia.components.length).toBeLessThanOrEqual(5); // e nenhuma mensagem passa de 5 linhas
   });
   it('diz quem sorteou no rodapé, sem menção', async () => {
     const m = { user: { id: ID(1), username: 'ana', global_name: 'Ana' }, roles: [] };
@@ -174,6 +192,23 @@ describe('interações', () => {
     await agir(base, { data: { custom_id: 'extras', values: [ID(3), ID(4)] } }); expect(estadoFinal().extras).toEqual([ID(3), ID(4)]); chamadas.length = 0;
     await agir(base, { type: 5, data: { custom_id: 'livres', components: [{ component: { value: 'Ana\nBia' } }] } }); expect(estadoFinal().livres).toEqual(['Ana', 'Bia']); chamadas.length = 0;
     await agir({ ...base, extras: [ID(3)] }, { type: 5, data: { custom_id: 'fora', components: [{ component: { values: [ID(3)] } }] } }); expect(estadoFinal()).toMatchObject({ extras: [], fora: [ID(3)] });
+  });
+  it('separar aceita só quem joga e pede pelo menos duas pessoas', async () => {
+    const e = { ...base, extras: [ID(1), ID(2), ID(3)] }, escolher = (ids: string[]) => agir(e, { type: 5, data: { custom_id: 'separar', components: [{ component: { values: ids } }] } });
+    expect(await agir(e, { data: { custom_id: 'separar' } })).toMatchObject({ type: 9, data: { custom_id: 'separar' } });
+    await escolher([ID(1), ID(2), ID(9)]); expect(estadoFinal().separados).toEqual([ID(1), ID(2)]);
+    expect(chamadas[0]!.corpo.embeds[0].description).toContain('Separados entre os times'); expect(chamadas[1]!.corpo.content).toContain('Só dá para separar'); chamadas.length = 0;
+    await escolher([ID(1)]); expect(estadoFinal().separados).toEqual([]); expect(chamadas[1]!.corpo.content).toContain('pelo menos 2');
+  });
+  it('nenhum botão leva emoji sem ID, que faria o Discord recusar a mensagem', () => {
+    const e = { ...base, call: ID(10), naCall: Array.from({ length: 30 }, (_, n) => ID(n)) }, g = [[{ id: ID(0) }], [{ id: ID(1) }]];
+    const botoes = [painel(e, []), painel(base, []), resultado(e, g, 'Ana'), resultado(e, g, 'Ana', 'feita')].flatMap((m) => m.components.flatMap((l) => l.components as any[])).filter((c) => c.type === 2);
+    for (const b of botoes) if ('emoji' in b) expect(b.emoji.id).toMatch(/^\d{17,20}$/);
+    expect(botoes.find((b) => b.custom_id === 'sortear').emoji.name).toBe('dado');
+  });
+  it('avisa se há mais separados que times', () => {
+    const texto = (times: number) => painel({ ...base, times, extras: [1, 2, 3].map(ID), separados: [1, 2, 3].map(ID) }, []).embeds[0]!.description;
+    expect(texto(2)).toContain('algumas vão cair juntas'); expect(texto(3)).not.toContain('cair juntas');
   });
   it('traz a call marcada no menu, e desmarcar tira do sorteio', async () => {
     const e = { ...base, call: ID(10), naCall: [ID(1), ID(2), ID(3)], extras: [ID(4)] };
@@ -202,12 +237,195 @@ describe('interações', () => {
     const g = dividir(ids.map((id) => ({ id })), 10);
     expect(resultado({ ...base, times: 10, nomes: Array.from({ length: 10 }, (_, n) => `${n}`.repeat(50)) }, g, ID(1)).embeds[0]!.description.length).toBeLessThanOrEqual(4096);
   });
+  it('em colunas, cabe até no pior caso, e com muita gente vira texto corrido', () => {
+    const pior = Array.from({ length: 30 }, (_, n) => ({ nome: `${n}`.padEnd(32, '*') })), e = { ...base, call: ID(10), naCall: [ID(1)], salas: [ID(10), ID(11)], nomes: ['*'.repeat(50)] };
+    const cartao = resultado(e, [pior.slice(0, 15), pior.slice(15)], 'Ana', 'feita').embeds[0]!;
+    for (const f of cartao.fields) { expect(f.value.length).toBeLessThanOrEqual(1024); expect(f.name.length).toBeLessThanOrEqual(256); }
+    const cheio = resultado(base, dividir(Array.from({ length: 31 }, (_, n) => ({ id: ID(n) })), 2), 'Ana').embeds[0]!;
+    expect(cheio.fields).toEqual([]); expect(cheio.description.match(/^## /gm)).toHaveLength(2);
+  });
   it('abre a janela na hora', async () => expect(await agir(base, { data: { custom_id: 'nomes' } })).toMatchObject({ type: 9, data: { custom_id: 'nomes' } }));
   it('dá um dadinho a cada time e abre mão deles se o texto não couber', () => {
     const texto = (n: number) => { const e = { ...base, times: 10, nomes: Array.from({ length: 10 }, (_, k) => String(k).repeat(50)) }; return resultado(e, Array.from({ length: 10 }, () => Array.from({ length: n }, () => ({ id: ID(1) }))), 'Ana').embeds[0]!.description; };
-    expect(texto(2)).toContain('<:time_10:');
+    expect(texto(4)).toContain('<:time_10:');
     expect(texto(14)).not.toContain('<:'); expect(texto(14).length).toBeLessThanOrEqual(4096);
     expect(painel({ ...base, times: 10, nomes: Array.from({ length: 10 }, (_, k) => `${k}`.padEnd(50, '*')) }, []).embeds[0]!.fields[0]!.value.length).toBeLessThanOrEqual(1024);
   });
-  it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.description)).toContain('\\\\<\\\\@1\\\\>'));
+  it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.fields)).toContain('\\\\<\\\\@1\\\\>'));
+});
+
+describe('mover para as calls', () => {
+  const VER_E_CONECTAR = String((1 << 10) + (1 << 20)), TUDO = String((1 << 10) + (1 << 20) + (1 << 24));
+  const BOT = ID(70), GERAL = ID(10), DOIS = ID(11);
+  let onde: Record<string, string>, canais: any[], cargoDoBot: string, mensagem: any, privados: string[], movidos: string[], falhas: Record<string, Response[]>, seq = 0;
+  const retrato = () => ({
+    id: ID(20_000 + seq), owner_id: ID(50), afk_channel_id: ID(19),
+    roles: [{ id: ID(20_000 + seq), permissions: VER_E_CONECTAR }, { id: ID(101), permissions: cargoDoBot }, { id: ID(102), permissions: TUDO }],
+    channels: canais, members: [{ user: { id: BOT, bot: true }, roles: [ID(101)] }],
+    voice_states: Object.entries(onde).map(([user_id, channel_id]) => ({ user_id, channel_id })),
+  }) as any;
+  const canal = (n: number, name: string, mais = {}) => ({ id: ID(n), type: 2, name, position: n, ...mais });
+  const naSala = (sala: string) => Object.keys(onde).filter((p) => onde[p] === sala);
+
+  beforeEach(() => {
+    seq++;
+    cargoDoBot = TUDO; privados = []; movidos = []; falhas = {}; mensagem = undefined;
+    onde = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [ID(n), GERAL]));
+    canais = [canal(10, 'Geral'), canal(11, 'Sala 2'), canal(12, 'Sala 3'), canal(19, 'AFK')];
+    vi.stubGlobal('WebSocket', class {
+      onmessage?: (m: { data: string }) => void;
+      constructor() { queueMicrotask(() => this.onmessage?.({ data: '{"op":10}' })); }
+      send() { queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ op: 0, t: 'GUILD_CREATE', d: retrato() }) })); }
+      close() {}
+    });
+    vi.stubGlobal('fetch', async (url: string, o: RequestInit) => {
+      const corpo = o.body ? JSON.parse(String(o.body)) : undefined, quem = url.match(/members\/(\d+)$/)?.[1], voz = url.match(/voice-states\/(\d+)$/)?.[1];
+      if (url.endsWith('/gateway/bot')) return Response.json({ url: 'ws://x', session_start_limit: { remaining: 900 } });
+      if (voz) return onde[voz] ? Response.json({ channel_id: onde[voz] }) : new Response('{}', { status: 404 });
+      if (quem) {
+        const falha = falhas[quem]?.shift(); if (falha) return falha;
+        movidos.push(quem); onde[quem] = corpo.channel_id; return Response.json({});
+      }
+      if (corpo?.flags === 64) privados.push(corpo.content); else mensagem = corpo;
+      return Response.json({});
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const clicar = async (custom_id: string, quem = 1, roles: string[] = []) => {
+    const espera: Promise<unknown>[] = [];
+    responder({ type: 3, token: 't', application_id: BOT, guild_id: retrato().id, member: { ...membro(quem, roles), nick: `P${quem}` } as never, message: mensagem, data: { custom_id } }, (p) => espera.push(p));
+    await Promise.all(espera);
+  };
+  const sorteado = async (mais: Partial<Estado> = {}) => { mensagem = painel({ ...base, call: GERAL, ...mais }, opcoesDeCall([{ id: GERAL, nome: 'Geral', pessoas: [ID(1)] }])); await clicar('sortear'); };
+  const estado = () => recuperar(mensagem.embeds[0].url);
+  const botoes = () => mensagem.components[0].components.map((b: any) => b.custom_id);
+
+  it('separa, sorteia de novo com todo mundo e junta de volta', async () => {
+    await sorteado();
+    expect(botoes()).toEqual(['sortear', 'mover', 'ajustar']);
+    await clicar('mover', 2);
+    expect(naSala(GERAL).length + naSala(DOIS).length).toBe(5);
+    expect(naSala(DOIS).length).toBeGreaterThan(1);
+    expect(movidos).toHaveLength(naSala(DOIS).length); // o Time 1 fica onde está
+    expect(botoes()).toEqual(['sortear', 'juntar', 'ajustar']);
+    expect(mensagem.embeds[0].fields[1].value).toMatch(new RegExp(`^<#${DOIS}>\\n<@`));
+    expect(mensagem.embeds[0].footer.text).toBe('Sorteado por P1'); // e não quem moveu
+
+    const longe = Number(naSala(DOIS).map((p) => [1, 2, 3, 4, 5].find((n) => ID(n) === p))[0]);
+    await clicar('sortear', longe); // quem foi para a outra call também pode
+    expect(privados).toEqual([]);
+    expect(participantes(estado())).toHaveLength(5);
+    await clicar('mover');
+    expect(estado().salas).toEqual([GERAL, DOIS]); // usa as mesmas calls
+    await clicar('juntar');
+    expect(naSala(GERAL)).toHaveLength(5);
+    expect(botoes()).toEqual(['sortear', 'mover', 'ajustar']);
+  });
+  const comando = async (name: string, value: number, quem = 1) => {
+    const espera: Promise<unknown>[] = [];
+    responder({ type: 2, token: 't', application_id: BOT, guild_id: retrato().id, member: { ...membro(quem), nick: `P${quem}` } as never, data: { name, options: [{ name: 'times', value }] } }, (p) => espera.push(p));
+    await Promise.all(espera);
+  };
+  it.each(['sortear', 'start'])('/%s times:3 sorteia direto e o resultado funciona inteiro', async (nome) => {
+    await comando(nome, 3);
+    expect(botoes()).toEqual(['sortear', 'mover', 'ajustar']);
+    expect(estado()).toMatchObject({ times: 3, call: GERAL }); expect(estado().grupos.flat()).toHaveLength(5);
+    await clicar('mover'); expect(botoes()).toContain('juntar'); expect(privados).toEqual([]);
+  });
+  it('/sortear times:N que não dá abre o painel preenchido e explica em particular', async () => {
+    await comando('sortear', 6);
+    expect(estado()).toMatchObject({ times: 6, naCall: expect.arrayContaining([ID(1)]) }); expect(JSON.stringify(mensagem.components)).toContain('cancelar');
+    expect(privados).toEqual([expect.stringContaining('Falta 1 pessoa')]);
+    privados = []; await comando('sortear', 2, 60);
+    expect(estado().call).toBeNull(); expect(privados[0]).toContain('Entre em uma call');
+  });
+  it('separados nunca caem juntos, nem ao sortear de novo, e o rodapé avisa', async () => {
+    await sorteado({ naCall: [1, 2, 3, 4, 5].map(ID), separados: [ID(1), ID(2)] });
+    for (let n = 0; n < 15; n++) {
+      const e = estado(), pos = [ID(1), ID(2)].map((id) => e.grupos.findIndex((g) => g.some((k) => (participantes(e)[k] as { id: string }).id === id)));
+      expect(pos[0]).not.toBe(pos[1]);
+      await clicar('sortear');
+    }
+    expect(mensagem.embeds[0].footer.text).toBe('Sorteado por P1\n2 pessoas foram separadas entre os times');
+    await clicar('mover', 2); expect(mensagem.embeds[0].footer.text).toBe('Sorteado por P1\n2 pessoas foram separadas entre os times');
+  });
+  it('ajustar depois de mover abre o painel com todo mundo', async () => {
+    await sorteado(); await clicar('mover'); await clicar('ajustar');
+    expect(participantes(estado())).toHaveLength(5);
+    expect(estado()).toMatchObject({ call: GERAL, grupos: [] });
+  });
+  it('mover logo depois de sortear aproveita a mesma leitura do Discord', async () => {
+    let leituras = 0; const antes = globalThis.fetch;
+    vi.stubGlobal('fetch', (url: string, o: RequestInit) => { if (url.endsWith('/gateway/bot')) leituras++; return antes(url, o); });
+    await sorteado(); await clicar('mover');
+    expect(leituras).toBe(1);
+  });
+  it('se o grupo voltou sozinho, quem entrou depois na call do time fica em paz', async () => {
+    await sorteado(); await clicar('mover');
+    for (let n = 1; n <= 5; n++) onde[ID(n)] = GERAL;
+    onde[ID(40)] = DOIS; esquecer(retrato().id); movidos = [];
+    await clicar('sortear');
+    expect(participantes(estado())).toHaveLength(5);
+    await clicar('mover');
+    expect(estado().salas).toEqual([GERAL, ID(12)]);
+    expect(movidos).not.toContain(ID(40));
+    expect(naSala(DOIS)).toEqual([ID(40)]);
+  });
+  it('usa as calls com o nome dos times, mesmo longe', async () => {
+    canais.push(canal(30, 'Corujas', { parent_id: ID(99) }), canal(31, 'lobos', { parent_id: ID(99) }));
+    await sorteado({ nomes: ['Lobos', 'Corujas'] }); await clicar('mover');
+    expect(estado().salas).toEqual([ID(31), ID(30)]);
+    expect(naSala(GERAL)).toEqual([]);
+    await clicar('sortear'); // a call do sorteio ficou vazia, mas ninguém sumiu
+    expect(participantes(estado())).toHaveLength(5);
+  });
+  it('não usa call ocupada, fechada, pequena nem a de ausentes', async () => {
+    onde[ID(40)] = DOIS;
+    canais[2] = canal(12, 'Diretoria', { permission_overwrites: [{ id: retrato().id, type: 0, allow: '0', deny: String(1 << 20) }, { id: ID(101), type: 0, allow: String(1 << 20), deny: '0' }] });
+    canais.push(canal(13, 'Dupla', { user_limit: 1 }));
+    await sorteado(); await clicar('mover');
+    expect(privados).toEqual([expect.stringContaining('Falta 1 call vazia')]);
+    expect(movidos).toEqual([]);
+  });
+  it('sem permissão, sorteia normalmente e explica como liberar', async () => {
+    cargoDoBot = '1024';
+    await sorteado(); expect(botoes()).toContain('mover');
+    await clicar('mover');
+    expect(privados).toEqual([expect.stringContaining(`/adicionar?servidor=${retrato().id}`)]);
+    expect(movidos).toEqual([]);
+  });
+  it('de fora da call, nem quem abriu o painel move; quem tem a permissão move', async () => {
+    await sorteado(); onde[ID(1)] = ID(12); esquecer(retrato().id);
+    await clicar('mover', 1); expect(privados).toHaveLength(1); expect(movidos).toEqual([]);
+    await clicar('mover', 9, [ID(102)]); expect(movidos.length).toBeGreaterThan(0);
+    expect(movidos).not.toContain(ID(1)); // está em outra call: o bot não mexe
+    expect(privados[1]).toContain(`<@${ID(1)}>`);
+  });
+  it('espera quando o Discord pede calma e ignora quem saiu', async () => {
+    falhas = { [ID(1)]: [new Response('{}', { status: 429, headers: { 'retry-after': '0.05' } })], [ID(2)]: [new Response('{"code": 40032}', { status: 400 })], [ID(3)]: [new Response('{"code": 50035}', { status: 400 })] };
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(await levar(ID(100), [1, 2, 3].map((n) => ({ id: ID(n), para: DOIS })))).toEqual({ foram: 1, ficaram: [ID(3)] });
+    expect(onde[ID(1)]).toBe(DOIS);
+    vi.restoreAllMocks();
+  });
+  it('se alguém ficou para trás, dá para tentar de novo ou juntar', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await sorteado();
+    for (let n = 1; n <= 5; n++) falhas[ID(n)] = [new Response('{}', { status: 500 })];
+    await clicar('mover');
+    expect(botoes()).toEqual(['sortear', 'mover', 'juntar', 'ajustar']);
+    await clicar('mover');
+    expect(botoes()).toEqual(['sortear', 'juntar', 'ajustar']);
+    vi.restoreAllMocks();
+  });
+  it('sem ninguém de call no sorteio, o botão não aparece', () => {
+    const e = { ...base, livres: ['Ana', 'Bia'] };
+    expect(JSON.stringify(resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], 'Ana'))).not.toContain('mover');
+  });
+  it('time só de nomes livres não ocupa call', () => {
+    const e: Estado = { ...base, call: GERAL, naCall: [ID(1), ID(2)], livres: ['Zé'], grupos: [[2], [0, 1]] };
+    expect(escolherSalas(retrato(), e, BOT, ID(1), [])).toEqual(['', GERAL]);
+    expect(reunir(retrato(), GERAL, [])).toEqual(retrato());
+  });
 });

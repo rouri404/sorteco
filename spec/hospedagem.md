@@ -22,4 +22,4 @@ Fontes, consultadas em 22/12/2026: [limites das funções](https://vercel.com/do
 
 ## Instalação em servidores
 
-Qualquer pessoa que gerencie um servidor pode adicionar o bot por `/adicionar`, no site. A única permissão pedida é a de ver canais. Os sorteios são separados por servidor, mas o limite diário de conexões é um só para todos.
+Qualquer pessoa que gerencie um servidor pode adicionar o bot por `/adicionar`, no site. As permissões pedidas são ver canais, conectar e mover membros. Sem as duas últimas, o bot sorteia normalmente, mas não move ninguém. Servidores antigos liberam pelo link que o bot mostra ao clicar em mover. Os sorteios são separados por servidor, mas o limite diário de conexões é um só para todos.

@@ -3,12 +3,14 @@ import { api } from './discord.js';
 import { ErroDeUso } from './sorteio.js';
 
 export interface Call { id: string; nome: string; pessoas: string[] }
-type Servidor = Pick<GatewayGuildCreateDispatchData, 'id' | 'owner_id' | 'roles' | 'channels' | 'voice_states' | 'members'>;
+export type Servidor = Pick<GatewayGuildCreateDispatchData, 'id' | 'afk_channel_id' | 'owner_id' | 'roles' | 'channels' | 'voice_states' | 'members'>;
 
 const RESERVA = 50; // passar do limite diário faz o Discord trocar o token
 const VALIDADE = 4_000;
 const ADMIN = 1n << 3n;
-const VER = 1n << 10n;
+export const VER = 1n << 10n;
+export const CONECTAR = 1n << 20n;
+export const MOVER = 1n << 24n;
 const GUILDS_E_VOZ = 1 | (1 << 7);
 
 /** Conecta, recebe o retrato do servidor e desconecta. */
@@ -62,13 +64,17 @@ export async function lerServidor(servidor: string): Promise<Servidor> {
   contarUso(servidor);
   const dados = ler(servidor);
   recentes.set(servidor, { ate: Date.now() + VALIDADE, dados });
-  dados.catch(() => recentes.delete(servidor));
-  setTimeout(() => recentes.delete(servidor), VALIDADE).unref(); // não guarda dados de membros à toa
+  const largar = () => { if (recentes.get(servidor)?.dados === dados) recentes.delete(servidor); };
+  dados.catch(largar);
+  setTimeout(largar, VALIDADE).unref(); // não guarda dados de membros à toa
   return dados;
 }
 
+/** Depois de mover alguém, a leitura guardada já não vale. */
+export const esquecer = (servidor: string) => void recentes.delete(servidor);
+
 /** Aplica a ordem de permissões do Discord: cargos, @everyone, cargos do canal, membro. */
-export function podeVer(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: { permission_overwrites?: { id: string; type: number; allow: string; deny: string }[] }, membro: string, cargos: string[]): boolean {
+export function pode(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: { permission_overwrites?: { id: string; type: number; allow: string; deny: string }[] }, membro: string, cargos: string[], pedidas: bigint): boolean {
   if (membro === s.owner_id) return true;
   const meus = new Set([s.id, ...cargos]);
   let p = s.roles.filter((r) => meus.has(r.id)).reduce((t, r) => t | BigInt(r.permissions), 0n);
@@ -81,7 +87,13 @@ export function podeVer(s: Pick<Servidor, 'id' | 'owner_id' | 'roles'>, canal: {
   aplicar(regras.filter((o) => o.id === s.id));
   aplicar(regras.filter((o) => o.type === 0 && o.id !== s.id && meus.has(o.id)));
   aplicar(regras.filter((o) => o.type === 1 && o.id === membro));
-  return (p & VER) !== 0n;
+  return (p & pedidas) === pedidas;
+}
+
+/** Trata quem foi movido como se ainda estivesse na call do sorteio, para ninguém sumir da lista. */
+export function reunir(s: Servidor, call: string | null, salas: string[]): Servidor {
+  if (!call || !salas.length) return s;
+  return { ...s, voice_states: s.voice_states.map((v) => (v.channel_id && salas.includes(v.channel_id) ? { ...v, channel_id: call } : v)) };
 }
 
 /** Quem está na call, sem os bots: eles só entram no sorteio se alguém os escolher no menu. */
@@ -103,7 +115,7 @@ export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'>
       nome: c.name ?? 'Call',
       pessoas: pessoasNaCall(s, c.id),
     }))
-    .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || podeVer(s, c.canal as never, eu, membro.roles)))
+    .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || pode(s, c.canal as never, eu, membro.roles, VER)))
     .sort((a, b) => Number(b.pessoas.includes(eu)) - Number(a.pessoas.includes(eu)) || b.pessoas.length - a.pessoas.length)
     .map(({ id, nome, pessoas }) => ({ id, nome, pessoas }));
 }

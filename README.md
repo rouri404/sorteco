@@ -17,6 +17,8 @@ Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal
 2. Ajuste os participantes e os times, se precisar.
 3. Clique em **Sortear**.
 
+Com pressa? `/sortear times:3` sorteia direto, sem abrir o painel.
+
 ## Quick Start
 
 Requer Node.js 24, uma conta na Vercel e um aplicativo no [portal do Discord](https://discord.com/developers/applications), já adicionado ao seu servidor.

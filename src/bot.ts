@@ -1,8 +1,9 @@
-import { callsOcupadas, lerServidor, pessoasNaCall } from './calls.js';
+import { callsOcupadas, esquecer, lerServidor, pessoasNaCall, reunir } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
-import { callNoMenu, participantes, recuperar, type Estado } from './estado.js';
-import { dividir, ErroDeUso, lerNomesLivres, linhas, MAX_TIMES, nomesDosTimes } from './sorteio.js';
-import { janelas, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
+import { callNoMenu, callsDoSorteio, gruposDe, guardar, participantes, recuperar, separadosNoJogo, type Estado, type Pessoa } from './estado.js';
+import { conferirQuemMove, escolherSalas, largarSalasAlheias, levar, ondeEstao } from './mudanca.js';
+import { dividirDeNovo, ErroDeUso, lerNomesLivres, linhas, MAX_TIMES, MIN_TIMES, nomesDosTimes } from './sorteio.js';
+import { ASSINATURA, janelas, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
 
 /** Só os campos usados das interações do Discord. */
 export interface Interacao {
@@ -11,9 +12,10 @@ export interface Interacao {
   application_id: string;
   guild_id?: string;
   member?: { user: { id: string; username?: string; global_name?: string | null }; nick?: string | null; roles: string[] };
-  message?: { embeds: { url?: string; author?: { url?: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
+  message?: { embeds: { url?: string; author?: { url?: string }; footer?: { text: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
   data?: {
     name?: string;
+    options?: { name: string; value?: unknown }[];
     custom_id?: string;
     values?: string[];
     components?: { component?: { value?: string; values?: string[] } }[];
@@ -43,7 +45,7 @@ export function responder(i: Interacao, mais: Mais): Resposta {
       return { type: 5 };
     }
     const acao = i.data?.custom_id;
-    if (i.type === 3 && (acao === 'livres' || acao === 'nomes' || acao === 'fora')) return { type: 9, data: janelas[acao](estadoDe(i)) };
+    if (i.type === 3 && (acao === 'livres' || acao === 'nomes' || acao === 'fora' || acao === 'separar')) return { type: 9, data: janelas[acao](estadoDe(i)) };
     if (i.type === 3 || i.type === 5) {
       mais(comAviso(i, () => mexer(i)));
       return { type: 6 };
@@ -69,12 +71,37 @@ async function comAviso(i: Interacao, tarefa: () => Promise<unknown>) {
   }
 }
 
+function lerTimes(valor: unknown): number {
+  const n = Number(valor);
+  if (!Number.isInteger(n) || n < MIN_TIMES || n > MAX_TIMES) throw new ErroDeUso('Quantidade de times inválida.');
+  return n;
+}
+
+/** Divide quem está no estado, anota os times nele e devolve o resultado pronto. */
+function sortear(e: Estado, quem: string, anterior: Pessoa[][] = []) {
+  nomesDosTimes(e.nomes, e.times);
+  const todos = participantes(e), separados = new Set(separadosNoJogo(e));
+  const grupos = dividirDeNovo(todos, e.times, anterior, (p) => 'id' in p && separados.has(p.id));
+  e.grupos = grupos.map((g) => g.map((p) => todos.indexOf(p)));
+  return resultado(e, grupos, quem);
+}
+
 async function abrir(i: Interacao) {
   const membro = i.member!;
   const calls = callsOcupadas(await lerServidor(i.guild_id!), membro);
   const minha = calls.find((c) => c.pessoas.includes(membro.user.id));
-  const e: Estado = { dono: membro.user.id, call: minha?.id ?? null, naCall: minha?.pessoas ?? [], extras: [], livres: [], fora: [], times: 2, nomes: [] };
-  await editar(i, painel(e, opcoesDeCall(calls)));
+  const e: Estado = { dono: membro.user.id, call: minha?.id ?? null, naCall: minha?.pessoas ?? [], extras: [], livres: [], fora: [], times: 2, nomes: [], grupos: [], salas: [], separados: [] };
+  const pedido = i.data?.options?.find((o) => o.name === 'times')?.value;
+  if (pedido === undefined) return editar(i, painel(e, opcoesDeCall(calls)));
+  // com a quantidade de times no comando, sorteia direto; se não der, o painel abre já preenchido
+  e.times = lerTimes(pedido);
+  try {
+    await editar(i, sortear(e, nomeDe(membro)));
+  } catch (erro) {
+    if (!(erro instanceof ErroDeUso)) throw erro;
+    await editar(i, painel(e, opcoesDeCall(calls)));
+    await publicar(i, { content: `${erro.message} ${e.call ? 'Ajuste aqui no painel.' : 'Entre em uma call ou escolha uma no painel.'}`, flags: PRIVADA });
+  }
 }
 
 async function conferirAcesso(i: Interacao, e: Estado) {
@@ -85,25 +112,64 @@ async function conferirAcesso(i: Interacao, e: Estado) {
       if (erro instanceof ErroDaApi && erro.status === 404) return null; // não está em call
       throw erro;
     });
-    if (voz?.channel_id === e.call) return;
+    if (voz?.channel_id && callsDoSorteio(e).includes(voz.channel_id)) return; // vale também a call para onde o time foi
   }
   throw new ErroDeUso('Só quem abriu o painel ou está na call escolhida pode mexer aqui. Use **/sortear** para abrir o seu.');
 }
 
-const lerCall = async (i: Interacao, id: string) => pessoasNaCall(await lerServidor(i.guild_id!), id);
+const PRAZO = 45_000; // a função inteira tem 60 s
+
+/** Lê o servidor com todo mundo do sorteio na call de origem, mesmo que os times já estejam separados. */
+async function lerReunido(i: Interacao, e: Estado) {
+  const s = await lerServidor(i.guild_id!);
+  largarSalasAlheias(s, e);
+  return reunir(s, e.call, e.salas);
+}
+
+/** Leva cada time para a sua call, ou traz todo mundo de volta, e mostra isso no próprio resultado. */
+async function mudar(i: Interacao, e: Estado, separar: boolean) {
+  const servidor = i.guild_id!, { user: { id: eu }, roles } = i.member!;
+  const grupos = gruposDe(e);
+  if (!e.call || !grupos.length) throw new ErroDeUso('Não sei quem está em cada time deste sorteio. Clique em **Sortear de novo**.');
+  const fim = Date.now() + PRAZO;
+  const s = await lerServidor(servidor);
+  largarSalasAlheias(s, e);
+  conferirQuemMove(s, e, eu, roles);
+  const onde = ondeEstao(s, e);
+  const salas = separar ? escolherSalas(s, e, i.application_id, eu, roles) : [];
+  const ids = grupos.map((g) => g.flatMap((p) => ('id' in p ? [p.id] : [])));
+  const idas = ids.flatMap((g, t) => g.map((id) => ({ id, para: separar ? salas[t]! : e.call! }))).filter(({ id, para }) => onde.has(id) && onde.get(id) !== para);
+  guardar({ ...e, salas }); // se não couber na mensagem, avisa antes de mover alguém
+  const { ficaram } = await levar(servidor, idas, fim);
+  esquecer(servidor);
+
+  if (separar) e.salas = salas;
+  else if (!ficaram.length) e.salas = [];
+  const quem = i.message?.embeds[0]?.footer?.text.split('\n')[0]!.replace(ASSINATURA, '') ?? nomeDe(i.member!);
+  await editar(i, resultado(e, grupos, quem, !e.salas.length ? 'nenhuma' : separar && ficaram.length ? 'incompleta' : 'feita'));
+  const ausentes = separar ? ids.flat().filter((id) => !onde.has(id)) : [];
+  const lista = (g: string[]) => g.map((id) => `<@${id}>`).join(', ');
+  const recados = [
+    ficaram.length && `Não consegui mover: ${lista(ficaram)}. Clique de novo para tentar outra vez.`,
+    ausentes.length && `Fora da call do sorteio, então não movi: ${lista(ausentes)}.`,
+  ].filter(Boolean);
+  if (recados.length) await publicar(i, { content: recados.join('\n'), flags: PRIVADA, allowed_mentions: { parse: [] } });
+}
 
 async function mexer(i: Interacao) {
   const e = estadoDe(i);
+  const acao = i.data?.custom_id;
+  if (acao === 'mover' || acao === 'juntar') return mudar(i, e, acao === 'mover'); // tem regra própria de quem pode
   await conferirAcesso(i, e);
   const valores = i.data?.values ?? [];
   const campo = i.data?.components?.[0]?.component;
   let recado = '';
 
-  switch (i.data?.custom_id) {
+  switch (acao) {
     case 'sortear': {
-      if (e.call) e.naCall = await lerCall(i, e.call); // alguém pode ter entrado ou saído
-      nomesDosTimes(e.nomes, e.times);
-      const times = resultado(e, dividir(participantes(e), e.times), nomeDe(i.member!));
+      const anterior = gruposDe(e); // antes de reler a call, que muda as posições
+      if (e.call) e.naCall = pessoasNaCall(await lerReunido(i, e), e.call); // alguém pode ter entrado ou saído
+      const times = sortear(e, nomeDe(i.member!), anterior);
       // o painel vira o resultado; sortear de novo publica outro e mantém o anterior à vista
       await (ehPainel(i) ? editar(i, times) : publicar(i, times));
       return;
@@ -112,10 +178,11 @@ async function mexer(i: Interacao) {
       await api('DELETE', `/webhooks/${i.application_id}/${i.token}/messages/@original`);
       return;
     case 'ajustar': {
-      const calls = callsOcupadas(await lerServidor(i.guild_id!), i.member!);
+      const calls = callsOcupadas(await lerReunido(i, e), i.member!);
       const call = calls.find((c) => c.id === e.call);
       e.call = call?.id ?? null;
       e.naCall = call?.pessoas ?? [];
+      if (!e.call) e.salas = [];
       await publicar(i, painel(e, opcoesDeCall(calls)));
       return;
     }
@@ -124,7 +191,8 @@ async function mexer(i: Interacao) {
       const conhecida = opcoesDe(i).some((o) => o.value === id);
       if (!id || !conhecida) throw new ErroDeUso('Essa call não está neste painel.');
       e.call = id === SEM_CALL ? null : id;
-      e.naCall = e.call ? await lerCall(i, e.call) : [];
+      e.salas = []; // os times estavam espalhados a partir da outra call
+      e.naCall = e.call ? pessoasNaCall(await lerServidor(i.guild_id!), e.call) : [];
       if (e.call && !e.naCall.length) recado = 'Essa call ficou vazia.';
       break;
     }
@@ -140,9 +208,7 @@ async function mexer(i: Interacao) {
       break;
     }
     case 'times': {
-      const n = Number(valores[0]);
-      if (!Number.isInteger(n) || n < 2 || n > MAX_TIMES) throw new ErroDeUso('Quantidade de times inválida.');
-      e.times = n;
+      e.times = lerTimes(valores[0]);
       break;
     }
     case 'livres': {
@@ -156,6 +222,13 @@ async function mexer(i: Interacao) {
       nomesDosTimes(nomes, e.times);
       if (nomes.length > e.times) recado = `Usei só os ${e.times} primeiros nomes, um para cada time.`;
       e.nomes = nomes.slice(0, e.times);
+      break;
+    }
+    case 'separar': {
+      const jogam = new Set(participantes(e).flatMap((p) => ('id' in p ? [p.id] : []))), escolhidos = campo?.values ?? [];
+      e.separados = escolhidos.filter((id) => jogam.has(id));
+      if (e.separados.length < escolhidos.length) recado = 'Só dá para separar quem está no sorteio. Tirei os outros da lista.';
+      if (e.separados.length === 1) { e.separados = []; recado = 'Marque pelo menos 2 pessoas que estão no sorteio para eu separar.'; }
       break;
     }
     case 'fora':

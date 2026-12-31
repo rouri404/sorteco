@@ -19,6 +19,12 @@ const comum = {
   description_localizations: ingles('Split the people in your voice channel into random teams'),
   integration_types: [0], // instalado em servidores
   contexts: [0], // usado dentro de servidores
+  options: [{
+    type: 4, name: 'times', min_value: 2, max_value: 10, required: false,
+    description: 'Quantos times. Preencha para sortear direto, sem abrir o painel',
+    name_localizations: ingles('teams'),
+    description_localizations: ingles('How many teams. Fill it in to draw right away, without the panel'),
+  }],
 };
 const comandos = await chamar('PUT', `/applications/${app}/commands`, [
   { ...comum, name: 'start' },
@@ -29,6 +35,6 @@ console.log('Registrados em todos os servidores:', comandos.map((c) => `/${c.nam
 // sem isto, os comandos antigos, só do servidor de testes, apareceriam em dobro
 if (servidor) await chamar('PUT', `/applications/${app}/guilds/${servidor}/commands`, []);
 
-const oauth2_install_params = { scopes: ['bot', 'applications.commands'], permissions: '1024' }; // ver canais
+const oauth2_install_params = { scopes: ['bot', 'applications.commands'], permissions: '17826816' }; // ver canais, conectar e mover membros
 await chamar('PATCH', '/applications/@me', { integration_types_config: { 0: { oauth2_install_params } } });
 console.log('Botão "Adicionar" do perfil configurado');

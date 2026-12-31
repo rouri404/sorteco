@@ -18,14 +18,16 @@ const pessoas = Array.from({ length: 60 }, (_, i) => ({ id: id(i + 1), nome: NOM
 const deFora = [['Léo', false], ['Tati', false], ['Robô da Música', true]].map(([nome, bot], i) => ({ id: id(900 + i), nome, bot }));
 const usuarios = [...pessoas, ...deFora];
 const JOGOS = id(500), PAPO = id(501);
-const sim = { naCall: 7, mensagens: [], seq: 0, guilda: 0 };
+const CALLS = [[JOGOS, 'Jogos'], [PAPO, 'Bate-papo'], [id(502), 'Sala 2'], [id(503), 'Sala 3']].map(([id, name], position) => ({ id, type: 2, name, position }));
+const PODE_MOVER = String((1 << 10) + (1 << 20) + (1 << 24)), VER_E_CONECTAR = String((1 << 10) + (1 << 20)), CARGO_DO_BOT = id(600);
+const sim = { podeMover: true, onde: new Map(), naCall: 7, mensagens: [], seq: 0, guilda: 0 };
 
 const retrato = () => ({
-  id: id(10_000 + sim.guilda), owner_id: id(9_999), roles: [{ id: id(10_000 + sim.guilda), permissions: '1024' }],
-  channels: [{ id: JOGOS, type: 2, name: 'Jogos' }, { id: PAPO, type: 2, name: 'Bate-papo' }],
-  members: [{ user: { id: deFora[2].id, bot: true } }],
+  id: id(10_000 + sim.guilda), owner_id: id(9_999), roles: [{ id: id(10_000 + sim.guilda), permissions: VER_E_CONECTAR }, { id: CARGO_DO_BOT, permissions: sim.podeMover ? PODE_MOVER : '0' }],
+  channels: CALLS,
+  members: [{ user: { id: deFora[2].id, bot: true }, roles: [] }, { user: { id: 'app', bot: true }, roles: [CARGO_DO_BOT] }],
   voice_states: [
-    ...pessoas.slice(0, sim.naCall).map((p) => ({ user_id: p.id, channel_id: JOGOS })),
+    ...pessoas.slice(0, sim.naCall).map((p) => ({ user_id: p.id, channel_id: sim.onde.get(p.id) ?? JOGOS })),
     { user_id: deFora[2].id, channel_id: JOGOS }, { user_id: deFora[0].id, channel_id: PAPO },
   ],
 });
@@ -43,6 +45,7 @@ const LIMITES = [['title', 256], ['description', 4096]];
 function conferir(m) {
   for (const e of m.embeds ?? []) {
     for (const [campo, max] of LIMITES) if ((e[campo] ?? '').length > max) return `${campo} tem ${e[campo].length} caracteres; o máximo é ${max}`;
+    for (const f of e.fields ?? []) if (f.name.length > 256) return `o título de um campo tem ${f.name.length} caracteres; o máximo é 256`;
     for (const f of e.fields ?? []) if (f.value.length > 1024) return `um campo tem ${f.value.length} caracteres; o máximo é 1024`;
   }
 }
@@ -51,6 +54,13 @@ globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
   if (caminho === '/gateway/bot') return json({ url: 'ws://simulador', session_start_limit: { remaining: 999 } });
   const voz = caminho.match(/voice-states\/(\d+)$/);
   if (voz) { const v = retrato().voice_states.find((x) => x.user_id === voz[1]); return v ? json(v) : json({}, 404); }
+  const ida = caminho.match(/^\/guilds\/\d+\/members\/(\d+)$/);
+  if (ida && method === 'PATCH') {
+    if (!sim.podeMover) return json({ code: 50013 }, 403);
+    if (!retrato().voice_states.some((v) => v.user_id === ida[1])) return json({ code: 40032 }, 400);
+    sim.onde.set(ida[1], JSON.parse(body).channel_id);
+    return json({});
+  }
   const gancho = caminho.match(/^\/webhooks\/\w+\/([\w-]+)(\/messages\/@original)?$/);
   if (!gancho) return json({ erro: 'fora do simulador' }, 404);
   const [, token, original] = gancho;
@@ -81,6 +91,10 @@ const abrir = async (caminho) => (await import(`file://${caminho}`)).responder;
 const versoes = { nova: await abrir(join(raiz, 'node_modules/.cache/sorteco/src/bot.js')) };
 try { versoes.publicada = await abrir(compilarPublicada()); } catch (erro) { console.warn('Sem a versão publicada:', erro.message); }
 const EMOJIS = (await readdir(join(raiz, 'spec/assets/emojis'))).map((f) => f.replace('.png', ''));
+{ // aqui os ícones aparecem antes mesmo de serem enviados ao Discord
+  const { EMOJIS: ids } = await import(`file://${join(raiz, 'node_modules/.cache/sorteco/src/emojis.js')}`);
+  for (const nome of EMOJIS) ids[nome] ??= '1';
+}
 
 /** Monta a interação como o Discord faria e espera o bot terminar. */
 async function interagir({ quem, tipo, msg, data, versao }) {
@@ -103,7 +117,8 @@ async function interagir({ quem, tipo, msg, data, versao }) {
 
 const estado = () => ({
   mensagens: sim.mensagens, naCall: sim.naCall, usuarios, emojis: EMOJIS, versoes: Object.keys(versoes),
-  calls: [{ nome: 'Jogos', pessoas: [...pessoas.slice(0, sim.naCall), deFora[2]] }, { nome: 'Bate-papo', pessoas: [deFora[0]] }],
+  podeMover: sim.podeMover,
+  calls: CALLS.map((c) => ({ id: c.id, nome: c.name, pessoas: retrato().voice_states.filter((v) => v.channel_id === c.id).map((v) => usuarios.find((u) => u.id === v.user_id)) })),
 });
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.js': 'text/javascript', '.css': 'text/css' };
@@ -123,7 +138,8 @@ createServer(async (req, res) => {
       const corpo = JSON.parse(texto || '{}');
       let extra = {};
       if (pathname === '/api/interagir') extra = await interagir(corpo);
-      else if (pathname === '/api/call') sim.naCall = Math.min(60, Math.max(0, Number(corpo.naCall) || 0));
+      else if (pathname === '/api/call') { sim.naCall = Math.min(60, Math.max(0, Number(corpo.naCall) || 0)); sim.onde.clear(); }
+      else if (pathname === '/api/permissao') sim.podeMover = corpo.podeMover === true;
       else if (pathname === '/api/limpar') sim.mensagens = corpo.msg ? sim.mensagens.filter((m) => m.id !== corpo.msg) : [];
       else return manda(404, '{}');
       return manda(200, JSON.stringify({ ...estado(), ...extra }));

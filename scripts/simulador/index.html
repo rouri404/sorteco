@@ -27,8 +27,8 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .emb{background:var(--cartao);border:1px solid var(--linha);border-left:4px solid;border-radius:4px;padding:2px 16px 16px 12px;width:fit-content;max-width:min(516px,100%);margin-top:4px;font-size:14px;line-height:18px;overflow-wrap:anywhere}.emb.com{max-width:min(432px,100%)}
 .aut{display:flex;align-items:center;gap:8px;font-weight:550;margin-top:8px}.aut img{width:24px;height:24px;border-radius:50%;object-fit:contain}.tit{font-size:16px;line-height:22px;font-weight:550;margin-top:8px}.desc{margin-top:8px;display:flow-root}
 .desc h1,.desc h2{word-spacing:-.05em;letter-spacing:.006em}.aut,.pe,.bt,.quem b{letter-spacing:.02em}.usou{letter-spacing:.008em}.desc h1,.desc h2,.desc h3{margin:16px 0 8px;line-height:1.375;font-weight:550}.desc h2 .e{width:25.5px;height:25.5px;margin:1px 1px 1px 0}.desc h1:first-child{margin-top:8px}.desc h1{font-size:24px}.desc h2{font-size:20px}.desc h3{font-size:16px}.desc strong,.msg strong{font-weight:630}
-.campo{margin-top:8px}.campo b{display:block;font-weight:550;margin-bottom:2px}.emb>.im{width:100%;border-radius:4px;margin-top:16px;display:block}.pe{color:var(--apagado);font-size:12px;line-height:16px;font-weight:435;margin-top:8px;white-space:pre-line}
-.e{width:1.375em;height:1.375em;object-fit:contain;vertical-align:bottom}.m{background:var(--menf);color:var(--men);border-radius:3px;padding:0 2px;font-weight:435}.desc h3 .m{line-height:21px;display:inline-block}
+.campos{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:0 8px}.cel .campos{grid-template-columns:1fr}.campo{margin-top:8px}.campo b{display:block;font-weight:550;margin-bottom:2px}.emb>.im{width:100%;border-radius:4px;margin-top:16px;display:block}.pe{color:var(--apagado);font-size:12px;line-height:16px;font-weight:435;margin-top:8px;white-space:pre-line}
+.e{width:1.375em;height:1.375em;object-fit:contain;vertical-align:bottom}.m{background:var(--menf);color:var(--men);border-radius:3px;padding:0 2px;font-weight:435}.sala{display:inline-flex;align-items:center;gap:4px;padding-right:4px}.desc h3 .m{line-height:21px;display:inline-block}
 .ln{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ln+.ln{margin-top:6px}.bt{height:32px;padding:0 11px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:435;color:#fff;display:flex;align-items:center;gap:4px;white-space:nowrap}.bt img{width:20px;height:20px;object-fit:contain}.usou kbd{position:relative;top:1px;width:18px;height:18px;border-radius:3px;background:var(--texto);color:var(--fundo);display:grid;place-items:center;font:italic 700 14px/1 Signika;margin-left:2px}
 .s1{background:#5865f2;border-color:#6571f3}.s2{background:var(--cinza);border-color:var(--linha);color:var(--texto)}.s3{background:#008545;border-color:#1a9157}.s4{background:#d22d39;border-color:#d7424d}.s1:hover{background:#4752c4}.s2:hover{background:var(--cinza2)}.s3:hover{background:#006e39}.s4:hover{background:#b0232e}
 .sel{position:relative;width:400px;max-width:100%}.sel summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;background:var(--campo);border:1px solid var(--linha);border-radius:8px;cursor:pointer}.sel summary::-webkit-details-marker{display:none}.sel summary>svg{width:16px;height:16px;margin-left:auto;transition:transform .15s}.sel[open] summary>svg{transform:rotate(180deg)}.sel summary>.vz{color:var(--fraco)}
@@ -45,7 +45,7 @@ dialog textarea{width:100%;height:112px;background:var(--campo);border:1px solid
   <label>Bot <select id="versao" autocomplete="off"><option value="nova">Versão deste computador</option><option value="publicada">Versão publicada</option></select></label>
   <label>Você é <select id="eu"></select></label>
   <label>Pessoas na call <input id="qtd" type="range" min="0" max="60"><output id="n"></output></label>
-  <button id="cel" aria-pressed="false">Largura de celular</button><label>Tema <select id="tema"><option value="">Preto</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label><button id="limpar">Limpar canal</button></div>
+  <label><input id="mover" type="checkbox" checked autocomplete="off">Bot pode mover</label><button id="cel" aria-pressed="false">Largura de celular</button><label>Tema <select id="tema"><option value="">Preto</option><option value="escuro">Escuro</option><option value="claro">Claro</option></select></label><button id="limpar">Limpar canal</button></div>
 <div class="tela"><aside class="lado" id="lado"></aside>
   <main class="canal"><div class="topo"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M10 3 8 21M16 3l-2 18M4 8.5h17M3 15.5h17"/></svg>sorteio</div><div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="escreve" id="f"><input id="cmd" value="/sortear" aria-label="Conversar em #sorteio" placeholder="Conversar em #sorteio"><button class="bt s1">Enviar</button></form></main></div>
@@ -65,12 +65,14 @@ const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', m
 
 /** Só o Markdown que o bot usa. Tudo entra como texto, nunca como HTML. */
 function rico(texto) {
-  const saida = [], re = /\\([^\w\s])|\*\*([\s\S]+?)\*\*|<@(\d+)>|<:(\w+):\d+>|\n/g; let fim = 0;
+  const saida = [], re = /\\([^\w\s])|\*\*([\s\S]+?)\*\*|<@(\d+)>|<:(\w+):\d+>|<#(\d+)>|\[([^\]]+)\]\(<([^>]+)>\)|\n/g; let fim = 0;
   for (const m of texto.matchAll(re)) {
     saida.push(texto.slice(fim, m.index)); fim = m.index + m[0].length;
     if (m[1]) saida.push(m[1]); else if (m[2]) saida.push(el('strong', {}, ...rico(m[2])));
     else if (m[3]) saida.push(el('span', { className: 'm' }, `@${nome(m[3])}`));
     else if (m[4]) saida.push(est.emojis.includes(m[4]) ? el('img', { className: 'e', src: `/emoji/${m[4]}.png`, alt: `:${m[4]}:` }) : `:${m[4]}:`);
+    else if (m[5]) saida.push(el('span', { className: 'm sala' }, icone(SOM, 16), est.calls.find((c) => c.id === m[5])?.nome ?? 'desconhecida'));
+    else if (m[6]) saida.push(el('a', { href: m[7], target: '_blank', rel: 'noreferrer', style: 'color:var(--elo)' }, m[6]));
     else saida.push(el('br'));
   }
   return [...saida, texto.slice(fim)];
@@ -126,10 +128,16 @@ function abrir(j, msg) {
     el('button', { className: 'bt s1', onclick: () => { d.close(); pedir('interagir', { quem: $('#eu').value, tipo: 5, msg, data: { custom_id: j.custom_id, components: [{ component: lista ? { values: [...lista.escolha] } : { value: area.value } }] } }); } }, 'Enviar')));
   d.showModal();
 }
+/** Campos lado a lado: até 3 por fileira no computador e um embaixo do outro no celular. */
+function fileiras(campos) {
+  const um = (f) => el('div', { className: 'campo' }, el('b', {}, ...rico(f.name)), ...rico(f.value)), saida = [];
+  for (let i = 0; i < campos.length;) { const lado = []; while (campos[i]?.inline && lado.length < 3) lado.push(campos[i++]); if (!lado.length) { saida.push(um(campos[i++])); continue; } const g = el('div', { className: 'campos' }, ...lado.map(um)); g.style.setProperty('--n', lado.length); saida.push(g); }
+  return saida;
+}
 function cartao(e) {
   return el('div', { className: e.image ? 'emb com' : 'emb', style: `border-left-color:#${e.color.toString(16).padStart(6, '0')}` },
     e.author ? el('div', { className: 'aut' }, e.author.icon_url ? el('img', { src: e.author.icon_url, alt: '' }) : null, e.author.name) : null, e.title ? el('div', { className: 'tit' }, ...rico(e.title)) : null,
-    el('div', { className: 'desc' }, ...markdown(e.description ?? '')), ...(e.fields ?? []).map((f) => el('div', { className: 'campo' }, el('b', {}, f.name), ...rico(f.value))),
+    el('div', { className: 'desc' }, ...markdown(e.description ?? '')), ...fileiras(e.fields ?? []),
     e.image ? el('img', { className: 'im', src: e.image.url, alt: '' }) : null, e.footer ? el('div', { className: 'pe' }, e.footer.text) : null);
 }
 function desenhar(descer) {
@@ -156,9 +164,11 @@ desenhar(true);
 $('#eu').onchange = () => desenhar();
 $('#qtd').oninput = () => { $('#n').value = $('#qtd').value; };
 $('#qtd').onchange = () => pedir('call', { naCall: $('#qtd').value });
+$('#mover').checked = est.podeMover;
+$('#mover').onchange = (e) => pedir('permissao', { podeMover: e.target.checked });
 $('#limpar').onclick = () => pedir('limpar');
 $('#cel').onclick = (e) => e.target.setAttribute('aria-pressed', document.querySelector('.tela').classList.toggle('cel'));
 $('#tema').onchange = (e) => { document.body.className = e.target.value; };
-$('#f').onsubmit = (e) => { e.preventDefault(); const name = $('#cmd').value.trim().replace(/^\//, ''); if (name) pedir('interagir', { quem: $('#eu').value, tipo: 2, data: { name } }); };
+$('#f').onsubmit = (e) => { e.preventDefault(); const [name, ...resto] = $('#cmd').value.trim().replace(/^\//, '').split(/\s+/), n = resto.join('').match(/^times:(\d+)$/)?.[1]; if (name) pedir('interagir', { quem: $('#eu').value, tipo: 2, data: { name, ...(n && { options: [{ name: 'times', type: 4, value: Number(n) }] }) } }); };
 </script>
 </html>

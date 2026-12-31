@@ -27,6 +27,13 @@ export function dividir(lista, n) {
   embaralhar(lista).forEach((p, i) => grupos[i % n].push(p));
   return embaralhar(grupos); // também sorteia quem fica com uma pessoa a mais
 }
+/** Sortear de novo não repete a divisão anterior. Com uma pessoa por time só existe uma, daí o limite. */
+export function dividirDeNovo(lista, n, anterior) {
+  const resumo = (g) => JSON.stringify(g.map((t) => JSON.stringify([...t].sort())).sort()), antes = resumo(anterior);
+  let grupos = dividir(lista, n);
+  for (let i = 0; i < 40 && resumo(grupos) === antes; i++) grupos = dividir(lista, n);
+  return grupos;
+}
 
 function lerNomes() {
   const mapa = new Map(), todos = linhas(nomes.value);
@@ -162,7 +169,7 @@ function sortear() {
     monte(); avisar(e.message, e.campo); e.campo.focus();
     return;
   }
-  const grupos = dividir(p.lista, p.n), antes = lugares(), repete = resultado?.length === p.n; // o resultado nasce aqui; a animação só conta a história
+  const grupos = dividirDeNovo(p.lista, p.n, resultado?.map((t) => t.gente) ?? []), antes = lugares(), repete = resultado?.length === p.n; // o resultado nasce aqui; a animação só conta a história
   parar();
   resultado = grupos.map((g, i) => ({ titulo: p.titulos[i], gente: g }));
   avisar('');

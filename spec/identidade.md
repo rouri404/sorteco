@@ -57,6 +57,7 @@ No modelo 3D, os materiais são um pouco mais fundos que as cores da interface, 
 
 - **O Sorteco reage:** a cabeça segue o cursor, ele pisca e cochila se ninguém mexer. Um clique no dado da mão sorteia um número, que vira um atalho para a quantidade de times.
 - **Abertura:** nomes em cortes secos, só na primeira visita. Um clique pula.
+- **Discord de exemplo:** o painel do bot, clicável, com sete pessoas inventadas. Dá para tirar gente, mudar os times, sortear, mover para as calls, juntar e ajustar. Os textos repetem `src/telas.ts`: se um mudar, mude o outro. Cores e medidas são as do simulador. Só o botão Sortear acena, uma vez.
 - **Regras:** os seis dados são 3D e rolam até o próprio número quando aparecem.
 - **Botões:** pílulas que sobem com o mouse e afundam até a base. O de adicionar traz a cabeça do Sorteco, e o de sortear, um dado que rola.
 - **Ponteiro:** com mouse, uma seta coral. Sobre o que é clicável, uma telinha com mola diz o que vai acontecer. Campos de texto, toque e movimento reduzido usam o cursor do sistema.
@@ -64,14 +65,16 @@ No modelo 3D, os materiais são um pouco mais fundos que as cores da interface, 
 - **Teclas:** o som começa desligado. O tema escuro escurece a página inteira. As duas escolhas ficam guardadas no navegador.
 - **Movimento reduzido:** quem pede menos movimento no sistema vê tudo parado, e o dado mostra o número direto.
 
-O código fica em `public/vida.js` e `public/vida.css`. Se as peças não carregarem, o site mostra a foto do mascote.
+O código fica em `public/vida.js` e `public/vida.css`, e o do Discord de exemplo, em `public/demo.js` e `public/demo.css`. Se as peças não carregarem, o site mostra a foto do mascote.
 
 ## Emojis do bot
 
 São do aplicativo no Discord, então funcionam em qualquer servidor.
 
 - **`time_1` a `time_10`:** um dadinho por time, na mesma ordem de cores do site, no painel e no resultado.
+- **Ícones dos botões:** `mover` e `juntar` (setas coral e amarela que se abrem ou se fecham), `separar` (um dado partido ao meio), `adicionar`, `nomes`, `ajustar` e `cancelar`. Formas cheias, porque aparecem com 20 px.
+- **`sorteco_dorme`:** no botão **Quem não joga**.
 - **`dado`:** nos botões **Sortear** e **Sortear de novo**.
-- **`sorteco_feliz`:** no título do resultado. `sorteco`, `sorteco_pisca` e `sorteco_dorme` ainda não são usados.
+- **`sorteco_feliz`:** no título do resultado. `sorteco` e `sorteco_pisca` ainda não são usados.
 
 As imagens ficam em `assets/emojis/` e vêm de `assets/emojis.py`. `npm run emojis` envia as que faltarem ao Discord e grava os IDs em `src/emojis.ts`.

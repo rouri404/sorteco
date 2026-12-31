@@ -5,7 +5,8 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 ## Comandos
 
 - `/sortear` abre o painel de sorteio. Para quem usa o Discord em inglês, aparece como `/draw`.
-- `/start` é um atalho que faz o mesmo.
+- `/sortear times:3` sorteia direto quem está na call de quem usou o comando, sem abrir o painel. Se não der, o painel abre preenchido e o motivo aparece só para a pessoa. Em inglês, a opção se chama `teams`.
+- `/start` é um atalho que faz o mesmo, com a mesma opção.
 
 ## Escolha da call
 
@@ -18,7 +19,7 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 
 - O menu de membros já traz marcado todo mundo que está na call. Desmarcar alguém tira a pessoa do sorteio, e dá para marcar quem não está na call.
 - O Discord limita esse menu a 25 pessoas. Em calls maiores, ele serve só para adicionar, e o botão **Quem não joga** serve para tirar.
-- **Adicionar por nome** inclui quem não está no servidor: até 25 nomes livres, um por linha.
+- **Adicionar nome** inclui quem não está no servidor: até 25 nomes livres, um por linha.
 - Quem já está na call não entra duas vezes. Nomes livres repetidos, sem diferenciar maiúsculas, entram uma vez só.
 
 ## Times
@@ -30,17 +31,34 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 
 ## Sorteio
 
-- Todas as divisões têm a mesma chance.
+- Todas as divisões têm a mesma chance, entre as que respeitam **Separar**. **Sortear de novo** só descarta a que está no resultado clicado, para não sair igual. Com uma pessoa por time, só existe uma divisão.
 - Se a conta não fechar, os times diferem em no máximo 1 pessoa. Quem fica com uma pessoa a mais também é sorteado.
 - O resultado mostra os membros como menção, sem notificar ninguém, e diz quem sorteou.
+- Os times aparecem lado a lado, com um nome por linha, para cada um se achar de relance. No celular, ficam um embaixo do outro. Com mais de 30 pessoas, os nomes vão em texto corrido, para caber no limite do Discord.
+
+## Separar
+
+- Serve para equilibrar: quem é marcado não cai no mesmo time. Se houver mais pessoas marcadas que times, elas se dividem por igual, como 2 e 2.
+- Só vale para membros do servidor que estão no sorteio. Nomes livres não podem ser marcados.
+- O resto continua ao acaso, e a ordem dos nomes no time não mostra quem foi separado.
+- O painel lista quem foi marcado, e o rodapé do resultado diz quantas pessoas foram separadas, para ninguém achar que foi tudo sorte.
+
+## Mover para as calls
+
+- O bot escolhe as calls sozinho, nesta ordem: a que tem o nome do time, a que o time já usava, a call do sorteio e as vazias mais próximas dela, de preferência na mesma categoria. Em geral, o Time 1 nem sai do lugar.
+- Quem quer calls fixas só precisa dar a elas os nomes dos times, como "Time 1" e "Time 2".
+- Não são usadas a call de ausentes, as que têm gente de fora, as pequenas demais e as que alguém do grupo não pode abrir.
+- Só é movido quem está nas calls do sorteio. O bot não puxa ninguém de outra call. A call de um time deixa de contar quando ninguém do sorteio está nela.
+- Pode mover quem está em uma das calls do sorteio ou quem já tem a permissão de mover membros. Ter aberto o painel não basta.
 
 ## Quem pode mexer
 
-Quem abriu o painel e qualquer pessoa que esteja na call selecionada. Os demais recebem um aviso que só eles veem.
+Quem abriu o painel e qualquer pessoa que esteja na call selecionada ou em uma das calls dos times. Os demais recebem um aviso que só eles veem.
 
 ## Sorteio no site
 
 - A página inicial tem um sorteio próprio: até 25 nomes, um por linha, com a mesma regra de divisão do bot. Nada do que é digitado sai do navegador.
 - O resultado é decidido no clique. A animação dura uns 2,6 segundos, seja qual for a quantidade de pessoas, e outro clique mostra o resultado na hora.
 - **Copiar times** copia um texto simples para colar na conversa.
+- Mais abaixo, um Discord de exemplo mostra o caminho completo do bot, até cada time ir para a sua call. As pessoas são inventadas.
 - Quem pede menos movimento no sistema vê o resultado direto, sem animação nem confete.

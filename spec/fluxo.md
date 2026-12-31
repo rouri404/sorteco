@@ -9,18 +9,29 @@ Painel, público no canal
   Call:       [ Sala Geral (6)    v ]
   Quem joga:  [ todos da call     v ]
   Times:      [ 2 times           v ]
-  [ Sortear ]  [ Adicionar por nome ]  [ Nomes dos times ]  [ Cancelar ]
+  [ Sortear ]  [ Adicionar nome ]  [ Nomes dos times ]  [ Separar ]  [ Cancelar ]
   |
   v
 Resultado, na mesma mensagem
-  Time 1 (4): Bia, Edu, Primo do Caio, Ana
-  Time 2 (3): Caio, Fê, Duda
-  [ Sortear de novo ]  [ Ajustar ]
+  Time 1 (4)        Time 2 (3)
+  Bia               Caio
+  Edu               Fê
+  Primo do Caio     Duda
+  Ana
+  [ Sortear de novo ]  [ Mover para as calls ]  [ Ajustar ]
+  |
+  v
+Times separados, na mesma mensagem
+  Time 1 (4), em Sala Geral
+  Time 2 (3), em Sala 2
+  [ Sortear de novo ]  [ Juntar todos ]  [ Ajustar ]
 ```
 
+- **`/sortear times:3`** pula o painel e já mostra o resultado.
 - **Sortear** transforma o painel no resultado, para não sobrar mensagem no canal.
 - **Cancelar** apaga o painel sem sortear.
 - **Sortear de novo** publica outro resultado e mantém o anterior visível, para ninguém repetir o sorteio em segredo.
+- **Mover para as calls** separa os times em um clique, e **Juntar todos** traz todo mundo de volta.
 - **Ajustar** abre um novo painel, já preenchido.
 
 ## Situações especiais
@@ -32,5 +43,9 @@ Resultado, na mesma mensagem
 | Menos pessoas que times | Não sorteia e informa quantas faltam |
 | Alguém entra ou sai da call com o painel aberto | A lista é relida ao clicar em Sortear |
 | A call selecionada muda | Troca as pessoas da call e mantém as adicionadas à parte |
+| Sortear de novo com os times já separados | Junta as pessoas de todas as calls do sorteio na lista |
+| Faltam calls vazias | Não move ninguém e informa quantas faltam |
+| O bot não tem permissão para mover | Sorteia normalmente e, ao clicar em mover, mostra o link para liberar |
+| Alguém não pôde ser movido | O resultado mantém o botão de mover, e quem clicou recebe os nomes |
 | Duas pessoas mexem ao mesmo tempo | Vale a última alteração |
 | O painel é antigo | Continua funcionando |

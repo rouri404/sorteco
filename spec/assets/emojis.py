@@ -1,5 +1,5 @@
-# Emojis do bot: um dado sem braços por time (rosto maior, para ler em 22 px) e a cabeça do Sorteco.
-# Uso: blender -b --factory-startup -P emojis.py -- pasta dados|sorteco largura amostras   Depois: convert X.png -trim, encaixe em 128x128
+# Emojis do bot: um dado sem braços por time (rosto maior, para ler em 22 px), a cabeça do Sorteco e os ícones dos botões.
+# Uso: blender -b --factory-startup -P emojis.py -- pasta dados|botoes|sorteco largura amostras   Depois: convert X.png -trim, encaixe em 128x128
 import os,sys
 aqui=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[sys.argv.index('--')+1:]
 PASTA,TIPO,LARG,AM=a[0],a[1],a[2],a[3]
@@ -27,6 +27,41 @@ else:
     sc.render.resolution_x=sc.render.resolution_y=RES
     cam.data.lens=150; cam.location=(0,-9,2.2); look(cam,(0,0,0))
     fixos=set(sc.objects)
+    def limpa():
+        for o in list(sc.objects):
+            if o not in fixos: bpy.data.objects.remove(o)
+    def redondo(P,r,n=6):
+        """arredonda as pontas de um contorno, dentro e fora"""
+        S=[]
+        for i,p in enumerate(P):
+            p=Vector(p); u=Vector(P[i-1])-p; v=Vector(P[(i+1)%len(P)])-p; k=min(r,u.length*.48,v.length*.48); A,B=p+u.normalized()*k,p+v.normalized()*k
+            S+=[tuple((1-t)**2*A+2*(1-t)*t*p+t*t*B) for t in[j/n for j in range(n+1)]]
+        return S
+    if TIPO=='botoes': # formas cheias, sem detalhe fino: aparecem com 20 px. Coral é sempre o time 1 e amarelo, o time 2
+        CO,AM_,ME,AG=[acetinado(n,h) for n,h in(('co','#F0503F'),('am','#F5B21A'),('me','#8A8FA8'),('ag','#1FB8AE'))]
+        placa=lambda P,m,e,x=0,z=0,r=.05,y=0,esp=.13: chapa(redondo(P,r),m,e,(x,y,z),esp,.05)
+        vira=lambda P,g:[(x*cos(R(g))-z*sin(R(g)),x*sin(R(g))+z*cos(R(g))) for x,z in P]
+        SETA=[(.44,0),(0,.44),(0,.17),(-.40,.17),(-.40,-.17),(0,-.17),(0,-.44)]
+        def setas(e,g,d): # na diagonal, para encher o quadrado: abrindo ou fechando
+            placa(vira(SETA,g),CO,e,-d,d); placa(vira(SETA,g+180),AM_,e,d,-d)
+        ret_=lambda w,h:[(w/2,h/2),(-w/2,h/2),(-w/2,-h/2),(w/2,-h/2)]
+        def mais(e,m,g=0):
+            a_,b_=.17,.5; P=[(b_,a_),(a_,a_),(a_,b_),(-a_,b_),(-a_,a_),(-b_,a_),(-b_,-a_),(-a_,-a_),(-a_,-b_),(a_,-b_),(a_,-a_),(b_,-a_)]
+            placa(vira(P,g),m,e)
+        def mover(e): setas(e,135,.38)
+        def juntar(e): setas(e,-45,.42)
+        def separar(e): # um dado partido ao meio, como o corpo do Sorteco
+            for x,z,m in((-.39,.09,CO),(.39,-.09,AM_)):
+                placa(ret_(.50,1.06),m,e,x,z,.13,esp=.26)
+                for k in(-.27,.27): ball(.125,FURO,(x,-.31,z+k),e,(1,.3,1))
+        def adicionar(e): mais(e,AG)
+        def cancelar(e): mais(e,MARFIM,45)
+        def nomes(e): placa(ret_(.15,1.35),ME,e,-.42,r=.07); placa([(-.34,.62),(.62,.30),(-.34,-.06)],CO,e,r=.12,esp=.09)
+        def ajustar(e):
+            for z,x,m in((.27,-.2,CO),(-.27,.22,AM_)): placa(ret_(1.25,.15),ME,e,0,z,.07,.04,.05); cyl(.25,.34,m,(x,-.02,z),e,(90,0,0),.07)
+        for n,f in dict(mover=mover,juntar=juntar,separar=separar,adicionar=adicionar,cancelar=cancelar,nomes=nomes,ajustar=ajustar).items():
+            limpa(); f(empty((0,0,0),(6,0,-14))); sc.render.filepath=f'{PASTA}/{n}.png'; bpy.ops.render.render(write_still=True)
+        sys.exit()
     for i in range(-1,len(CORES)):  # -1: dado branco, sem rosto, para o botão Sortear
         for o in list(sc.objects):
             if o not in fixos: bpy.data.objects.remove(o)

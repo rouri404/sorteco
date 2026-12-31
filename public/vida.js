@@ -48,6 +48,8 @@ if (poeSom) {
   $('.teclas').hidden = false; ligado = guarda.le('sorteco:som') === '1'; poeSom(ligado); poeTema(raiz.dataset.tema === 'escuro');
   const tecla = (e) => e.target.closest?.('.botao, .passo button');
   addEventListener('pointerdown', (e) => tecla(e) && toca(SONS.desce)); addEventListener('pointerup', (e) => tecla(e) && toca(SONS.sobe));
+  // no Discord de exemplo: um estalo por pessoa que muda de call
+  addEventListener('sorteco:demo', ({ detail: { tipo, quantos } }) => toca((t) => { if (tipo === 'sorteio') [65, 72, 77].forEach((n, i) => nota(t + i * .07, n, .08, .9)); else for (let i = 0; i < quantos; i++) estalo(t + .28 + i * .07, 1100 + i * 120, .22, .035); }));
   const arena = $('#arena'); let antes = false;
   if (arena) new MutationObserver(() => { const s = arena.classList.contains('sorteando'); if (s === antes) return; antes = s;
     toca((t) => { if (s) for (let i = 0; i < 12; i++) estalo(t + i * .075 + Math.random() * .02, 900 + i * 90, .1 + i * .008); else [65, 72, 77, 81].forEach((n, i) => nota(t + i * .07, n, .09, 1.1)); });
@@ -84,7 +86,7 @@ const caixa = $('.mascote');
 
 /* ---------- ponteiro com mola, só com mouse de verdade ---------- */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) {
-  const diz = (e) => { const b = e.closest('a, button, .vivo .dado'); if (!b || b.disabled) return '';
+  const diz = (e) => { const b = e.closest('a, button, .vivo .dado'); if (!b || b.disabled) return ''; if (b.dataset.diz !== undefined) return b.dataset.diz;
     if (b.matches('.dado')) return 'rola o dado'; if (b.matches('[href="/adicionar"]')) return 'abre o Discord';
     if (b.id === 'sortear' || b.id === 'outro') return b.textContent.includes('Ver') ? 'pula o suspense' : 'embaralha todo mundo'; if (b.id === 'copiar') return 'pronto para colar';
     if (b.id === 'mais') return 'mais um time'; if (b.id === 'menos') return 'menos um time'; if (b.matches('.pausa')) return b.matches('.parada') ? 'solta os dados' : 'congela tudo';
@@ -100,7 +102,8 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) 
     if (novo) { rot.textContent = novo; p.classList.toggle('vira', x > innerWidth - 230); } dentro = novo; p.classList.toggle('fala', !!novo); document.documentElement.classList.toggle('com-ponteiro', vivo);
     p.style.transform = `translate(${x}px, ${y}px)`; if (novo && !quadro) { t0 = performance.now(); quadro = requestAnimationFrame(anda); } };
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; sobre = e.target; muda(); }, { passive: true });
-  addEventListener('scroll', () => { if (sobre) { sobre = document.elementFromPoint(x, y); muda(); } }, { passive: true });
+  const confere = () => { if (sobre) { sobre = document.elementFromPoint(x, y); muda(); } };
+  addEventListener('scroll', confere, { passive: true, capture: true }); addEventListener('sorteco:tela', confere);
   addEventListener('pointerdown', () => p.classList.add('aperta')); addEventListener('pointerup', () => p.classList.remove('aperta')); addEventListener('click', () => setTimeout(muda, 60));
   document.documentElement.addEventListener('pointerleave', () => { sobre = null; muda(); });
   const troca = new MutationObserver(() => muda()); // o botão muda de função sozinho quando o sorteio acaba, mesmo com o mouse parado

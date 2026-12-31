@@ -45,10 +45,28 @@ export function embaralhar<T>(itens: readonly T[], sortear: (max: number) => num
   return r;
 }
 
-export function dividir<T>(pessoas: readonly T[], times: number, sortear?: (max: number) => number): T[][] {
+/** `separar` marca quem deve se espalhar: essas pessoas são divididas por igual entre os times, e o resto completa. */
+export function dividir<T>(pessoas: readonly T[], times: number, separar: (p: T) => boolean = () => false, sortear?: (max: number) => number): T[][] {
   const faltam = times - pessoas.length;
   if (faltam > 0) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${times} times.`);
   const grupos: T[][] = Array.from({ length: times }, () => []);
-  embaralhar(pessoas, sortear).forEach((p, i) => grupos[i % times]!.push(p));
-  return embaralhar(grupos, sortear); // também sorteia quem fica com uma pessoa a mais
+  embaralhar(pessoas.filter(separar), sortear).forEach((p, i) => grupos[i % times]!.push(p));
+  const resto = embaralhar(pessoas.filter((p) => !separar(p)), sortear), minimo = Math.floor(pessoas.length / times);
+  // também sorteia quem fica com uma pessoa a mais; só passa na frente o time que já passou do mínimo
+  const maiores = new Set(embaralhar(grupos, sortear).sort((a, b) => Number(b.length > minimo) - Number(a.length > minimo)).slice(0, pessoas.length % times));
+  for (const g of grupos) g.push(...resto.splice(0, minimo + Number(maiores.has(g)) - g.length));
+  return embaralhar(grupos, sortear).map((g) => embaralhar(g, sortear)); // a ordem no time não entrega quem foi separado
+}
+
+/** A mesma divisão, ainda que os times tenham trocado de nome entre si. */
+export function mesmaDivisao<T>(a: readonly T[][], b: readonly T[][]): boolean {
+  const resumo = (grupos: readonly T[][]) => JSON.stringify(grupos.map((g) => g.map((p) => JSON.stringify(p)).sort()).map(String).sort());
+  return resumo(a) === resumo(b);
+}
+
+/** Sorteia até sair uma divisão diferente da anterior. Com uma pessoa por time só existe uma, daí o limite. */
+export function dividirDeNovo<T>(pessoas: readonly T[], times: number, anterior: readonly T[][], separar?: (p: T) => boolean): T[][] {
+  let grupos = dividir(pessoas, times, separar);
+  for (let i = 0; i < 40 && mesmaDivisao(grupos, anterior); i++) grupos = dividir(pessoas, times, separar);
+  return grupos;
 }

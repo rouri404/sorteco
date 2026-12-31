@@ -21,14 +21,16 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="logo-simbolo.svg">
 <link rel="preload" href="fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
 <script>try { if (localStorage.getItem('sorteco:tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch {}</script>
-<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilo.css?v=8">
 <link rel="stylesheet" href="vida.css?v=7">
+<link rel="stylesheet" href="demo.css?v=1">
 <script>
   // Abertura só na primeira visita, no topo da página e para quem aceita movimento.
   try { if (!localStorage.getItem('sorteco:visto') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entrando'); } catch {}
 </script>
-<script src="sorteio.js?v=7" type="module"></script>
-<script src="vida.js?v=7" type="module"></script>
+<script src="sorteio.js?v=8" type="module"></script>
+<script src="demo.js?v=1" type="module"></script>
+<script src="vida.js?v=8" type="module"></script>
 <script>
   // O link do bot traz o estado do sorteio depois do #. Ele sai do endereço antes da contagem de visitas.
   if (location.hash.length > 20) history.replaceState(null, '', location.pathname + location.search);
@@ -116,30 +118,15 @@ Zeca</textarea>
   <div class="passos">
     <h2 id="t-discord">No Discord, a lista já vem pronta</h2>
     <ol>
-      <li><h3>Use <kbd>/sortear</kbd> em um canal de texto</h3><p>Se você estiver em uma call, ela já vem escolhida, com todo mundo na lista. Bots só entram se você escolher.</p></li>
+      <li><h3>Use <kbd>/sortear</kbd> em um canal de texto</h3><p>Se você estiver em uma call, ela já vem escolhida, com todo mundo na lista. Bots só entram se você escolher. Com <kbd>/sortear times:3</kbd>, o sorteio sai direto.</p></li>
       <li><h3>Acerte quem joga</h3><p>Adicione membros do servidor ou nomes livres, tire quem só vai assistir e escolha quantos times quer. Quem está na call também pode mexer.</p></li>
       <li><h3>Clique em Sortear</h3><p>O painel vira o resultado, e todo mundo no canal vê os times.</p></li>
+      <li><h3>Mande cada time para a sua call</h3><p>Um clique separa os times, e outro junta todo mundo de volta.</p></li>
     </ol>
   </div>
   <figure>
-    <div class="msg">
-      <p class="uso"><img src="img/dado-1.webp" width="16" height="16" alt=""> Ana usou <kbd>/sortear</kbd></p>
-      <img class="foto" src="sorteco.png" width="40" height="40" alt="">
-      <div>
-        <p class="quem"><b>Sorteco</b> <span>APP</span> <small>21:00</small></p>
-        <div class="cartao">
-          <p class="t">Bora sortear os times?</p>
-          <p><b>7 pessoas no sorteio</b><br><i>@Ana</i>, <i>@Bia</i>, <i>@Caio</i>, <i>@Duda</i>, <i>@Edu</i>, <i>@Fê</i>, Primo do Caio</p>
-          <p><b>Times</b><br>Lobos, Time 2</p>
-          <p class="pe">Alguém não está no servidor? Use Adicionar por nome.<br>Quem abriu o painel e quem está na call podem mexer.</p>
-        </div>
-        <div class="menu">Sala geral (6)</div>
-        <div class="menu gente"><span>Ana</span><span>Bia</span><span>Caio</span><span>Duda</span><span>Edu</span><span>Fê</span></div>
-        <div class="menu">2 times</div>
-        <div class="acoes"><span class="verde">Sortear</span><span>Adicionar por nome</span><span>Nomes dos times</span><span class="vermelho">Cancelar</span></div>
-      </div>
-    </div>
-    <figcaption>O painel que o <kbd>/sortear</kbd> abre, com nomes de exemplo</figcaption>
+    <div class="dc" id="demo" role="group" aria-label="Demonstração do Sorteco no Discord"><noscript><p>A demonstração do bot precisa de JavaScript.</p></noscript></div>
+    <figcaption>Pode clicar. As pessoas são de exemplo, e no servidor o painel tem mais opções.</figcaption>
   </figure>
 </section>
 
@@ -150,14 +137,14 @@ Zeca</textarea>
     <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="19" r="6"/></svg><div><h3>Dois times, ou até dez</h3><p>Dois é o padrão. Só precisa de pelo menos uma pessoa para cada time.</p></div></li>
     <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="46" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="46" cy="18" r="6"/></svg><div><h3>Três jeitos de entrar</h3><p>Estar na call, ser adicionado como membro do servidor ou ter o nome escrito à mão.</p></div></li>
     <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="19" r="6"/><circle cx="45" cy="19" r="6"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="45" r="6"/></svg><div><h3>Quatro de um lado, três do outro</h3><p>Se a conta não fecha, a diferença entre os times é de uma pessoa, nunca mais.</p></div></li>
-    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="18" r="6"/><circle cx="46" cy="18" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="18" cy="46" r="6"/><circle cx="46" cy="46" r="6"/></svg><div><h3>Cinco minutos depois, chegou mais um</h3><p>Sortear de novo olha a call outra vez e inclui quem entrou. O resultado anterior continua no canal.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="18" r="6"/><circle cx="46" cy="18" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="18" cy="46" r="6"/><circle cx="46" cy="46" r="6"/></svg><div><h3>Cinco minutos depois, chegou mais um</h3><p>Sortear de novo olha a call outra vez, inclui quem entrou e não repete a divisão. O resultado anterior continua no canal.</p></div></li>
     <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="16" r="6"/><circle cx="19" cy="32" r="6"/><circle cx="19" cy="48" r="6"/><circle cx="45" cy="16" r="6"/><circle cx="45" cy="32" r="6"/><circle cx="45" cy="48" r="6"/></svg><div><h3>Seis nomes marcados, zero notificações</h3><p>O resultado mostra quem é quem sem apitar no celular de ninguém.</p></div></li>
   </ol>
 </section>
 </main>
 
 <footer>
-  <div><p>Leve o Sorteco para o seu servidor. Ele só pede permissão para ver os canais.</p><a class="botao" href="/adicionar">Adicionar ao Discord</a><p class="legal-links"><a href="/privacidade">Privacidade</a> <a href="/termos">Termos de uso</a> <a class="github" href="https://github.com/rouri404/sorteco"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Código no GitHub</a></p></div>
+  <div><p>Leve o Sorteco para o seu servidor. Ele só pede permissão para ver os canais e mover cada time para a sua call.</p><a class="botao" href="/adicionar">Adicionar ao Discord</a><p class="legal-links"><a href="/privacidade">Privacidade</a> <a href="/termos">Termos de uso</a> <a class="github" href="https://github.com/rouri404/sorteco"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Código no GitHub</a></p></div>
   <img src="img/dado-1.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-0.webp" width="210" height="190" alt="" loading="lazy"><img src="img/dado-2.webp" width="210" height="190" alt="" loading="lazy">
 </footer>
 </body>

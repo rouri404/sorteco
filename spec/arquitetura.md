@@ -23,6 +23,7 @@
 | `src/bot.ts` | Trata comandos, botões e janelas |
 | `src/calls.ts` | Lê as calls e verifica quem pode vê-las |
 | `src/sorteio.ts` | Divide as pessoas e valida os nomes |
+| `src/mudanca.ts` | Escolhe a call de cada time e move as pessoas |
 | `src/estado.ts` | Guarda e recupera o estado do painel |
 | `src/telas.ts` | Monta o painel, o resultado e as janelas |
 | `src/discord.ts` | Chama a API e confere assinaturas |
@@ -30,6 +31,7 @@
 ## Limites do Discord
 
 - **Conexões:** são 1.000 por dia. Ao passar disso, o Discord troca o token e derruba o bot. Antes de cada leitura, o bot consulta quantas restam e para quando faltam 50. Cada servidor pode fazer cerca de 100 leituras por dia, em uma contagem aproximada, para não gastar as conexões dos outros.
+- **Mover pessoas:** é uma chamada por pessoa. O bot faz até 5 ao mesmo tempo, espera quando o Discord pede e para depois de 45 segundos, contando a leitura. Mover e juntar gastam até uma leitura cada.
 - **Estado do painel:** cabe em um link de até 2.048 caracteres, o suficiente para uma call de 60 pessoas. Acima do limite, o bot avisa.
 - **Menus:** até 25 opções e 25 seleções.
 - **Janelas:** de 1 a 5 componentes. Por isso, os nomes dos times ficam em um campo só.
