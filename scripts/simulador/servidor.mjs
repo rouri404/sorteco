@@ -8,6 +8,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const PORTA = Number(process.env.PORTA ?? 4190);
+const ATRASO = Number(process.env.ATRASO ?? 700); // o Discord de verdade também demora
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 process.env.SITE_URL = `http://localhost:${PORTA}/`;
 process.env.DISCORD_BOT_TOKEN = 'simulador';
@@ -61,6 +62,12 @@ globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
     sim.onde.set(ida[1], JSON.parse(body).channel_id);
     return json({});
   }
+  if (caminho.endsWith('/callback')) { // o bot avisa que está trabalhando
+    const { msg } = JSON.parse(Buffer.from(caminho.split('/')[3], 'base64url')), m = sim.mensagens.find((x) => x.id === msg);
+    if (m) Object.assign(m, JSON.parse(body).data);
+    await new Promise((ok) => setTimeout(ok, ATRASO));
+    return json({});
+  }
   const gancho = caminho.match(/^\/webhooks\/\w+\/([\w-]+)(\/messages\/@original)?$/);
   if (!gancho) return json({ erro: 'fora do simulador' }, 404);
   const [, token, original] = gancho;
@@ -111,6 +118,7 @@ async function interagir({ quem, tipo, msg, data, versao }) {
     message: sim.mensagens.find((m) => m.id === msg),
   }, (t) => tarefas.push(t));
   await Promise.all(tarefas);
+  if (!r) return {};
   if (r.type === 4) sim.mensagens.push({ id: ++sim.seq, quem, hora: Date.now(), resposta: tipo !== 2, ...r.data });
   return r.type === 9 ? { janela: r.data } : {};
 }

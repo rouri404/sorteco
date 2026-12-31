@@ -7,5 +7,6 @@ export async function POST(request: Request): Promise<Response> {
   if (!assinaturaValida(corpo, request.headers.get('x-signature-ed25519'), request.headers.get('x-signature-timestamp'))) {
     return new Response('Assinatura inválida', { status: 401 });
   }
-  return Response.json(responder(JSON.parse(corpo), waitUntil));
+  const resposta = responder(JSON.parse(corpo), waitUntil);
+  return resposta ? Response.json(resposta) : new Response(null, { status: 202 }); // 202: o bot mesmo avisa o Discord
 }

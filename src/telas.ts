@@ -91,6 +91,21 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: 
   };
 }
 
+/** O que o botão clicado diz enquanto o bot trabalha. São as ações que podem levar mais de um instante. */
+export const FAZENDO: Record<string, string> = { sortear: 'Sorteando…', mover: 'Movendo…', juntar: 'Juntando…', ajustar: 'Abrindo…' };
+/** Os mesmos botões e menus, todos desabilitados. */
+export const ocupado = (linhas: { components: object[] }[], acao: string) => linhas.map((l) => ({
+  ...l, components: l.components.map((c) => ({ ...c, disabled: true, ...('custom_id' in c && c.custom_id === acao && { label: FAZENDO[acao] }) })),
+}));
+
+/** Resultados antigos não guardavam os times no estado, mas eles estão escritos na mensagem. Vazio se o texto não bater com quem jogou. */
+export function lerGrupos(texto: string, e: Estado): number[][] {
+  const posicao = new Map(participantes(e).map((p, i) => [mostrar(p), i]));
+  const grupos = texto.split(/^## /m).slice(1).map((t) => t.split('\n').slice(1).join('\n').replace(/^### /gm, '').trim().split(' • ').map((nome) => posicao.get(nome) ?? -1));
+  const todos = new Set(grupos.flat());
+  return grupos.length === e.times && !todos.has(-1) && todos.size === posicao.size && grupos.flat().length === posicao.size ? grupos : [];
+}
+
 const janela = (custom_id: string, title: string, label: string, description: string, component: object) =>
   ({ custom_id, title, components: [{ type: 18, label, description, component }] });
 

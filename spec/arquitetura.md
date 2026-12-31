@@ -12,7 +12,7 @@
 ## Como um clique é atendido
 
 1. O Discord envia o comando ou o clique para `api/interactions.ts`, que confere a assinatura.
-2. O bot responde em até 3 segundos, que é o prazo do Discord, e continua o trabalho em seguida.
+2. O bot responde em até 3 segundos, que é o prazo do Discord, e continua o trabalho em seguida. Em **Sortear**, **Mover**, **Juntar** e **Ajustar**, ele antes desabilita os botões e mostra "Sorteando…", e só trabalha depois que o Discord confirma esse aviso. Se algo falhar, os botões voltam.
 3. Quando precisa saber quem está nas calls, ele se conecta ao Gateway, recebe os dados do servidor e desconecta.
 4. O painel é atualizado.
 

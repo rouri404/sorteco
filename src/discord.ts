@@ -7,8 +7,8 @@ export class ErroDaApi extends Error {
 }
 
 export async function api<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
-  // chamadas de /webhooks usam o token da interação, que já está no caminho
-  const auth: Record<string, string> = caminho.startsWith('/webhooks/') ? {} : { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` };
+  // chamadas de /webhooks e /interactions usam o token da interação, que já está no caminho
+  const auth: Record<string, string> = /^\/(webhooks|interactions)\//.test(caminho) ? {} : { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` };
   const r = await fetch(BASE + caminho, {
     method: metodo,
     headers: { ...auth, 'Content-Type': 'application/json' },

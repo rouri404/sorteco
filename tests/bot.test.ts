@@ -123,11 +123,14 @@ it('aceita só pedidos assinados', () => {
 
 describe('interações', () => {
   const chamadas: { metodo: string; url: string; corpo: any }[] = [];
+  let avisos: any[] = [], falhar = false; // os "Sorteando…", à parte das outras chamadas
   let callDoVisitante: string | null = null;
   beforeEach(() => {
-    chamadas.length = 0; callDoVisitante = null;
+    chamadas.length = 0; avisos = []; falhar = false; callDoVisitante = null;
     vi.stubGlobal('fetch', async (url: string, o: RequestInit) => {
       if (url.includes('/voice-states/')) return callDoVisitante ? Response.json({ channel_id: callDoVisitante }) : new Response('{}', { status: 404 });
+      if (url.includes('/interactions/')) { expect(new Headers(o.headers).has('authorization')).toBe(false); await new Promise((ok) => setTimeout(ok, 5)); expect(chamadas).toEqual([]); avisos.push(JSON.parse(String(o.body))); return new Response(null, { status: 204 }); }
+      if (falhar && String(o.body).includes('embeds')) return new Response('{}', { status: 500 });
       chamadas.push({ metodo: o.method!, url, corpo: o.body ? JSON.parse(String(o.body)) : undefined });
       return Response.json({});
     });
@@ -155,7 +158,10 @@ describe('interações', () => {
     expect(responder({ type: 2, token: 't', application_id: ID(5), guild_id: ID(100), member: membro(1), data: { name } }, (p) => void p.catch(() => {}))).toEqual({ type: 5 });
   });
   it('o painel vira o resultado, sem notificar', async () => {
-    expect(await agir({ ...base, livres: ['Ana', 'Bia', 'Caio'] }, { data: { custom_id: 'sortear' } })).toEqual({ type: 6 });
+    expect(await agir({ ...base, livres: ['Ana', 'Bia', 'Caio'] }, { data: { custom_id: 'sortear' } })).toBeNull(); // o próprio bot avisa o Discord
+    expect(avisos).toHaveLength(1); expect(avisos[0].type).toBe(7); expect(avisos[0].data.embeds).toBeUndefined();
+    const pecas = avisos[0].data.components.flatMap((l: any) => l.components);
+    expect(pecas.every((c: any) => c.disabled)).toBe(true); expect(pecas.find((c: any) => c.custom_id === 'sortear').label).toBe('Sorteando…');
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]!.metodo).toBe('PATCH');
     expect(chamadas[0]!.corpo.components).toHaveLength(1);
@@ -177,15 +183,24 @@ describe('interações', () => {
   });
   it('diz quem sorteou no rodapé, sem menção', async () => {
     const m = { user: { id: ID(1), username: 'ana', global_name: 'Ana' }, roles: [] };
-    await agir({ ...base, livres: ['X', 'Y'] }, { data: { custom_id: 'sortear' }, member: { ...m, nick: 'Aninha' } });
-    await agir({ ...base, livres: ['X', 'Y'] }, { data: { custom_id: 'sortear' }, member: m });
-    expect(chamadas.map((c) => c.corpo.embeds[0].footer.text)).toEqual(['Sorteado por Aninha', 'Sorteado por Ana']);
+    for (const [membro, nome] of [[{ ...m, nick: 'Aninha' }, 'Aninha'], [m, 'Ana']] as const) {
+      chamadas.length = 0; await agir({ ...base, livres: ['X', 'Y'] }, { data: { custom_id: 'sortear' }, member: membro as never });
+      expect(chamadas[0]!.corpo.embeds[0].footer.text).toBe(`Sorteado por ${nome}`);
+    }
     expect(chamadas[0]!.corpo.embeds[0].description).not.toContain('Sorteado');
   });
   it('sortear de novo publica outro e não mexe no anterior', async () => {
     const e = { ...base, livres: ['Ana', 'Bia'] };
     await agir(e, { data: { custom_id: 'sortear' }, message: resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], ID(1)) as never });
-    expect(chamadas.map((c) => c.metodo)).toEqual(['POST']);
+    expect(chamadas.map((c) => c.metodo)).toEqual(['POST', 'PATCH']);
+    expect(Object.keys(chamadas[1]!.corpo)).toEqual(['components']); expect(JSON.stringify(chamadas[1]!.corpo)).not.toContain('disabled'); // só devolve os botões
+  });
+  it.each([['por falta de gente', ['Ana'], false], ['porque o Discord falhou', ['Ana', 'Bia'], true]])('se não sorteou %s, os botões voltam', async (_, livres, quebra) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {}); falhar = quebra;
+    await agir({ ...base, livres }, { data: { custom_id: 'sortear' } });
+    expect(chamadas.map((c) => c.metodo)).toEqual(['PATCH', 'POST']); expect(chamadas[1]!.corpo.flags).toBe(64);
+    expect(chamadas[0]!.corpo).toEqual({ components: painel({ ...base, livres }, opcoesDeCall([{ id: ID(10), nome: 'Geral', pessoas: [ID(1)] }])).components });
+    vi.restoreAllMocks();
   });
   it('muda times, membros, nomes livres e quem não joga', async () => {
     await agir(base, { data: { custom_id: 'times', values: ['5'] } }); expect(estadoFinal().times).toBe(5); chamadas.length = 0;
@@ -286,6 +301,8 @@ describe('mover para as calls', () => {
         const falha = falhas[quem]?.shift(); if (falha) return falha;
         movidos.push(quem); onde[quem] = corpo.channel_id; return Response.json({});
       }
+      if (url.includes('/interactions/')) { avisos.push(corpo); return new Response(null, { status: 204 }); }
+      if (corpo && !corpo.embeds && corpo.components) { devolvidos.push(corpo.components); return Response.json({}); }
       if (corpo?.flags === 64) privados.push(corpo.content); else { mensagem = corpo; envios.push(o.method!); todas.push(corpo); }
       return Response.json({});
     });
@@ -299,7 +316,7 @@ describe('mover para as calls', () => {
   };
   const sorteado = async (mais: Partial<Estado> = {}) => { mensagem = painel({ ...base, call: GERAL, ...mais }, opcoesDeCall([{ id: GERAL, nome: 'Geral', pessoas: [ID(1)] }])); await clicar('sortear'); };
   const estado = () => recuperar(mensagem.embeds[0].url);
-  let envios: string[] = [], todas: any[] = [];
+  let envios: string[] = [], todas: any[] = [], avisos: any[] = [], devolvidos: any[] = [];
   const ehPainel = () => JSON.stringify(mensagem.components).includes('"custom_id":"call"');
   const botoes = () => mensagem.components[0].components.map((b: any) => b.custom_id);
 
@@ -371,6 +388,18 @@ describe('mover para as calls', () => {
     expect(recuperar(todas[0].embeds[0].url).antes).toBeUndefined();
     expect(todas[0].embeds[0].fields).not.toEqual(antes.embeds[0].fields);
   });
+  it('resultado antigo, sem os times guardados, também vira painel e volta', async () => {
+    const e = { ...base, call: GERAL, naCall: [1, 2, 3].map(ID), livres: ['Zé_1', 'Ana'], nomes: ['Lobos'] };
+    const antigo = (texto: string) => ({ embeds: [{ url: guardar(e), description: texto, footer: { text: 'Sorteado por P9' } }], components: [{ components: [{ custom_id: 'sortear' }, { custom_id: 'ajustar' }] }] });
+    for (const h of ['### ', '']) {
+      mensagem = antigo(`# <:sorteco_feliz:1> Times sorteados!\n## <:time_1:1> Lobos (3)\n${h}<@${ID(2)}> • Zé\\_1 • <@${ID(1)}>\n## <:time_2:1> Time 2 (2)\n${h}Ana • <@${ID(3)}>`); envios = [];
+      await clicar('ajustar'); await clicar('ajustar'); expect(ehPainel()).toBe(true); expect(envios).toEqual(['PATCH']);
+      await clicar('cancelar'); expect(mensagem.embeds[0].footer.text).toBe('Sorteado por P9');
+      expect(mensagem.embeds[0].fields.map((f: any) => f.value)).toEqual([`<@${ID(2)}>\nZé\\_1\n<@${ID(1)}>`, `Ana\n<@${ID(3)}>`]);
+    }
+    mensagem = antigo('texto que não dá para ler'); envios = [];
+    await clicar('ajustar'); expect(envios).toEqual([]); expect(privados).toEqual([expect.stringContaining('Este resultado é antigo')]);
+  });
   it('quem ajustou e tirou a call ainda consegue voltar', async () => {
     await sorteado(); await clicar('ajustar', 2);
     mensagem = painel({ ...estado(), call: null, naCall: [], dono: ID(1) }, opcoesDeCall([]));
@@ -381,6 +410,14 @@ describe('mover para as calls', () => {
     const e = { ...base, call: ids[0]!, naCall: ids, times: 10, grupos: dividir(ids.map((_, n) => n), 10), salas: ids.slice(0, 10) };
     const p = { ...e, grupos: [], antes: { estado: e, quem: 'x'.repeat(32), mudanca: 'feita' as const } };
     expect(guardar(p).length).toBeLessThanOrEqual(2048); expect(recuperar(guardar(p))).toEqual(p);
+  });
+  it('mover e juntar também mostram que estão trabalhando, e devolvem os botões se falhar', async () => {
+    await sorteado(); avisos = []; devolvidos = [];
+    await clicar('mover'); await clicar('juntar');
+    expect(avisos.map((a) => a.data.components[0].components.find((b: any) => b.label.endsWith('…')).label)).toEqual(['Movendo…', 'Juntando…']);
+    expect(devolvidos).toEqual([]);
+    cargoDoBot = '0'; seq++; const antes = mensagem.components; await clicar('mover');
+    expect(privados).toHaveLength(1); expect(devolvidos).toEqual([antes]);
   });
   const pedir = async (opcoes: Record<string, unknown>, quem = 1) => {
     const espera: Promise<unknown>[] = [];
