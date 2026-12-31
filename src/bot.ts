@@ -1,10 +1,11 @@
+import { soEste } from './ativos.js';
 import { callsOcupadas, esquecer, lerServidor, pessoasNaCall, reunir } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
 import { callNoMenu, callsDoSorteio, gruposDe, guardar, participantes, recuperar, separadosNoJogo, type Antes, type Estado, type Mudanca, type Pessoa } from './estado.js';
 import { conferirQuemMove, escolherSalas, largarSalasAlheias, levar, ondeEstao } from './mudanca.js';
 import { aplicarPedido, lerTimes } from './pedido.js';
 import { dividirDeNovo, ErroDeUso, lerNomesLivres, linhas, nomesDosTimes } from './sorteio.js';
-import { ASSINATURA, FAZENDO, janelas, lerGrupos, ocupado, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
+import { ASSINATURA, comoEstava, FAZENDO, janelas, lerGrupos, ocupado, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
 
 /** Só os campos usados das interações do Discord. */
 export interface Interacao {
@@ -13,8 +14,9 @@ export interface Interacao {
   token: string;
   application_id: string;
   guild_id?: string;
+  channel_id?: string;
   member?: { user: { id: string; username?: string; global_name?: string | null }; nick?: string | null; roles: string[] };
-  message?: { embeds: { url?: string; description?: string; author?: { url?: string }; footer?: { text: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
+  message?: { id?: string; embeds: { url?: string; description?: string; author?: { url?: string }; footer?: { text: string } }[]; components?: { components?: { custom_id?: string; options?: Opcao[] }[] }[] };
   data?: {
     name?: string;
     options?: { name: string; value?: unknown }[];
@@ -69,8 +71,9 @@ export function responder(i: Interacao, mais: Mais): Resposta | null {
   return aviso('Não conheço esse comando.');
 }
 
-const editar = (i: Interacao, corpo: unknown) => api('PATCH', `/webhooks/${i.application_id}/${i.token}/messages/@original`, corpo);
-const publicar = (i: Interacao, corpo: unknown) => api('POST', `/webhooks/${i.application_id}/${i.token}`, corpo);
+type Mensagem = { id?: string };
+const editar = (i: Interacao, corpo: unknown) => api<Mensagem>('PATCH', `/webhooks/${i.application_id}/${i.token}/messages/@original`, corpo);
+const publicar = (i: Interacao, corpo: unknown) => api<Mensagem>('POST', `/webhooks/${i.application_id}/${i.token}`, corpo);
 
 /** Os botões que a mensagem tinha quando a pessoa clicou. */
 const botoesDe = (i: Interacao, e: Estado) => (ehPainel(i) ? painel(e, opcoesDe(i)) : resultado(e, gruposDe(e), '', mudancaDe(i))).components;
@@ -108,8 +111,6 @@ const temBotao = (i: Interacao, id: string) => !!i.message?.components?.some((l)
 const quemSorteou = (i: Interacao) => i.message?.embeds[0]?.footer?.text.split('\n')[0]!.replace(ASSINATURA, '') ?? nomeDe(i.member!);
 /** Só mostra as calls dos times quem já os moveu. O botão Juntar não basta: ele também aparece num sorteio novo com o pessoal ainda espalhado. */
 const mudancaDe = (i: Interacao): Mudanca => (!/<#\d/.test(JSON.stringify(i.message?.embeds ?? [])) ? 'nenhuma' : temBotao(i, 'mover') ? 'incompleta' : 'feita');
-/** O resultado como estava antes de Ajustar. */
-const comoEstava = ({ estado, quem, mudanca }: Antes) => resultado(estado, gruposDe(estado), quem, mudanca);
 
 /** Divide quem está no estado, anota os times nele e devolve o resultado pronto. */
 function sortear(e: Estado, quem: string, anterior: Pessoa[][] = []) {
@@ -127,16 +128,18 @@ async function abrir(i: Interacao) {
   const minha = calls.find((c) => c.pessoas.includes(membro.user.id));
   const e: Estado = { dono: membro.user.id, call: minha?.id ?? null, naCall: minha?.pessoas ?? [], extras: [], livres: [], fora: [], times: 2, nomes: [], grupos: [], salas: [], separados: [] };
   const opcoes = i.data?.options ?? [];
-  if (!opcoes.length) return editar(i, painel(e, opcoesDeCall(calls)));
+  const abrirPainel = async () => soEste(i.channel_id, (await editar(i, painel(e, opcoesDeCall(calls)))).id, e, false);
+  if (!opcoes.length) return abrirPainel();
   // com qualquer opção no comando, sorteia direto; se não der, o painel abre já preenchido
   const { problemas, recados } = aplicarPedido(opcoes, e, calls);
   const privado = (content: string) => publicar(i, { content, flags: PRIVADA, allowed_mentions: { parse: [] } });
   try {
     if (problemas.length) throw new ErroDeUso(problemas.join('\n'));
-    await editar(i, sortear(e, nomeDe(membro)));
+    const { id } = await editar(i, sortear(e, nomeDe(membro)));
+    await soEste(i.channel_id, id, e, true);
   } catch (erro) {
     if (!(erro instanceof ErroDeUso)) throw erro;
-    await editar(i, painel(e, opcoesDeCall(calls)));
+    await abrirPainel();
     return privado(`${erro.message}${problemas.length > 1 ? '\n' : ' '}${e.call ? 'Ajuste aqui no painel.' : 'Entre em uma call ou escolha uma no painel.'}`);
   }
   if (recados.length) await privado(recados.join('\n'));
@@ -209,10 +212,14 @@ async function mexer(i: Interacao) {
       const antes = e.antes, anterior = gruposDe(antes?.estado ?? e); // antes de reler a call, que muda as posições
       if (e.call) e.naCall = pessoasNaCall(await lerReunido(i, e), e.call); // alguém pode ter entrado ou saído
       const times = sortear(e, nomeDe(i.member!), anterior);
-      if (ehPainel(i) && !antes) return void (await editar(i, times)); // o painel vira o resultado
+      if (ehPainel(i) && !antes) { // o painel vira o resultado
+        await editar(i, times);
+        return soEste(i.channel_id, i.message?.id, e, true);
+      }
       // já havia um resultado: ele continua à vista, mas sem botões, para só o mais recente poder ser usado
-      await publicar(i, times);
+      const { id } = await publicar(i, times);
       await editar(i, { ...(antes && comoEstava(antes)), components: [] });
+      await soEste(i.channel_id, id, e, true, i.message?.id);
       return;
     }
     case 'cancelar':
@@ -228,6 +235,7 @@ async function mexer(i: Interacao) {
       e.naCall = call?.pessoas ?? [];
       if (!e.call) e.salas = [];
       await editar(i, painel({ ...e, antes }, opcoesDeCall(calls))); // o próprio resultado vira o painel, para nunca empilhar mensagens
+      await soEste(i.channel_id, i.message?.id, e, false);
       return;
     }
     case 'call': {

@@ -1,9 +1,10 @@
 import type { Call } from './calls.js';
 import { EMOJIS } from './emojis.js';
-import { callNoMenu, guardar, participantes, separadosNoJogo, site, type Estado, type Mudanca, type Pessoa } from './estado.js';
+import { callNoMenu, guardar, participantes, gruposDe, separadosNoJogo, site, type Antes, type Estado, type Mudanca, type Pessoa } from './estado.js';
 import { MAX_TIMES, MIN_TIMES, nomesDosTimes } from './sorteio.js';
 
-const CORAL = 0xf0503f;
+/** A cor do painel. O resultado é amarelo. */
+export const CORAL = 0xf0503f;
 const AMARELO = 0xf5b21a;
 export const SEM_CALL = 'nenhuma';
 export const ASSINATURA = 'Sorteado por ';
@@ -90,6 +91,9 @@ export function resultado(e: Estado, grupos: Pessoa[][], quem: string, mudanca: 
     components: [linha(botao('sortear', 'Sortear de novo', 1, 'dado'), ...(mover ? [botao('mover', 'Mover para as calls', 2, 'mover')] : []), ...(mudanca === 'nenhuma' && !e.salas.some(Boolean) ? [] : [botao('juntar', 'Juntar todos', 2, 'juntar')]), botao('ajustar', 'Ajustar', 2, 'ajustar'))],
   };
 }
+
+/** O resultado como estava antes de Ajustar. */
+export const comoEstava = ({ estado, quem, mudanca }: Antes) => resultado(estado, gruposDe(estado), quem, mudanca);
 
 /** O que o botão clicado diz enquanto o bot trabalha. São as ações que podem levar mais de um instante. */
 export const FAZENDO: Record<string, string> = { sortear: 'Sorteando…', mover: 'Movendo…', juntar: 'Juntando…', ajustar: 'Abrindo…' };

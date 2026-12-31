@@ -66,6 +66,8 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 - **Cancelar** traz os times de volta, como estavam.
 - **Sortear** publica o resultado novo e devolve o anterior ao lugar dele, para ninguém refazer um sorteio em segredo.
 - Só o resultado mais recente tem botões. Quando sai outro, por **Ajustar** ou **Sortear de novo**, o anterior fica só como registro. Assim há no máximo um painel aberto por sorteio.
+- Cada pessoa tem um só sorteio aberto por canal. Usar `/sortear` de novo, ou clicar em **Ajustar** em um resultado antigo, tira os botões do que estava aberto. Se era um painel sem sorteio, ele some.
+- Um resultado novo também encerra os sorteios da mesma call abertos por outra pessoa. Grupos em calls diferentes não se atrapalham.
 - Se os times já estavam separados, o resultado novo traz também **Juntar todos**.
 - Em resultados antigos, que não guardavam os times, o bot lê os times no texto da mensagem. Se não conseguir, só avisa em particular. **Ajustar** nunca publica mensagem.
 

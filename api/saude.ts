@@ -1,3 +1,4 @@
+import { getCache } from '@vercel/functions';
 import { api } from '../src/discord.js';
 
 const POUCAS_CONEXOES = 200;
@@ -17,5 +18,8 @@ export async function GET(): Promise<Response> {
     console.error('Falha na verificação de saúde', erro);
   }
   const ok = Object.values(itens).every(Boolean);
-  return Response.json({ ok, ...itens }, { status: ok ? 200 : 503, headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } });
+  // se a anotação da última verificação ainda existe. Não entra no ok: sem ela, o bot só deixa de encerrar os sorteios antigos
+  const cache = getCache({ namespace: 'sorteco' }), memoria = (await cache.get('saude').catch(() => null)) === true;
+  await cache.set('saude', true, { ttl: 86_400 }).catch(() => {});
+  return Response.json({ ok, ...itens, memoria }, { status: ok ? 200 : 503, headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } });
 }

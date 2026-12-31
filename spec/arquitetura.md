@@ -7,6 +7,7 @@
 | Conexão | Cliques por HTTP e leitura rápida das calls pelo Gateway | Dispensa um processo sempre ligado |
 | Intents | `Guilds` e `GuildVoiceStates` | Nenhum é privilegiado, e o bot não lê mensagens |
 | Dados | O estado do painel viaja na própria mensagem | Dispensa banco de dados |
+| Sorteio aberto | O cache da Vercel anota, por até um dia, os IDs da mensagem, da call e de quem abriu | Permite tirar os botões dos sorteios antigos sem ler o canal. Se a anotação se perder, os botões antigos só continuam lá |
 | Sorteio | Fisher-Yates com `crypto.randomInt` | Dá a mesma chance a todas as divisões |
 
 ## Como um clique é atendido
@@ -21,6 +22,7 @@
 | Arquivo | Papel |
 | --- | --- |
 | `src/bot.ts` | Trata comandos, botões e janelas |
+| `src/ativos.ts` | Mantém um só sorteio aberto por pessoa no canal |
 | `src/calls.ts` | Lê as calls e verifica quem pode vê-las |
 | `src/sorteio.ts` | Divide as pessoas e valida os nomes |
 | `src/mudanca.ts` | Escolhe a call de cada time e move as pessoas |

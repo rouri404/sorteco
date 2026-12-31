@@ -68,6 +68,13 @@ globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
     await new Promise((ok) => setTimeout(ok, ATRASO));
     return json({});
   }
+  const direta = caminho.match(/^\/channels\/canal\/messages\/(\d+)$/); // o bot mexe em uma mensagem antiga dele
+  if (direta) {
+    const m = sim.mensagens.find((x) => x.id === Number(direta[1]));
+    if (!m) return json({ code: 10008 }, 404);
+    if (method === 'DELETE') sim.mensagens = sim.mensagens.filter((x) => x !== m); else Object.assign(m, JSON.parse(body), { editado: true });
+    return json(m);
+  }
   const gancho = caminho.match(/^\/webhooks\/\w+\/([\w-]+)(\/messages\/@original)?$/);
   if (!gancho) return json({ erro: 'fora do simulador' }, 404);
   const [, token, original] = gancho;
@@ -75,11 +82,12 @@ globalThis.fetch = async (url, { method = 'GET', body } = {}) => {
   const erro = conferir(corpo);
   if (erro) return json({ message: erro }, 400);
   const { msg, quem, comando } = JSON.parse(Buffer.from(token, 'base64url'));
-  if (method === 'POST') sim.mensagens.push({ id: ++sim.seq, quem, hora: Date.now(), resposta: true, ...corpo });
+  if (method === 'POST') { sim.mensagens.push({ id: ++sim.seq, quem, hora: Date.now(), resposta: true, ...corpo }); return json({ id: sim.seq }); }
   else if (method === 'DELETE') sim.mensagens = sim.mensagens.filter((m) => m.id !== msg);
   else if (original) {
     const m = sim.mensagens.find((x) => x.id === msg);
     if (m) Object.assign(m, corpo, { editado: true }); else sim.mensagens.push({ id: msg, quem, comando, hora: Date.now(), ...corpo });
+    return json({ id: msg });
   }
   return json({});
 };
@@ -112,7 +120,7 @@ async function interagir({ quem, tipo, msg, data, versao }) {
   const alvo = tipo === 2 ? ++sim.seq : msg;
   const tarefas = [];
   const r = (versoes[versao] ?? versoes.nova)({
-    type: tipo, application_id: 'app', guild_id: id(10_000 + sim.guilda), data,
+    type: tipo, application_id: 'app', channel_id: 'canal', guild_id: id(10_000 + sim.guilda), data,
     token: Buffer.from(JSON.stringify({ msg: alvo, quem, comando })).toString('base64url'),
     member: { user: { id: u.id, username: u.nome, global_name: u.nome }, roles: [] },
     message: sim.mensagens.find((m) => m.id === msg),

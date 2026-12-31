@@ -269,6 +269,71 @@ describe('interações', () => {
   it('neutraliza formatação nos nomes', () => expect(JSON.stringify(resultado({ ...base, livres: ['@everyone'] }, [[{ nome: '<@1>' }], [{ nome: '**x**' }]], ID(1)).embeds[0]!.fields)).toContain('\\\\<\\\\@1\\\\>'));
 });
 
+describe('um só sorteio aberto por pessoa no canal', () => {
+  let canal: Map<string, any>, seq = 0, sala = 0, privadas: string[], quebrar = false;
+  beforeEach(() => {
+    canal = new Map(); privadas = []; sala++; quebrar = false;
+    vi.stubGlobal('WebSocket', class {
+      onmessage?: (m: { data: string }) => void;
+      constructor() { queueMicrotask(() => this.onmessage?.({ data: '{"op":10}' })); }
+      send() { queueMicrotask(() => this.onmessage?.({ data: JSON.stringify({ op: 0, t: 'GUILD_CREATE', d: { id: ID(100), owner_id: ID(50), roles: [{ id: ID(100), permissions: '1024' }], members: [], channels: [10, 11].map((n) => ({ id: ID(n), type: 2, name: `C${n}` })), voice_states: [[1, 10], [2, 10], [3, 11], [4, 11]].map(([p, c]) => ({ user_id: ID(p!), channel_id: ID(c!) })) } }) })); }
+      close() {}
+    });
+    vi.stubGlobal('fetch', async (url: string, o: RequestInit = {}) => {
+      if (url.endsWith('/gateway/bot')) return Response.json({ url: 'ws://x', session_start_limit: { remaining: 900 } });
+      if (url.includes('/interactions/')) return new Response(null, { status: 204 });
+      const corpo = o.body ? JSON.parse(String(o.body)) : undefined, direta = url.match(/channels\/\w+\/messages\/(\w+)$/)?.[1];
+      expect(o.method).not.toBe('GET'); // nunca lê o canal
+      if (direta && quebrar) return new Response('{}', { status: 403 });
+      if (corpo?.flags === 64) { privadas.push(corpo.content); return Response.json({}); }
+      const id = direta ?? (o.method === 'POST' ? `m${++seq}` : url.match(/webhooks\/\w+\/(\w+)/)![1]!);
+      if (o.method === 'DELETE') { canal.delete(id); return new Response(null, { status: 204 }); }
+      if (direta && !canal.has(id)) return new Response('{}', { status: 404 });
+      canal.set(id, { ...canal.get(id), ...corpo, id }); return Response.json(canal.get(id));
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+  const enviar = async (parte: Partial<Interacao>, quem: number) => {
+    const espera: Promise<unknown>[] = [];
+    responder({ type: 3, token: parte.message?.id ?? `m${++seq}`, application_id: ID(5), guild_id: ID(100), channel_id: `c${sala}`, member: membro(quem), ...parte }, (p) => espera.push(p));
+    await Promise.all(espera);
+  };
+  const comando = async (quem = 1, options?: any) => { await enviar({ type: 2, data: { name: 'sortear', options } }, quem); return [...canal.keys()].at(-1)!; };
+  const clicar = (id: string, custom_id: string, quem = 1) => enviar({ message: canal.get(id), data: { custom_id } }, quem);
+  const abertas = () => [...canal.values()].filter((m) => m.components.length).map((m) => m.id);
+  const DOIS_TIMES = [{ name: 'times', value: 2 }];
+
+  it('vários /sortear e Ajustar deixam uma janela só', async () => {
+    const a = await comando(1, DOIS_TIMES), b = await comando(1, DOIS_TIMES); expect(abertas()).toEqual([b]);
+    const c = await comando(1, DOIS_TIMES), times = canal.get(c).embeds;
+    await clicar(c, 'ajustar'); expect(abertas()).toEqual([c]);
+    const d = await comando(1, DOIS_TIMES); expect(abertas()).toEqual([d]);
+    expect(canal.get(c).embeds).toEqual(times); // a janela de ajuste volta a ser o resultado
+    expect([...canal.keys()]).toEqual([a, b, c, d]); // os resultados continuam no canal
+  });
+  it('resultados antigos, que o bot não anotou, também não abrem duas janelas', async () => {
+    const e = { ...base, livres: ['Ana', 'Bia'], grupos: [[0], [1]] };
+    for (const id of ['v1', 'v2', 'v3']) canal.set(id, { ...resultado(e, [[{ nome: 'Ana' }], [{ nome: 'Bia' }]], 'P1'), id });
+    const janelas = () => [...canal.values()].filter((m) => JSON.stringify(m.components).includes('"cancelar"')).map((m) => m.id);
+    for (const id of ['v1', 'v2', 'v3']) { await clicar(id, 'ajustar'); expect(janelas()).toEqual([id]); }
+    expect(abertas()).toEqual(['v3']);
+  });
+  it('um painel esquecido some quando a pessoa abre outro', async () => {
+    const a = await comando(), b = await comando(); expect([...canal.keys()]).toEqual([b]); expect(a).not.toBe(b);
+  });
+  it('não atrapalha outro grupo, mas o resultado novo da mesma call vale', async () => {
+    const ana = await comando(1, DOIS_TIMES), outra = await comando(3, DOIS_TIMES); expect(abertas()).toEqual([ana, outra]);
+    const bia = await comando(2); expect(abertas()).toEqual([ana, outra, bia]); // só abrir o painel não encerra o de outra pessoa
+    await clicar(bia, 'sortear', 2); expect(abertas()).toEqual([outra, bia]);
+  });
+  it('se não der para encerrar o antigo, o sorteio sai do mesmo jeito', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await comando(1, DOIS_TIMES); quebrar = true; const b = await comando(1, DOIS_TIMES);
+    expect(canal.get(b).embeds[0].fields).toHaveLength(2); expect(privadas).toEqual([]);
+    vi.restoreAllMocks();
+  });
+});
+
 describe('mover para as calls', () => {
   const VER_E_CONECTAR = String((1 << 10) + (1 << 20)), TUDO = String((1 << 10) + (1 << 20) + (1 << 24));
   const BOT = ID(70), GERAL = ID(10), DOIS = ID(11);
