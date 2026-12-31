@@ -10,6 +10,7 @@ import { GET as saude } from '../api/saude.js';
 import { responder, type Interacao } from '../src/bot.js';
 
 process.env.SITE_URL = 'https://sorteco.exemplo';
+process.env.RUNTIME_CACHE_DISABLE_BUILD_CACHE = 'true'; // na Vercel há um cache de verdade durante a publicação; aqui vale o da memória
 const ID = (n: number) => String(1_100_000_000_000_000_000n + BigInt(n) * 7_919_123_457n);
 const base: Estado = { dono: ID(1), call: null, naCall: [], extras: [], livres: [], fora: [], times: 2, nomes: [], grupos: [], salas: [], separados: [] };
 
