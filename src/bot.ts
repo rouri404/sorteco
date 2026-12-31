@@ -2,7 +2,7 @@ import { soEste } from './ativos.js';
 import { callsOcupadas, esquecer, lerServidor, pessoasNaCall, reunir } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
 import { callNoMenu, callsDoSorteio, gruposDe, guardar, participantes, recuperar, separadosNoJogo, type Antes, type Estado, type Mudanca, type Pessoa } from './estado.js';
-import { conferirQuemMove, escolherSalas, largarSalasAlheias, levar, ondeEstao } from './mudanca.js';
+import { conferirBot, conferirQuemMove, escolherSalas, largarSalasAlheias, levar, ondeEstao } from './mudanca.js';
 import { aplicarPedido, lerTimes } from './pedido.js';
 import { dividirDeNovo, ErroDeUso, lerNomesLivres, linhas, nomesDosTimes } from './sorteio.js';
 import { ASSINATURA, comoEstava, FAZENDO, janelas, lerGrupos, ocupado, opcoesDeCall, painel, resultado, SEM_CALL, type Opcao } from './telas.js';
@@ -178,6 +178,7 @@ async function mudar(i: Interacao, e: Estado, separar: boolean) {
   largarSalasAlheias(s, e);
   conferirQuemMove(s, e, eu, roles);
   const onde = ondeEstao(s, e);
+  if (!separar) conferirBot(s, e.call, i.application_id);
   const salas = separar ? escolherSalas(s, e, i.application_id, eu, roles) : [];
   const ids = grupos.map((g) => g.flatMap((p) => ('id' in p ? [p.id] : [])));
   const idas = ids.flatMap((g, t) => g.map((id) => ({ id, para: separar ? salas[t]! : e.call! }))).filter(({ id, para }) => onde.has(id) && onde.get(id) !== para);

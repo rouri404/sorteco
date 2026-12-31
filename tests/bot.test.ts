@@ -561,6 +561,27 @@ describe('mover para as calls', () => {
     expect(privados).toEqual([expect.stringContaining(`/adicionar?servidor=${retrato().id}`)]);
     expect(movidos).toEqual([]);
   });
+  it('em uma call fechada para o bot, diz o que mudar nela em vez de mandar liberar o servidor', async () => {
+    const nega = (bits: number, ...mais: any[]) => { canais[0] = canal(10, 'Geral', { permission_overwrites: [{ id: retrato().id, type: 0, allow: '0', deny: String(bits) }, ...mais] }); esquecer(retrato().id); };
+    nega(1 << 10); await sorteado(); await clicar('mover');
+    expect(privados[0]).toContain(`<#${GERAL}> é fechada para mim`); expect(privados[0]).toContain('liberar **Ver canal**, **Conectar** e **Mover membros**.'); expect(privados[0]).not.toContain('/adicionar');
+    nega((1 << 10) + (1 << 20)); await clicar('mover'); expect(privados).toHaveLength(2);
+    expect(movidos).toEqual([]);
+    nega(1 << 10, { id: ID(101), type: 0, allow: String(1 << 10), deny: '0' }); await clicar('mover'); // o cargo do bot entrou na call
+    expect(privados).toHaveLength(2); expect(naSala(DOIS).length).toBeGreaterThan(1);
+    nega(1 << 20); movidos = []; await clicar('juntar'); // fecharam a call com os times separados
+    expect(privados[2]).toContain('liberar **Conectar**.'); expect(movidos).toEqual([]);
+  });
+  it('o nome que o Discord esconde do bot não aparece no menu', async () => {
+    canais[0] = canal(10, '___hidden___', { flags: 1 << 17, permission_overwrites: [{ id: retrato().id, type: 0, allow: '0', deny: '1024' }] });
+    await pedir({}); expect(JSON.stringify(mensagem.components)).toContain('Call privada'); expect(JSON.stringify(mensagem)).not.toContain('___hidden___');
+  });
+  it('se o Discord recusar mesmo com tudo liberado, não manda liberar de novo', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await sorteado(); for (let n = 1; n <= 5; n++) falhas[ID(n)] = [new Response('{"code": 50013}', { status: 403 })];
+    await clicar('mover'); expect(privados).toEqual([expect.stringContaining('O Discord não me deixou')]);
+    vi.restoreAllMocks();
+  });
   it('de fora da call, nem quem abriu o painel move; quem tem a permissão move', async () => {
     await sorteado(); onde[ID(1)] = ID(12); esquecer(retrato().id);
     await clicar('mover', 1); expect(privados).toHaveLength(1); expect(movidos).toEqual([]);

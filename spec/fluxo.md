@@ -46,6 +46,7 @@ Times separados, na mesma mensagem
 | Sortear de novo com os times já separados | Junta as pessoas de todas as calls do sorteio na lista |
 | Faltam calls vazias | Não move ninguém e informa quantas faltam |
 | O bot não tem permissão para mover | Sorteia normalmente e, ao clicar em mover, mostra o link para liberar |
+| O servidor liberou, mas a call do sorteio é fechada para o bot | Diz qual é a call e o que liberar nas permissões dela |
 | Alguém não pôde ser movido | O resultado mantém o botão de mover, e quem clicou recebe os nomes |
 | Duas pessoas mexem ao mesmo tempo | Vale a última alteração |
 | O painel é antigo | Continua funcionando |

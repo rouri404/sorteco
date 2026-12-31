@@ -13,6 +13,23 @@ const cargosDe = (s: Servidor, id: string) =>
 export const semPermissao = (servidor: string) => new ErroDeUso(
   `Para mover as pessoas, preciso das permissões **Conectar** e **Mover membros** nas calls. Quem administra o servidor pode [liberar aqui](<${site()}adicionar?servidor=${servidor}>).`);
 
+const PRECISA = [[VER, 'Ver canal'], [CONECTAR, 'Conectar'], [MOVER, 'Mover membros']] as const;
+
+/**
+ * Confere se o bot pode tirar e colocar gente na call. As regras da própria call valem mais que o cargo:
+ * em uma call fechada, liberar o servidor de novo não adianta, então o aviso diz o que mudar nela.
+ */
+export function conferirBot(s: Servidor, call: string, bot: string): void {
+  const canal = s.channels.find((c) => c.id === call), cargos = cargosDe(s, bot);
+  if (!canal) return;
+  const nega = (p: bigint) => !pode(s, canal as never, bot, cargos, p);
+  // sem ver a call, o bot também não recebe as outras regras dela: melhor pedir tudo de uma vez
+  const falta = PRECISA.filter(([p]) => nega(VER) || nega(p)).map(([, nome]) => `**${nome}**`);
+  if (!falta.length) return;
+  if (!pode(s, {}, bot, cargos, VER | CONECTAR | MOVER)) throw semPermissao(s.id);
+  throw new ErroDeUso(`A call <#${call}> é fechada para mim, então não consigo mover ninguém de lá nem para lá. Quem administra o servidor pode abrir **Editar canal → Permissões** nela, adicionar o cargo **Sorteco** e liberar ${new Intl.ListFormat('pt-BR').format(falta)}. Outra saída é fazer o sorteio em uma call aberta.`);
+}
+
 /**
  * As calls dos times só contam enquanto alguém do sorteio estiver nelas. Se o grupo já voltou por conta própria,
  * quem entrou lá depois não tem nada a ver com um resultado antigo.
@@ -42,7 +59,7 @@ export function escolherSalas(s: Servidor, e: Estado, bot: string, quem: string,
   const onde = ondeEstao(s, e);
   const origem = s.channels.find((c) => c.id === e.call);
   if (!origem || !onde.size) throw new ErroDeUso('Ninguém deste sorteio está na call agora.');
-  if (!pode(s, origem as never, bot, cargosDe(s, bot), VER | MOVER)) throw semPermissao(s.id);
+  conferirBot(s, origem.id, bot);
 
   const tamanhos = gruposDe(e).map((g) => g.filter((p) => 'id' in p && onde.has(p.id)).length);
   if (!tamanhos.some(Boolean)) throw new ErroDeUso('Ninguém deste sorteio está na call agora.');
@@ -102,7 +119,7 @@ export async function levar(servidor: string, idas: { id: string; para: string }
           if (status === 429) { liberaEm = Math.max(liberaEm, Date.now() + Math.max((erro as ErroDaApi).espera, 0.25) * 1000); continue; }
           if (erro instanceof ErroDaApi && erro.codigo === FORA_DE_CALL) break; // saiu da call no meio do caminho
           if (status === 403) proibido = true;
-          else console.error('Não consegui mover uma pessoa', erro);
+          console.error('Não consegui mover uma pessoa', erro);
           ficaram.push(ida.id);
           break;
         }
@@ -110,6 +127,7 @@ export async function levar(servidor: string, idas: { id: string; para: string }
     }
   };
   await Promise.all(Array.from({ length: POR_VEZ }, trabalhar));
-  if (proibido && !foram) throw semPermissao(servidor);
+  // as permissões já foram conferidas antes: aqui o link para liberar não ajudaria
+  if (proibido && !foram) throw new ErroDeUso('O Discord não me deixou mover ninguém. Confira se o cargo **Sorteco** pode **Conectar** e **Mover membros** nas calls do sorteio.');
   return { foram, ficaram };
 }

@@ -11,6 +11,7 @@ const ADMIN = 1n << 3n;
 export const VER = 1n << 10n;
 export const CONECTAR = 1n << 20n;
 export const MOVER = 1n << 24n;
+const ESCONDIDO = 1 << 17; // o Discord troca o nome dos canais que o bot não pode ver por "___hidden___"
 const GUILDS_E_VOZ = 1 | (1 << 7);
 
 /** Conecta, recebe o retrato do servidor e desconecta. */
@@ -112,7 +113,7 @@ export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'>
     .map((c) => ({
       canal: c,
       id: c.id,
-      nome: c.name ?? 'Call',
+      nome: Number(c.flags) & ESCONDIDO ? 'Call privada' : c.name ?? 'Call',
       pessoas: pessoasNaCall(s, c.id),
     }))
     .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || pode(s, c.canal as never, eu, membro.roles, VER)))
