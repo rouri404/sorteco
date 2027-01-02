@@ -9,6 +9,15 @@ import { opcoesDeCall, painel, resultado } from '../src/telas.js';
 import { GET as saude } from '../api/saude.js';
 import { responder, type Interacao } from '../src/bot.js';
 
+const blob = vi.hoisted(() => ({ arquivos: new Map<string, string>(), leituras: 0, quebrado: false }));
+vi.mock('@vercel/blob', () => {
+  const confere = () => { if (blob.quebrado) throw new Error('fora do ar'); };
+  return {
+    get: async (c: string) => { blob.leituras++; confere(); const v = blob.arquivos.get(c); return v ? { statusCode: 200, stream: new Response(v).body } : null; },
+    put: async (c: string, v: string) => { confere(); blob.arquivos.set(c, v); }, del: async (c: string) => { confere(); blob.arquivos.delete(c); },
+  };
+});
+
 process.env.SITE_URL = 'https://sorteco.exemplo';
 process.env.RUNTIME_CACHE_DISABLE_BUILD_CACHE = 'true'; // na Vercel há um cache de verdade durante a publicação; aqui vale o da memória
 const ID = (n: number) => String(1_100_000_000_000_000_000n + BigInt(n) * 7_919_123_457n);
@@ -57,6 +66,7 @@ describe('estado', () => {
     const e = { ...base, call: ID(9), naCall: [ID(1), ID(2)], extras: [ID(3)], livres: ['Zé 🎲', 'a#b'], fora: [ID(2)], times: 4, nomes: ['Lobos'], grupos: [[0], [2, 1], [], []], salas: [ID(9), '', ID(10), ID(11)], separados: [ID(2), ID(3)] };
     expect(recuperar(guardar(e))).toEqual(e);
     expect(recuperar(guardar(base))).toEqual(base);
+    for (const fala of [{ idioma: 'en' as const }, { fixo: true }, { idioma: 'en' as const, fixo: true }]) for (const antes of [undefined, { estado: { ...base, ...fala }, quem: 'Ana', mudanca: 'feita' as const }]) expect(recuperar(guardar({ ...e, ...fala, ...(antes && { antes }) }))).toEqual({ ...e, ...fala, ...(antes && { antes }) });
   });
   it('não repete quem está na call e foi adicionado', () =>
     expect(participantes({ ...base, naCall: [ID(1), ID(2)], extras: [ID(2)], fora: [ID(1)], livres: ['Ana'] })).toEqual([{ id: ID(2) }, { nome: 'Ana' }]));
@@ -110,6 +120,9 @@ describe('saúde', () => {
     com('https://sorteco.exemplo/api/interactions', 900); expect((await saude()).status).toBe(200);
     com(null, 900); expect(await (await saude()).json()).toMatchObject({ ok: false, endereco: false });
     com('https://sorteco.exemplo/api/interactions', 100); expect((await saude()).status).toBe(503);
+    com('https://sorteco.exemplo/api/interactions', 900); vi.stubEnv('BLOB_STORE_ID', 'teste'); expect(await (await saude()).json()).toMatchObject({ ok: true, idioma: true });
+    blob.quebrado = true; vi.spyOn(console, 'error').mockImplementation(() => {}); expect(await (await saude()).json()).toMatchObject({ ok: true, idioma: false });
+    blob.quebrado = false; vi.unstubAllEnvs(); vi.restoreAllMocks();
   });
 });
 
@@ -155,6 +168,13 @@ describe('interações', () => {
   });
 
   it('responde ao ping', () => expect(responder({ type: 1 } as Interacao, () => {})).toEqual({ type: 1 }));
+  it.each([['pt-BR', '**/sortear**', 'ajuda'], ['en-US', '**/draw**', 'en/help'], ['es-ES', '**/sortear**', 'ajuda']])('/ajuda em %s responde só para a pessoa, sem ler as calls', async (locale, comando, pagina) => {
+    expect(await agir(base, { type: 2, locale, message: undefined, data: { name: 'ajuda' } })).toEqual({ type: 5, data: { flags: 64 } });
+    expect(chamadas.map((c) => c.metodo)).toEqual(['PATCH']);
+    const { embeds, components } = chamadas[0]!.corpo, url = `https://sorteco.exemplo/${pagina}`;
+    expect(embeds[0].description).toContain(comando);
+    expect(components[0].components.map((b: any) => [b.style, b.url, b.custom_id])).toEqual([[5, url, undefined], [5, `${url}#problemas`, undefined]]);
+  });
   it.each(['start', 'sortear'])('/%s abre o painel', (name) => {
     expect(responder({ type: 2, token: 't', application_id: ID(5), guild_id: ID(100), member: membro(1), data: { name } }, (p) => void p.catch(() => {}))).toEqual({ type: 5 });
   });
@@ -605,6 +625,56 @@ describe('mover para as calls', () => {
     await clicar('mover');
     expect(botoes()).toEqual(['sortear', 'juntar', 'ajustar']);
     vi.restoreAllMocks();
+  });
+  describe('idioma', () => {
+    const textos = (x: unknown, chave = ''): string[] => (typeof x === 'string' ? (/^(url|custom_id|value|id|name_emoji)$/.test(chave) ? [] : [x]) : x && typeof x === 'object' ? Object.entries(x).flatMap(([k, v]) => (k === 'emoji' ? [] : textos(v, k))) : []);
+    const PORTUGUES = /[ãõáéíóúâêôç]|\b(de|para|com|uma?|os|call|times?|sorte(?!co)\w*|quem|nome|ajust\w*|juntar|mover|separar|cancelar)\b/i;
+    const sohIngles = (x: unknown) => expect(textos(x).map((l) => l.replace(/<[^>]+>/g, '').replace(/Sala \d|Geral/g, '')).filter((l) => PORTUGUES.test(l))).toEqual([]);
+    const usar = async (parte: Partial<Interacao>, quem = 1) => {
+      const espera: Promise<unknown>[] = [];
+      const r = responder({ type: 3, token: 't', application_id: BOT, guild_id: retrato().id, member: { ...membro(quem), nick: `P${quem}` } as never, ...parte }, (p) => espera.push(p));
+      await Promise.all(espera); return r;
+    };
+    const comando = (name: string, options: Record<string, unknown> = {}, locale = 'en-US') => usar({ type: 2, locale, data: { name, options: Object.entries(options).map(([name, value]) => ({ name, value })) } });
+    const clique = (custom_id: string, locale = 'en-US', mais: Partial<Interacao> = {}, quem = 1) => usar({ locale, message: mensagem, ...mais, data: { custom_id, ...mais.data } }, quem);
+    beforeEach(() => { blob.arquivos.clear(); blob.quebrado = false; blob.leituras = 0; vi.stubEnv('BLOB_STORE_ID', 'teste'); vi.spyOn(console, 'error').mockImplementation(() => {}); });
+    afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+    it('com o Discord em inglês, tudo sai em inglês, do painel à volta das calls', async () => {
+      await comando('sortear', {}, 'pt-BR'); expect(() => sohIngles(mensagem)).toThrow(); // a própria varredura funciona
+      await comando('sortear'); sohIngles(mensagem); expect(JSON.stringify(mensagem)).toContain('Team 1');
+      for (const j of ['livres', 'nomes', 'separar', 'fora']) sohIngles(await clique(j));
+      const telas = [];
+      for (const b of ['sortear', 'mover', 'sortear', 'juntar', 'ajustar']) { await clique(b); telas.push(structuredClone(mensagem)); }
+      sohIngles(telas); sohIngles(avisos.slice(-5));
+      expect(JSON.stringify(telas[0])).toContain('Drawn by P1');
+      await comando('sortear', { times: 9, fora: 'zé', separar: `<@${ID(99)}>`, adicionar: '<@&123>' }); await comando('ajuda');
+      expect(privados.length).toBeGreaterThan(0); sohIngles(privados.map((p) => p.replace('zé', ''))); sohIngles(mensagem);
+    });
+    it('a mensagem fica no idioma de quem abriu, e o aviso particular, no de quem clicou', async () => {
+      await comando('sortear'); await clique('sortear', 'pt-BR', {}, 2); expect(JSON.stringify(mensagem)).toContain('Teams drawn!');
+      expect(await clique('nomes', 'pt-BR')).toMatchObject({ data: { title: 'Nomes dos times' } });
+      onde = {}; await clique('mover', 'pt-BR', {}, 7); expect(privados.at(-1)).toContain('Só quem está na call');
+    });
+    it('/idioma fixa para todo mundo e só o automático desfaz', async () => {
+      await comando('idioma', { idioma: 'en' }, 'pt-BR'); expect(JSON.stringify([mensagem, privados])).toContain('From now on I speak **English**');
+      expect([...blob.arquivos]).toEqual([[`idiomas/${retrato().id}`, 'en']]);
+      await comando('sortear', {}, 'pt-BR'); sohIngles(mensagem); sohIngles(await clique('nomes', 'pt-BR'));
+      await comando('idioma', { idioma: 'pt' }, 'en-US'); await comando('sortear', { times: 2 }); expect(JSON.stringify(mensagem)).toContain('Times sorteados!');
+      await comando('idioma', { idioma: 'auto' }); expect(blob.arquivos.size).toBe(0);
+      await comando('sortear', { times: 2 }); expect(JSON.stringify(mensagem)).toContain('Teams drawn!');
+    });
+    it('lê o idioma guardado uma vez só e, se o armazenamento cair, sorteia no automático', async () => {
+      blob.arquivos.set(`idiomas/${retrato().id}`, 'en');
+      await comando('sortear', {}, 'pt-BR'); await comando('sortear', {}, 'pt-BR'); expect(JSON.stringify(mensagem)).toContain('Ready to draw'); expect(blob.leituras).toBe(1);
+      seq += 1000; blob.quebrado = true;
+      await comando('sortear', {}, 'pt-BR'); expect(JSON.stringify(mensagem)).toContain('Bora sortear');
+      await comando('idioma', { idioma: 'en' }, 'pt-BR'); expect(JSON.stringify([mensagem, privados])).toContain('Não consegui guardar o idioma');
+    });
+    it('a call chamada Time 1 serve a um sorteio em inglês', async () => {
+      canais.push(canal(40, 'time 1'), canal(41, 'Team 2')); await comando('sortear', { times: 2 }); await clique('mover');
+      expect(naSala(ID(40)).length + naSala(ID(41)).length).toBe(5);
+    });
   });
   it('sem ninguém de call no sorteio, o botão não aparece', () => {
     const e = { ...base, livres: ['Ana', 'Bia'] };

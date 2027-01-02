@@ -7,7 +7,7 @@
 Bot de Discord que sorteia times entre as pessoas de uma call.<br>
 Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal.
 
-**[Adicionar ao Discord](https://sorteco.cotoo.dev/adicionar)** · [Site](https://sorteco.cotoo.dev) · [Ajuda](https://sorteco.cotoo.dev/ajuda) · [Quick Start](#quick-start) · [Documentação](#documentação)
+**[Adicionar ao Discord](https://sorteco.cotoo.dev/adicionar)** · [Site](https://sorteco.cotoo.dev) · [Ajuda](https://sorteco.cotoo.dev/ajuda) · [English](https://sorteco.cotoo.dev/en) · [Quick Start](#quick-start) · [Documentação](#documentação)
 
 </div>
 
@@ -16,6 +16,10 @@ Ele lê quem está na call, divide todos ao acaso e publica o resultado no canal
 1. Entre em uma call e use `/sortear`.
 2. Ajuste os participantes e os times, se precisar.
 3. Clique em **Sortear**.
+
+Para ver um resumo no próprio Discord, use `/ajuda`.
+
+O bot fala português e inglês, conforme o Discord de quem usa. Para fixar um idioma no servidor, use `/idioma`.
 
 Com pressa? Preencha qualquer opção e o sorteio sai direto, sem abrir o painel:
 
@@ -42,8 +46,9 @@ cp .env.example .env
 Preencha o `.env`, que explica onde encontrar cada valor. Cadastre `DISCORD_APPLICATION_ID`, `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY` e `SITE_URL` também na Vercel, em produção. Depois, publique e conecte o bot:
 
 ```bash
+npx vercel@latest blob create-store sorteco --access private   # guarda o idioma fixo de cada servidor
 npx vercel@latest deploy --prod
-npm run registrar   # cria os comandos no Discord
+npm run registrar   # cria os comandos e a descrição no Discord
 npm run ligar       # conecta o Discord ao bot
 ```
 

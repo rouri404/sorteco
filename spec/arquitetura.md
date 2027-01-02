@@ -7,6 +7,7 @@
 | Conexão | Cliques por HTTP e leitura rápida das calls pelo Gateway | Dispensa um processo sempre ligado |
 | Intents | `Guilds` e `GuildVoiceStates` | Nenhum é privilegiado, e o bot não lê mensagens |
 | Dados | O estado do painel viaja na própria mensagem | Dispensa banco de dados |
+| Idioma fixo | Um Vercel Blob privado guarda `idiomas/<servidor>` com `pt` ou `en`, e o cache evita ler toda vez | É o único dado que precisa durar. Um banco seria demais para duas letras por servidor |
 | Sorteio aberto | O cache da Vercel anota, por até um dia, os IDs da mensagem, da call e de quem abriu | Permite tirar os botões dos sorteios antigos sem ler o canal. Se a anotação se perder, os botões antigos só continuam lá |
 | Sorteio | Fisher-Yates com `crypto.randomInt` | Dá a mesma chance a todas as divisões |
 
@@ -26,9 +27,14 @@
 | `src/calls.ts` | Lê as calls e verifica quem pode vê-las |
 | `src/sorteio.ts` | Divide as pessoas e valida os nomes |
 | `src/mudanca.ts` | Escolhe a call de cada time e move as pessoas |
+| `src/idioma.ts` | Escolhe o idioma e guarda o que o servidor fixou |
 | `src/estado.ts` | Guarda e recupera o estado do painel |
 | `src/telas.ts` | Monta o painel, o resultado e as janelas |
 | `src/discord.ts` | Chama a API e confere assinaturas |
+
+## Textos em dois idiomas
+
+Cada texto fica em um lugar só, com as duas versões lado a lado: `L('português', 'inglês')` nas telas, `t(...)` nos recados e os dois no `ErroDeUso`. O idioma só é escolhido na hora de enviar. `tests/bot.test.ts` percorre o bot em inglês e acusa português que escapar.
 
 ## Limites do Discord
 

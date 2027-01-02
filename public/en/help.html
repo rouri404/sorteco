@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help | Sorteco</title>
+<meta name="description" content="How to draw teams with Sorteco, what each /draw option does and what to do when it can’t move people.">
+<meta name="theme-color" content="#37237c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sorteco">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Sorteco help">
+<meta property="og:description" content="The /draw options, the buttons and what to do when something doesn’t work.">
+<meta property="og:url" content="https://sorteco.cotoo.dev/en/help">
+<meta property="og:image" content="https://sorteco.cotoo.dev/previa-en.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="pt-BR" href="https://sorteco.cotoo.dev/ajuda">
+<link rel="alternate" hreflang="en" href="https://sorteco.cotoo.dev/en/help">
+<link rel="alternate" hreflang="x-default" href="https://sorteco.cotoo.dev/ajuda">
+<link rel="icon" type="image/png" sizes="256x256" href="/sorteco.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/logo-simbolo.svg">
+<link rel="preload" href="/fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Antes da primeira pintura: tema, som e se a pessoa acabou de chegar. Gêmea da página em português: mudou uma, mude a outra.
+  { const r = document.documentElement; r.classList.add('js');
+    try { if (localStorage.getItem('sorteco:tema') === 'escuro') r.dataset.tema = 'escuro'; if (localStorage.getItem('sorteco:som') === '1') r.dataset.som = '1';
+      if (!sessionStorage.getItem('sorteco:chegou')) { sessionStorage.setItem('sorteco:chegou', '1'); r.classList.add('chegou'); } } catch {} }
+</script>
+<link rel="stylesheet" href="/estilo.css?v=10">
+<link rel="stylesheet" href="/vida.css?v=11">
+<link rel="stylesheet" href="/ajuda.css?v=2">
+<script src="/ajuda.js?v=2" type="module"></script>
+<script src="/vida.js?v=13" type="module"></script>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="ajuda">
+<a class="pular" href="#comecar">Skip to content</a>
+<header class="topo">
+  <a class="marca" href="/en" aria-label="Sorteco, home">
+    <svg viewBox="2 -9 274 74" aria-hidden="true"><path d="M30 17v-3c-1-3 7-2 6-5s-6-1-4-5" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="-1.5" r="5.5" fill="#f0503f"/><rect x="4" y="18" width="56" height="44" rx="15" fill="#fffdf8" stroke="#1e1640" stroke-width="4"/><rect x="11.5" y="25.5" width="41" height="29" rx="9.5" fill="#1e1640"/><circle cx="23" cy="36.5" r="5.4" fill="#5cf7d0"/><path d="M36.5 38q4.5-6 9 0" fill="none" stroke="#5cf7d0" stroke-width="3.8" stroke-linecap="round"/><path d="M27 46.2q5 4.6 10 0" fill="none" stroke="#5cf7d0" stroke-width="3.6" stroke-linecap="round"/><path transform="translate(74.00 60.5) scale(0.0580 -0.0580)" d="M295 -17Q234 -17 182 1Q130 19 89 54Q49 89 22 142L145 221Q173 178 215 155Q256 131 304 131Q344 131 364 147Q384 163 384 189Q384 205 375 218Q366 231 341 242Q316 254 270 264Q184 284 134 314Q84 344 63 387Q42 429 42 483Q42 543 73 592Q103 640 160 668Q218 697 296 697Q385 697 447 662Q509 627 544 571L421 483Q396 516 358 530Q321 544 285 544Q248 544 227 530Q205 516 205 490Q205 466 228 451Q250 435 316 420Q400 400 452 371Q504 342 529 299Q553 257 553 196Q553 134 522 86Q490 38 433 10Q375 -17 295 -17Z" fill="#fffdf8"/><path transform="translate(106.83 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/><path transform="translate(138.84 60.5) scale(0.0580 -0.0580)" d="M168 490 210 353V0H48V490ZM172 258 146 269V397L156 408Q168 426 192 448Q215 470 245 486Q276 503 309 503Q325 503 338 500Q351 498 358 493V345H325Q263 345 224 325Q186 304 172 258Z" fill="#fffdf8"/><path transform="translate(160.13 60.5) scale(0.0580 -0.0580)" d="M280 -8Q193 -8 144 33Q94 74 94 169V484L92 490L126 609H256V213Q256 177 273 162Q289 147 316 147Q331 147 345 150Q358 153 367 156V4Q348 -2 327 -5Q306 -8 280 -8ZM18 340V490H367V340Z" fill="#fffdf8"/><path transform="translate(183.45 60.5) scale(0.0580 -0.0580)" d="M266 -9Q192 -9 137 22Q81 53 50 110Q19 167 19 245Q19 320 50 378Q81 436 137 469Q192 503 266 503Q343 503 398 468Q453 433 483 375Q513 318 513 247Q513 231 512 218Q511 205 509 197H140V307H384L370 271Q370 318 345 348Q320 378 268 378Q220 378 192 350Q164 322 164 275V220Q164 169 194 141Q224 114 278 114Q321 114 346 130Q372 147 389 173L497 115Q466 58 406 24Q346 -9 266 -9Z" fill="#fffdf8"/><path transform="translate(213.84 60.5) scale(0.0580 -0.0580)" d="M271 -13Q196 -13 139 20Q83 53 51 112Q19 171 19 246Q19 320 51 378Q83 436 139 469Q196 503 271 503Q356 503 417 462Q478 421 504 352L359 286Q346 314 326 330Q306 345 273 345Q234 345 208 318Q181 291 181 246Q181 199 208 172Q234 146 273 146Q306 146 326 161Q346 176 359 203L504 139Q478 70 416 28Q355 -13 271 -13Z" fill="#fffdf8"/><path transform="translate(243.01 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/></svg>
+  </a>
+  <nav aria-label="Site"><a href="/en#sorteio">Draw on the site</a><div class="teclas"><button class="tecla" type="button" data-tecla="som" aria-pressed="false" aria-label="Sound" title="Sound"><i></i></button><button class="tecla" type="button" data-tecla="tema" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><i></i></button><a class="tecla" href="/ajuda" hreflang="pt-BR" lang="pt-BR" data-tecla="idioma" draggable="false" aria-label="Ler em português" title="Ler em português"><i></i></a><a class="tecla" href="https://github.com/rouri404/sorteco" data-tecla="github" draggable="false" aria-label="Code on GitHub" title="Code on GitHub"><i></i></a></div></nav>
+</header>
+
+<main>
+<div class="capa">
+  <div><h1>How to use Sorteco</h1><p>Join a voice channel, use <kbd>/draw</kbd> and click Draw. The rest of this page is for when you want more.</p></div>
+  <img src="/sorteco.png" width="256" height="256" alt="">
+</div>
+
+<div class="guia">
+<div class="indice" role="navigation" aria-label="On this page">
+  <ul>
+    <li><a href="#comecar">Getting started</a></li>
+    <li><a href="#opcoes">/draw options</a></li>
+    <li><a href="#botoes">Panel and buttons</a></li>
+    <li><a href="#divisao">How it splits</a></li>
+    <li><a href="#mover">Moving the teams</a></li>
+    <li><a href="#idioma">Language</a></li>
+    <li><a href="#problemas">Not working?</a></li>
+  </ul>
+</div>
+
+<div class="texto-guia">
+<section id="comecar" aria-labelledby="t-comecar">
+  <h2 id="t-comecar">Getting started</h2>
+  <ol class="passos">
+    <li><a href="/adicionar">Add Sorteco</a> to your server. Whoever does it needs to be able to manage the server.</li>
+    <li>Join a voice channel with the people who will play.</li>
+    <li>In a text channel, use <kbd>/draw</kbd>. The panel opens with everyone from the voice channel on the list.</li>
+    <li>Click <strong>Draw</strong>. The teams show up in the channel, without notifying anyone.</li>
+  </ol>
+  <p class="depois"><kbd>/start</kbd> does the same as <kbd>/draw</kbd>, and <kbd>/help</kbd> shows a summary right on Discord, only to you.</p>
+  <p class="depois">If your Discord isn’t in English, the commands are <kbd>/sortear</kbd> and <kbd>/ajuda</kbd>, and the bot replies in Portuguese. <a href="#idioma">You can change that</a>.</p>
+</section>
+
+<section id="opcoes" aria-labelledby="t-opcoes">
+  <h2 id="t-opcoes">/draw options</h2>
+  <p>They’re all optional. Fill in any of them and the draw happens right away, without opening the panel. Tap the options to see what the command looks like.</p>
+  <div class="comando">
+    <p class="barra" id="barra"><b>/draw</b> <span class="par"><i>teams</i><span>3</span></span></p>
+    <p class="faz" id="faz" aria-live="polite">Draws 3 teams from your voice channel.</p>
+  </div>
+  <ul class="opcoes">
+      <li><button type="button" class="op" data-op="times" aria-pressed="true" data-diz="takes it out">teams</button><p>How many teams, from 2 to 10. Without it, the number of names counts. Without both, it’s 2.</p></li>
+      <li><button type="button" class="op" data-op="nomes" aria-pressed="false" data-diz="adds it in">names</button><p>Team names, separated by commas. Missing ones become Team 2, Team 3 and so on.</p></li>
+      <li><button type="button" class="op" data-op="call" aria-pressed="false" data-diz="adds it in">voice</button><p>Draws from another voice channel, which must have people in it and be visible to you. Yours is the default.</p></li>
+      <li><button type="button" class="op" data-op="adicionar" aria-pressed="false" data-diz="adds it in">add</button><p>Who plays but isn’t in the voice channel. Tag them with @ or type the names of people who aren’t on the server, separated by commas. Roles don’t work.</p></li>
+      <li><button type="button" class="op" data-op="fora" aria-pressed="false" data-diz="adds it in">out</button><p>Who is in the voice channel but not playing. Tag them with @.</p></li>
+      <li><button type="button" class="op" data-op="separar" aria-pressed="false" data-diz="adds it in">split</button><p>Who can’t end up on the same team, like your two best players. Tag at least 2 people with @.</p></li>
+  </ul>
+  <p>To tag someone, type @ and pick the person from the list Discord opens. If something goes wrong, the panel opens with what the bot understood, and only you see why.</p>
+</section>
+
+<section id="botoes" aria-labelledby="t-botoes">
+  <h2 id="t-botoes">Panel and buttons</h2>
+  <h3>Panel menus</h3>
+  <ul class="botoes">
+      <li><span class="menu">Voice channel</span><p>Yours is already picked, and the others with people in them are on the list. To draw without one, choose <strong>No voice channel: only who I add</strong>.</p></li>
+      <li><span class="menu">Who’s playing</span><p>Everyone in the voice channel is already selected, except bots. Unselect whoever is just watching and select server members who aren’t in the channel. With more than 25 people, this menu only adds, and the <strong>Who’s out</strong> button takes people out.</p></li>
+      <li><span class="menu">2 teams</span><p>From 2 to 10 teams, with at least one person for each.</p></li>
+  </ul>
+  <h3>Panel buttons</h3>
+  <ul class="botoes">
+      <li><span class="bt verde"><img src="/img/emoji/dado.webp" width="20" height="20" alt="">Draw</span><p>Checks the voice channel once more and shows the teams.</p></li>
+      <li><span class="bt "><img src="/img/emoji/adicionar.webp" width="20" height="20" alt="">Add name</span><p>Includes people who aren’t on the server. One name per line, up to 25.</p></li>
+      <li><span class="bt "><img src="/img/emoji/nomes.webp" width="20" height="20" alt="">Team names</span><p>Swaps Team 1 and Team 2 for any names you like. One per line, up to 50 characters, no repeats.</p></li>
+      <li><span class="bt "><img src="/img/emoji/separar.webp" width="20" height="20" alt="">Split</span><p>Spreads the selected people across the teams. Everything else stays random, and the result says how many were split.</p></li>
+      <li><span class="bt "><img src="/img/emoji/sorteco_dorme.webp" width="20" height="20" alt="">Who’s out</span><p>Only shows up with more than 25 people. With fewer, just unselect them in the menu.</p></li>
+      <li><span class="bt vermelho"><img src="/img/emoji/cancelar.webp" width="20" height="20" alt="">Cancel</span><p>Deletes the panel. If you came from Adjust, it brings the teams back.</p></li>
+  </ul>
+  <h3>Result buttons</h3>
+  <ul class="botoes">
+      <li><span class="bt azul"><img src="/img/emoji/dado.webp" width="20" height="20" alt="">Draw again</span><p>Posts another draw, including whoever joined later and without repeating the same split.</p></li>
+      <li><span class="bt "><img src="/img/emoji/mover.webp" width="20" height="20" alt="">Move to voice channels</span><p>Sends each team to its own voice channel. Only shows up if someone in the draw was in the voice channel.</p></li>
+      <li><span class="bt "><img src="/img/emoji/juntar.webp" width="20" height="20" alt="">Bring everyone back</span><p>Returns everyone to the original voice channel. Only shows up while the teams are split up.</p></li>
+      <li><span class="bt "><img src="/img/emoji/ajustar.webp" width="20" height="20" alt="">Adjust</span><p>Reopens the panel, already filled in, in the same message.</p></li>
+  </ul>
+  <h3>Who can click</h3>
+  <p>Whoever opened the panel and anyone in the voice channel of the draw. To move people or bring them back, you need to be in one of the draw’s voice channels or already have the <strong>Move Members</strong> permission.</p>
+</section>
+
+<section id="divisao" aria-labelledby="t-divisao">
+  <h2 id="t-divisao">How it splits</h2>
+  <ul class="lista">
+    <li>Everyone has the same chance of landing on each team, unless you use <strong>Split</strong>.</li>
+    <li>If the numbers don’t add up, teams differ by one person. Which team gets the extra one is random too.</li>
+    <li>The order of names within each team is random too. If you need a captain, go with the first one.</li>
+  </ul>
+</section>
+
+<section id="mover" aria-labelledby="t-mover">
+  <h2 id="t-mover">Moving the teams</h2>
+  <p>The bot picks the voice channels by itself. Usually one team stays where it is, and the others go to the nearest empty channels.</p>
+  <h3>To always use the same channels</h3>
+  <p>Name them after the teams, like <strong>Team 1</strong> and <strong>Team 2</strong>. If you use other names in the draw, use the same ones for the channels.</p>
+  <h3>Which channels it won’t use</h3>
+  <p>Ones with people outside the draw, ones too small for the team, the AFK channel and any the bot or someone in the group can’t open.</p>
+  <h3>Who it moves</h3>
+  <p>Only people in the draw’s voice channels. It won’t pull anyone from another channel.</p>
+</section>
+
+<section id="idioma" aria-labelledby="t-idioma">
+  <h2 id="t-idioma">Language</h2>
+  <p>Sorteco speaks English and Portuguese. With nothing set up, each draw uses the Discord language of whoever opened it, and private notices use the language of whoever clicked.</p>
+  <h3>To set one language for the server</h3>
+  <p>Use <kbd>/language</kbd> and pick English or Português. Only people who can manage the server see this command. To undo it, pick Automatic.</p>
+  <h3>Command names</h3>
+  <p>Discord picks them based on each person’s app language, and <kbd>/language</kbd> doesn’t change that. In Portuguese, they’re <kbd>/sortear</kbd>, <kbd>/ajuda</kbd> and <kbd>/idioma</kbd>.</p>
+</section>
+
+<section id="problemas" aria-labelledby="t-problemas">
+  <h2 id="t-problemas">Not working?</h2>
+  <div class="problema" id="call-privada">
+    <h3>The bot says the voice channel is closed to it</h3>
+    <p>A channel’s own rules outrank the server permissions, so allowing the bot on the server isn’t enough. A server admin can fix it like this:</p>
+    <ol>
+      <li>On the voice channel, open <strong>Edit Channel</strong> and then <strong>Permissions</strong>.</li>
+      <li>Add the <strong>Sorteco</strong> role.</li>
+      <li>Allow <strong>View Channel</strong>, <strong>Connect</strong> and <strong>Move Members</strong>.</li>
+      <li>Go back to the result and click <strong>Move to voice channels</strong> again.</li>
+    </ol>
+    <p>If you’d rather not touch the channel, run the draw in one that’s open.</p>
+  </div>
+  <div class="problema" id="permissao">
+    <h3>The bot asks for the Connect and Move Members permissions</h3>
+    <p>A server admin opens the <strong>allow it here</strong> link in the notice and confirms. It’s once per server. The draw works even without it.</p>
+  </div>
+  <div class="problema" id="calls-vazias">
+    <h3>The bot says an empty voice channel is missing</h3>
+    <p>Each team needs a voice channel. There may be an empty one it won’t use because it’s too small, or closed to the bot or to someone in the group. Create another one that everyone can open and click again.</p>
+  </div>
+  <div class="problema" id="opcoes-sumiram">
+    <h3>The options don’t show up in /draw</h3>
+    <p>Reload Discord with <kbd>Ctrl</kbd> + <kbd>R</kbd>. On your phone, close and reopen the app. If your Discord isn’t in English, the command is <kbd>/sortear</kbd>, and the options are <em lang="pt-BR">times</em>, <em lang="pt-BR">nomes</em>, <em lang="pt-BR">call</em>, <em lang="pt-BR">adicionar</em>, <em lang="pt-BR">fora</em> and <em lang="pt-BR">separar</em>.</p>
+  </div>
+  <div class="problema" id="sem-botoes">
+    <h3>An old result lost its buttons</h3>
+    <p>That’s on purpose: only the latest draw can be used, so nobody moves people by the wrong teams. The old teams stay in the channel.</p>
+    <p>Each person has one open draw per channel. If you use <kbd>/draw</kbd> again, the panel that was open goes away.</p>
+  </div>
+  <div class="problema" id="muitos-sorteios">
+    <h3>The bot says there were too many draws today</h3>
+    <p>Discord limits how many times a day the bot can check the voice channels. Try again later.</p>
+  </div>
+  <p>Something else? <a href="https://github.com/rouri404/sorteco/issues">Tell us what happened on GitHub</a>, with a screenshot if you can.</p>
+</section>
+</div>
+</div>
+</main>
+
+<footer>
+  <div><p>Bring Sorteco to your server.</p><a class="botao" href="/adicionar">Add to Discord</a><p class="legal-links"><a href="/en">Home</a> <a href="/en/privacy">Privacy</a> <a href="/en/terms">Terms of use</a> <a href="/ajuda" hreflang="pt-BR" lang="pt-BR">Português</a> <a class="github" href="https://github.com/rouri404/sorteco"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Code on GitHub</a></p></div>
+  <img src="/img/dado-1.webp" width="210" height="190" alt="" loading="lazy"><img src="/img/dado-0.webp" width="210" height="190" alt="" loading="lazy"><img src="/img/dado-2.webp" width="210" height="190" alt="" loading="lazy">
+</footer>
+</body>
+</html>

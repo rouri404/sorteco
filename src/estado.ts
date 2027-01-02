@@ -1,4 +1,5 @@
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import type { Idioma } from './idioma.js';
 import { ErroDeUso } from './sorteio.js';
 
 /** Tudo o que o painel precisa lembrar. Viaja na própria mensagem, sem banco. */
@@ -17,6 +18,10 @@ export interface Estado {
   salas: string[];
   /** Quem não deve cair no mesmo time. */
   separados: string[];
+  /** O idioma da mensagem, decidido por quem abriu. Mensagens antigas não têm: são em português. */
+  idioma?: Idioma;
+  /** O servidor fixou o idioma, então os avisos particulares também seguem ele. */
+  fixo?: boolean;
   /** Só no painel aberto por Ajustar: o resultado que estava na mensagem, para poder voltar. */
   antes?: Antes;
 }
@@ -39,23 +44,25 @@ const deId36 = (s: string) => {
   return n.toString();
 };
 
-const empacotar = (e: Estado): unknown[] => [1, id36(e.dono), e.call && id36(e.call), e.naCall.map(id36).join(' '), e.extras.map(id36).join(' '), e.fora.map(id36).join(' '), e.livres, e.times, e.nomes, e.grupos, e.salas.map((s) => s && id36(s)), e.separados.map(id36).join(' '), ...(e.antes ? [[empacotar({ ...e.antes.estado, antes: undefined }), e.antes.quem, MUDANCAS.indexOf(e.antes.mudanca)]] : [])];
+/** 0: português automático, 1: inglês automático, 2 e 3: os mesmos, fixados pelo servidor. */
+const falas = (e: Estado) => Number(e.idioma === 'en') + 2 * Number(!!e.fixo);
+const empacotar = (e: Estado): unknown[] => [1, id36(e.dono), e.call && id36(e.call), e.naCall.map(id36).join(' '), e.extras.map(id36).join(' '), e.fora.map(id36).join(' '), e.livres, e.times, e.nomes, e.grupos, e.salas.map((s) => s && id36(s)), e.separados.map(id36).join(' '), ...(e.antes ? [[empacotar({ ...e.antes.estado, antes: undefined }), e.antes.quem, MUDANCAS.indexOf(e.antes.mudanca)]] : falas(e) ? [0] : []), ...(falas(e) ? [falas(e)] : [])];
 
 export function guardar(e: Estado): string {
   const url = `${site()}#${deflateRawSync(JSON.stringify(empacotar(e)), { level: 9 }).toString('base64url')}`;
-  if (url.length > LIMITE_URL) throw new ErroDeUso('É gente demais para um sorteio só. Tire alguns nomes ou escolha uma call menor.');
+  if (url.length > LIMITE_URL) throw new ErroDeUso('É gente demais para um sorteio só. Tire alguns nomes ou escolha uma call menor.', 'That’s too many people for one draw. Take some names out or choose a smaller voice channel.');
   return url;
 }
 
 export function recuperar(url: string | undefined): Estado {
   const codigo = url?.split('#')[1];
-  if (!codigo) throw new ErroDeUso('Não consegui ler este painel. Use **/sortear** para abrir outro.');
+  if (!codigo) throw new ErroDeUso('Não consegui ler este painel. Use **/sortear** para abrir outro.', 'I couldn’t read this panel. Use **/draw** to open another one.');
   return desempacotar(JSON.parse(inflateRawSync(Buffer.from(codigo, 'base64url')).toString()));
 }
 
-function desempacotar([, dono, call, naCall, extras, fora, livres, times, nomes, grupos, salas, separados, antes]: any[]): Estado {
+function desempacotar([, dono, call, naCall, extras, fora, livres, times, nomes, grupos, salas, separados, antes, fala = 0]: any[]): Estado {
   const ids = (s: string) => (s ? s.split(' ').map(deId36) : []);
-  return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes, grupos: grupos ?? [], salas: (salas ?? []).map((s: string) => s && deId36(s)), separados: ids(separados), ...(antes && { antes: { estado: desempacotar(antes[0]), quem: antes[1], mudanca: MUDANCAS[antes[2]]! } }) }; // mensagens antigas não têm os últimos
+  return { dono: deId36(dono), call: call && deId36(call), naCall: ids(naCall), extras: ids(extras), fora: ids(fora), livres, times, nomes, grupos: grupos ?? [], salas: (salas ?? []).map((s: string) => s && deId36(s)), separados: ids(separados), ...(fala % 2 && { idioma: 'en' as const }), ...(fala > 1 && { fixo: true }), ...(antes && { antes: { estado: desempacotar(antes[0]), quem: antes[1], mudanca: MUDANCAS[antes[2]]! } }) }; // mensagens antigas não têm os últimos
 }
 
 const MAX_NO_MENU = 25; // limite do Discord

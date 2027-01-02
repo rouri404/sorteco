@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteco: random teams for your Discord voice channel</title>
+<meta name="description" content="Sorteco is a Discord bot that splits the people in your voice channel into random teams. Try the draw right on the page.">
+<meta name="theme-color" content="#37237c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sorteco">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Who plays with whom?">
+<meta property="og:description" content="Sorteco is a Discord bot that splits the people in your voice channel into random teams.">
+<meta property="og:url" content="https://sorteco.cotoo.dev/en">
+<meta property="og:image" content="https://sorteco.cotoo.dev/previa-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sorteco, a robot with a die for a head, standing with a die in its hand between the words Who plays and with whom?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="pt-BR" href="https://sorteco.cotoo.dev/">
+<link rel="alternate" hreflang="en" href="https://sorteco.cotoo.dev/en">
+<link rel="alternate" hreflang="x-default" href="https://sorteco.cotoo.dev/">
+<link rel="icon" type="image/png" sizes="256x256" href="/sorteco.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/logo-simbolo.svg">
+<link rel="preload" href="/fonte/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // Antes da primeira pintura: tema, som e se a pessoa acabou de chegar. Gêmea da página em português: mudou uma, mude a outra.
+  { const r = document.documentElement; r.classList.add('js');
+    try { if (localStorage.getItem('sorteco:tema') === 'escuro') r.dataset.tema = 'escuro'; if (localStorage.getItem('sorteco:som') === '1') r.dataset.som = '1';
+      if (!sessionStorage.getItem('sorteco:chegou')) { sessionStorage.setItem('sorteco:chegou', '1'); r.classList.add('chegou'); } } catch {} }
+</script>
+<link rel="stylesheet" href="/estilo.css?v=10">
+<link rel="stylesheet" href="/vida.css?v=11">
+<link rel="stylesheet" href="/demo.css?v=2">
+<script>
+  // Abertura só na primeira visita, no topo da página e para quem aceita movimento.
+  try { if (!localStorage.getItem('sorteco:visto') && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('entrando'); } catch {}
+</script>
+<script src="/sorteio.js?v=11" type="module"></script>
+<script src="/demo.js?v=6" type="module"></script>
+<script src="/vida.js?v=13" type="module"></script>
+<script>
+  // O link do bot traz o estado do sorteio depois do #. Ele sai do endereço antes da contagem de visitas.
+  if (location.hash.length > 20) history.replaceState(null, '', location.pathname + location.search);
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<div class="entrada" aria-hidden="true"><i></i><i></i><b>Ana</b></div>
+<a class="pular" href="#sorteio">Skip to the draw</a>
+
+<header class="topo">
+  <a class="marca" href="/en" aria-label="Sorteco, home">
+    <svg viewBox="2 -9 274 74" aria-hidden="true"><path d="M30 17v-3c-1-3 7-2 6-5s-6-1-4-5" fill="none" stroke="#fffdf8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="-1.5" r="5.5" fill="#f0503f"/><rect x="4" y="18" width="56" height="44" rx="15" fill="#fffdf8" stroke="#1e1640" stroke-width="4"/><rect x="11.5" y="25.5" width="41" height="29" rx="9.5" fill="#1e1640"/><circle cx="23" cy="36.5" r="5.4" fill="#5cf7d0"/><path d="M36.5 38q4.5-6 9 0" fill="none" stroke="#5cf7d0" stroke-width="3.8" stroke-linecap="round"/><path d="M27 46.2q5 4.6 10 0" fill="none" stroke="#5cf7d0" stroke-width="3.6" stroke-linecap="round"/><path transform="translate(74.00 60.5) scale(0.0580 -0.0580)" d="M295 -17Q234 -17 182 1Q130 19 89 54Q49 89 22 142L145 221Q173 178 215 155Q256 131 304 131Q344 131 364 147Q384 163 384 189Q384 205 375 218Q366 231 341 242Q316 254 270 264Q184 284 134 314Q84 344 63 387Q42 429 42 483Q42 543 73 592Q103 640 160 668Q218 697 296 697Q385 697 447 662Q509 627 544 571L421 483Q396 516 358 530Q321 544 285 544Q248 544 227 530Q205 516 205 490Q205 466 228 451Q250 435 316 420Q400 400 452 371Q504 342 529 299Q553 257 553 196Q553 134 522 86Q490 38 433 10Q375 -17 295 -17Z" fill="#fffdf8"/><path transform="translate(106.83 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/><path transform="translate(138.84 60.5) scale(0.0580 -0.0580)" d="M168 490 210 353V0H48V490ZM172 258 146 269V397L156 408Q168 426 192 448Q215 470 245 486Q276 503 309 503Q325 503 338 500Q351 498 358 493V345H325Q263 345 224 325Q186 304 172 258Z" fill="#fffdf8"/><path transform="translate(160.13 60.5) scale(0.0580 -0.0580)" d="M280 -8Q193 -8 144 33Q94 74 94 169V484L92 490L126 609H256V213Q256 177 273 162Q289 147 316 147Q331 147 345 150Q358 153 367 156V4Q348 -2 327 -5Q306 -8 280 -8ZM18 340V490H367V340Z" fill="#fffdf8"/><path transform="translate(183.45 60.5) scale(0.0580 -0.0580)" d="M266 -9Q192 -9 137 22Q81 53 50 110Q19 167 19 245Q19 320 50 378Q81 436 137 469Q192 503 266 503Q343 503 398 468Q453 433 483 375Q513 318 513 247Q513 231 512 218Q511 205 509 197H140V307H384L370 271Q370 318 345 348Q320 378 268 378Q220 378 192 350Q164 322 164 275V220Q164 169 194 141Q224 114 278 114Q321 114 346 130Q372 147 389 173L497 115Q466 58 406 24Q346 -9 266 -9Z" fill="#fffdf8"/><path transform="translate(213.84 60.5) scale(0.0580 -0.0580)" d="M271 -13Q196 -13 139 20Q83 53 51 112Q19 171 19 246Q19 320 51 378Q83 436 139 469Q196 503 271 503Q356 503 417 462Q478 421 504 352L359 286Q346 314 326 330Q306 345 273 345Q234 345 208 318Q181 291 181 246Q181 199 208 172Q234 146 273 146Q306 146 326 161Q346 176 359 203L504 139Q478 70 416 28Q355 -13 271 -13Z" fill="#fffdf8"/><path transform="translate(243.01 60.5) scale(0.0580 -0.0580)" d="M279 -13Q202 -13 144 20Q86 53 53 111Q20 169 20 244Q20 320 53 378Q86 436 144 469Q202 503 279 503Q357 503 415 469Q474 436 507 378Q539 320 539 244Q539 169 507 111Q474 53 415 20Q357 -13 279 -13ZM279 145Q321 145 348 173Q375 200 375 245Q375 290 348 318Q321 345 279 345Q238 345 211 318Q184 290 184 245Q184 201 211 173Q238 145 279 145Z" fill="#fffdf8"/></svg>
+  </a>
+  <nav aria-label="On this page"><a href="#discord">On Discord</a><a href="#regras">Rules</a><a href="/en/help">Help</a><div class="teclas"><button class="tecla" type="button" data-tecla="som" aria-pressed="false" aria-label="Sound" title="Sound"><i></i></button><button class="tecla" type="button" data-tecla="tema" aria-pressed="false" aria-label="Dark theme" title="Dark theme"><i></i></button><a class="tecla" href="/" hreflang="pt-BR" lang="pt-BR" data-tecla="idioma" draggable="false" aria-label="Ler em português" title="Ler em português"><i></i></a><a class="tecla" href="https://github.com/rouri404/sorteco" data-tecla="github" draggable="false" aria-label="Code on GitHub" title="Code on GitHub"><i></i></a></div></nav>
+</header>
+
+<main>
+<section class="abre" aria-labelledby="titulo">
+  <h1 id="titulo"><span class="a">Who plays </span><span class="b">with whom?</span></h1>
+  <div class="mascote">
+    <img src="/img/mascote.webp" srcset="/img/mascote-720.webp 720w, /img/mascote.webp 1200w" sizes="(max-width: 860px) 440px, 780px" width="1200" height="1200" fetchpriority="high"
+      alt="Sorteco, a robot with a die for a head, standing, winking and holding a die in its palm. Half of its body is coral and the other half is yellow.">
+  </div>
+  <div class="lado a">
+    <p>Sorteco is a Discord bot that splits the people in your voice channel into teams</p>
+    <a class="botao" href="/adicionar">Add to Discord</a>
+  </div>
+  <div class="lado b">
+    <p>On your server, just use <kbd>/draw</kbd> and click Draw</p>
+    <a class="texto" href="#sorteio">Try it on this page</a>
+  </div>
+</section>
+
+<section class="sorteio" id="sorteio" tabindex="-1" aria-labelledby="t-sorteio">
+  <h2 id="t-sorteio">Got the list? Draw right now</h2>
+  <div class="mesa">
+    <form id="form" novalidate>
+      <label for="nomes">Who’s playing <small>One name per line</small></label>
+      <textarea id="nomes" rows="8" spellcheck="false" autocomplete="off" aria-describedby="recado">Ana
+Bia
+Caio
+Duda
+Edu
+Fê
+Zeca</textarea>
+
+      <div class="linha">
+        <label for="times" id="l-times">How many teams</label>
+        <div class="passo">
+          <button type="button" id="menos" aria-label="One team less">−</button>
+          <input id="times" type="number" inputmode="numeric" min="2" max="10" value="2" required>
+          <button type="button" id="mais" aria-label="One more team">+</button>
+        </div>
+      </div>
+
+      <label for="equipes">Team names <small>Optional, one per line</small></label>
+      <textarea id="equipes" rows="2" spellcheck="false" autocomplete="off" placeholder="Team 1&#10;Team 2" aria-describedby="recado"></textarea>
+
+      <button class="botao" id="sortear">Draw</button>
+      <p class="recado" id="recado" role="status"></p>
+    </form>
+    <div class="arena" id="arena" aria-label="Draw result" role="region">
+      <div class="palco" id="palco"><noscript><p>The draw on this page needs JavaScript.</p></noscript></div>
+      <div class="levar" id="levar" hidden>
+        <button type="button" class="botao" id="copiar">Copy teams</button>
+        <button class="botao" id="outro" form="form">Draw again</button>
+        <p id="copia" role="status"></p>
+        <textarea id="texto-times" rows="6" readonly hidden aria-label="Teams as text, to copy"></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="filme" id="animacao" aria-labelledby="t-filme">
+  <h2 id="t-filme">Everyone shuffled, teams ready</h2>
+  <div id="filme">
+    <img class="ciclo" src="/video/ciclo.webp" width="1440" height="720" loading="lazy" alt="Sorteco with open arms between a team of coral dice and a team of yellow dice">
+    <button type="button" class="pausa" aria-label="Pause animation" hidden></button>
+  </div>
+</section>
+
+<section class="discord" id="discord" aria-labelledby="t-discord">
+  <div class="passos">
+    <h2 id="t-discord">On Discord, the list fills itself in</h2>
+    <ol>
+      <li><h3>Use <kbd>/draw</kbd> in a text channel</h3><p>If you’re in a voice channel, it’s already picked, with everyone on the list. Bots only get in if you choose them. With <kbd>/draw teams:3</kbd>, the draw happens right away. <a href="/en/help#opcoes">See every option</a></p></li>
+      <li><h3>Sort out who plays</h3><p>Add server members or plain names, take out whoever is just watching and choose how many teams you want. Anyone in the voice channel can change it too.</p></li>
+      <li><h3>Click Draw</h3><p>The panel turns into the result, and everyone in the channel sees the teams.</p></li>
+      <li><h3>Send each team to its own voice channel</h3><p>One click splits the teams up, and another brings everyone back.</p></li>
+    </ol>
+  </div>
+  <figure>
+    <div class="dc" id="demo" role="group" aria-label="Sorteco demo on Discord"><noscript><p>The bot demo needs JavaScript.</p></noscript></div>
+    <figcaption>Go ahead and click. The people are made up, and on a server the panel has more options.</figcaption>
+  </figure>
+</section>
+
+<section class="regras" id="regras" aria-labelledby="t-regras">
+  <h2 id="t-regras">The six faces of the draw</h2>
+  <ol id="faces">
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="32" cy="32" r="7"/></svg><div><h3>One draw, no favorites</h3><p>Everyone has the same chance of landing on each team, unless you choose to keep people apart.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="19" r="6"/></svg><div><h3>Two teams, or up to ten</h3><p>Two is the default. All you need is at least one person per team.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="46" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="46" cy="18" r="6"/></svg><div><h3>Three ways in</h3><p>Be in the voice channel, get added as a server member or have your name typed in.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="19" r="6"/><circle cx="45" cy="19" r="6"/><circle cx="19" cy="45" r="6"/><circle cx="45" cy="45" r="6"/></svg><div><h3>Four on one side, three on the other</h3><p>If the numbers don’t add up, teams differ by one person, never more.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="18" cy="18" r="6"/><circle cx="46" cy="18" r="6"/><circle cx="32" cy="32" r="6"/><circle cx="18" cy="46" r="6"/><circle cx="46" cy="46" r="6"/></svg><div><h3>Five minutes later, someone else shows up</h3><p>Drawing again checks the voice channel once more, adds whoever joined and doesn’t repeat the split. The previous result stays in the channel.</p></div></li>
+    <li><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18"/><circle cx="19" cy="16" r="6"/><circle cx="19" cy="32" r="6"/><circle cx="19" cy="48" r="6"/><circle cx="45" cy="16" r="6"/><circle cx="45" cy="32" r="6"/><circle cx="45" cy="48" r="6"/></svg><div><h3>Six names tagged, zero notifications</h3><p>The result shows who is who without buzzing anyone’s phone.</p></div></li>
+  </ol>
+</section>
+</main>
+
+<footer>
+  <div><p>Bring Sorteco to your server. It only asks for permission to see the channels and move each team to its own voice channel.</p><a class="botao" href="/adicionar">Add to Discord</a><p class="legal-links"><a href="/en/help">Help</a> <a href="/en/privacy">Privacy</a> <a href="/en/terms">Terms of use</a> <a href="/" hreflang="pt-BR" lang="pt-BR">Português</a> <a class="github" href="https://github.com/rouri404/sorteco"><svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>Code on GitHub</a></p></div>
+  <img src="/img/dado-1.webp" width="210" height="190" alt="" loading="lazy"><img src="/img/dado-0.webp" width="210" height="190" alt="" loading="lazy"><img src="/img/dado-2.webp" width="210" height="190" alt="" loading="lazy">
+</footer>
+</body>
+</html>

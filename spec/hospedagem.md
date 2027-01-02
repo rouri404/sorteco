@@ -8,6 +8,16 @@ O desenho serve para um servidor ou poucos, por causa do [limite diário de cone
 
 Todo envio para a `main` no GitHub é publicado na Vercel automaticamente. Antes, a Vercel verifica os tipos e executa os testes; se algo falhar, a versão anterior continua no ar.
 
+## Armazenamento
+
+O `/idioma` precisa de um Vercel Blob privado ligado ao projeto, que preenche `BLOB_READ_WRITE_TOKEN` (ou `BLOB_STORE_ID`, nas ligações por OIDC):
+
+```bash
+npx vercel@latest blob create-store sorteco --access private --region iad1   # a mesma região das funções
+```
+
+Sem ele, o bot funciona no idioma automático, e o `/idioma` avisa que não conseguiu guardar. O campo `idioma` de `/saude` diz se o bot publicado consegue lê-lo.
+
 ## Monitoramento
 
 De hora em hora, o GitHub Actions consulta `/saude`, que confere o acesso ao Discord, o endereço do bot e as conexões restantes no dia. Se algo estiver errado, a execução falha e o GitHub avisa por e-mail.

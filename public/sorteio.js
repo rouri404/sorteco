@@ -2,6 +2,7 @@
 const MIN = 2, MAX = 10, MAX_PESSOAS = 25, MAX_NOME = 32, MAX_TIME = 50;
 const CORES = ['#f0503f', '#f5b21a', '#1fb8ae', '#7a5be0', '#4fb4f0', '#ff86b8', '#8cc63f', '#ff8a2b', '#6478e0', '#b9774f'];
 const $ = (id) => document.getElementById(id);
+const en = document.documentElement.lang === 'en', T = (pt, ingles) => (en ? ingles : pt); // a página existe nos dois idiomas
 const arena = $('arena'), nomes = $('nomes'), times = $('times'), equipes = $('equipes'), recado = $('recado');
 const palco = $('palco'), levar = $('levar'), copia = $('copia'), textoTimes = $('texto-times');
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,7 +10,7 @@ const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 class ErroDeUso extends Error { constructor(texto, campo) { super(texto); this.campo = campo; } }
 const chave = (s) => s.normalize('NFC').toLocaleLowerCase('pt-BR');
 const linhas = (s) => s.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-const pessoas = (n) => `${n} ${n === 1 ? 'pessoa' : 'pessoas'}`;
+const pessoas = (n) => T(`${n} ${n === 1 ? 'pessoa' : 'pessoas'}`, `${n} ${n === 1 ? 'person' : 'people'}`);
 
 /** Inteiro de 0 a max - 1, descartando a sobra que favoreceria os primeiros. */
 function inteiro(max) {
@@ -42,14 +43,14 @@ function lerNomes() {
 }
 function lerPedido() {
   const { lista } = lerNomes(), n = Number(times.value);
-  if (!Number.isInteger(n) || n < MIN || n > MAX) throw new ErroDeUso(`Escolha de ${MIN} a ${MAX} times`, times);
-  if (lista.some((p) => [...p].length > MAX_NOME)) throw new ErroDeUso(`Cada nome pode ter até ${MAX_NOME} caracteres`, nomes);
-  if (lista.length > MAX_PESSOAS) throw new ErroDeUso(`Dá para escrever até ${MAX_PESSOAS} nomes`, nomes);
+  if (!Number.isInteger(n) || n < MIN || n > MAX) throw new ErroDeUso(T(`Escolha de ${MIN} a ${MAX} times`, `Choose ${MIN} to ${MAX} teams`), times);
+  if (lista.some((p) => [...p].length > MAX_NOME)) throw new ErroDeUso(T(`Cada nome pode ter até ${MAX_NOME} caracteres`, `Names can have up to ${MAX_NOME} characters`), nomes);
+  if (lista.length > MAX_PESSOAS) throw new ErroDeUso(T(`Dá para escrever até ${MAX_PESSOAS} nomes`, `You can write up to ${MAX_PESSOAS} names`), nomes);
   const faltam = n - lista.length;
-  if (faltam > 0) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${n} times`, nomes);
-  const dados = linhas(equipes.value), titulos = Array.from({ length: n }, (_, i) => dados[i] ?? `Time ${i + 1}`);
-  if (titulos.some((t) => [...t].length > MAX_TIME)) throw new ErroDeUso(`Cada nome de time pode ter até ${MAX_TIME} caracteres`, equipes);
-  if (new Set(titulos.map(chave)).size < n) throw new ErroDeUso('Dois times estão com o mesmo nome', equipes);
+  if (faltam > 0) throw new ErroDeUso(T(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${n} times`, `You need ${faltam} more ${faltam === 1 ? 'person' : 'people'} for ${n} teams`), nomes);
+  const dados = linhas(equipes.value), titulos = Array.from({ length: n }, (_, i) => dados[i] ?? T(`Time ${i + 1}`, `Team ${i + 1}`));
+  if (titulos.some((t) => [...t].length > MAX_TIME)) throw new ErroDeUso(T(`Cada nome de time pode ter até ${MAX_TIME} caracteres`, `Team names can have up to ${MAX_TIME} characters`), equipes);
+  if (new Set(titulos.map(chave)).size < n) throw new ErroDeUso(T('Dois times estão com o mesmo nome', 'Two teams have the same name'), equipes);
   return { lista, n, titulos };
 }
 
@@ -63,7 +64,7 @@ let fim = -Infinity; // quando o último resultado apareceu
 
 /** Cada dado ganha uma pose um pouco diferente. As imagens não têm texto, então podem ser espelhadas. */
 function figura(i, classe, pose) {
-  const img = Object.assign(new Image(210, 190), { src: `img/dado-${i}.webp`, alt: '', className: classe });
+  const img = Object.assign(new Image(210, 190), { src: `/img/dado-${i}.webp`, alt: '', className: classe });
   img.style.transform = `rotate(${[-4, 5, 2, -6, 4, -2, 7][pose % 7]}deg) scaleX(${pose % 2 ? -1 : 1})`;
   return img;
 }
@@ -143,11 +144,11 @@ function monte() {
   parar();
   resultado = null; fim = -Infinity; levar.hidden = true;
   for (const n of [...pecas.keys()]) if (!lista.includes(n)) pecas.delete(n);
-  rotular('Sortear');
+  rotular(T('Sortear', 'Draw'));
   const sobram = linhas(equipes.value).length - Number(times.value);
-  avisar(`${pessoas(lista.length)} no sorteio${repetidos ? ', sem contar os repetidos' : ''}`
-    + (sobram > 0 ? `. ${sobram === 1 ? '1 nome de time fica' : `${sobram} nomes de time ficam`} de fora` : ''));
-  if (!lista.length) { palco.replaceChildren(Object.assign(criar('p', 'Escreva os nomes e eles aparecem aqui'), { className: 'vazia' })); return; }
+  avisar(T(`${pessoas(lista.length)} no sorteio${repetidos ? ', sem contar os repetidos' : ''}`, `${pessoas(lista.length)} in the draw${repetidos ? ', not counting repeats' : ''}`)
+    + (sobram > 0 ? T(`. ${sobram === 1 ? '1 nome de time fica' : `${sobram} nomes de time ficam`} de fora`, `. ${sobram} team ${sobram === 1 ? 'name is' : 'names are'} left out`) : ''));
+  if (!lista.length) { palco.replaceChildren(Object.assign(criar('p', T('Escreva os nomes e eles aparecem aqui', 'Write the names and they show up here')), { className: 'vazia' })); return; }
   const quadro = Object.assign(criar('div'), { className: 'quadro monte' }), ul = criar('ul');
   ul.append(...lista.slice(0, MAX_PESSOAS).map((n, i) => peca(n, i)));
   quadro.append(ul);
@@ -170,12 +171,21 @@ function sortear() {
     return;
   }
   const grupos = dividirDeNovo(p.lista, p.n, resultado?.map((t) => t.gente) ?? []), antes = lugares(), repete = resultado?.length === p.n; // o resultado nasce aqui; a animação só conta a história
+  exibir(grupos, p.titulos);
+  const centro = mostrarArena();
+  if (calmo.matches) return concluir();
+  arena.classList.add('sorteando');
+  rotular(T('Ver o resultado', 'Show the result'));
+  animar(grupos, antes, centro, repete);
+}
+/** Põe os times na tela, já no estado final. */
+function exibir(grupos, titulos) {
   parar();
-  resultado = grupos.map((g, i) => ({ titulo: p.titulos[i], gente: g }));
+  resultado = grupos.map((g, i) => ({ titulo: titulos[i], gente: g }));
   avisar('');
   const quadro = Object.assign(criar('div'), { className: 'quadro times' });
   quadro.append(...grupos.map((g, i) => {
-    const s = criar('section'), h = criar('h3', p.titulos[i]), ul = criar('ul');
+    const s = criar('section'), h = criar('h3', titulos[i]), ul = criar('ul');
     s.style.setProperty('--cor', CORES[i]);
     h.append(criar('span', pessoas(g.length)));
     ul.append(...g.map((n, k) => peca(n, i + k, i + 1)));
@@ -185,11 +195,6 @@ function sortear() {
   levar.hidden = false;
   palco.replaceChildren(quadro);
   ajustar();
-  const centro = mostrarArena();
-  if (calmo.matches) return concluir();
-  arena.classList.add('sorteando');
-  rotular('Ver o resultado');
-  animar(grupos, antes, centro, repete);
 }
 
 /** Traz a arena para a tela, se preciso, e devolve o meio da parte que ficará visível. */
@@ -246,11 +251,11 @@ function pular() {
 function concluir(comFesta) {
   rodada = null; fim = performance.now();
   arena.classList.remove('sorteando');
-  rotular('Sortear de novo');
+  rotular(T('Sortear de novo', 'Draw again'));
   const total = resultado.reduce((s, t) => s + t.gente.length, 0);
-  const visivel = criar('span', `Pronto, ${pessoas(total)} em ${resultado.length} times`);
+  const visivel = criar('span', T(`Pronto, ${pessoas(total)} em ${resultado.length} times`, `Done, ${pessoas(total)} in ${resultado.length} teams`));
   visivel.setAttribute('aria-hidden', 'true'); // o leitor de tela recebe a versão completa, uma vez só
-  recado.replaceChildren(visivel, Object.assign(criar('span', `Times sorteados. ${resultado.map((t) => `${t.titulo}: ${t.gente.join(', ')}`).join('. ')}.`), { className: 'so-leitor' }));
+  recado.replaceChildren(visivel, Object.assign(criar('span', `${T('Times sorteados', 'Teams drawn')}. ${resultado.map((t) => `${t.titulo}: ${t.gente.join(', ')}`).join('. ')}.`), { className: 'so-leitor' }));
   if (comFesta && !calmo.matches) comemorar();
 }
 
@@ -287,8 +292,8 @@ async function copiar() {
   try { await navigator.clipboard.writeText(texto); } catch { deu = false; } // sem permissão ou sem suporte
   if (resultado !== deste || rodada) return;
   textoTimes.hidden = deu;
-  if (deu) { const b = $('copiar'); clearTimeout(voltaCopiar); b.textContent = 'Copiado'; b.classList.add('feito'); voltaCopiar = setTimeout(() => { b.textContent = 'Copiar times'; b.classList.remove('feito'); }, 1800); }
-  copia.textContent = deu ? 'Times copiados. Agora é só colar na conversa.' : 'Não deu para copiar sozinho. O texto está selecionado aqui embaixo, é só copiar.';
+  if (deu) { const b = $('copiar'); clearTimeout(voltaCopiar); b.textContent = T('Copiado', 'Copied'); b.classList.add('feito'); voltaCopiar = setTimeout(() => { b.textContent = T('Copiar times', 'Copy teams'); b.classList.remove('feito'); }, 1800); }
+  copia.textContent = deu ? T('Times copiados. Agora é só colar na conversa.', 'Teams copied. Now just paste them in the chat.') : T('Não deu para copiar sozinho. O texto está selecionado aqui embaixo, é só copiar.', 'Couldn’t copy by itself. The text is selected below, just copy it.');
   if (!deu) { textoTimes.value = texto; textoTimes.focus(); textoTimes.select(); }
 }
 
@@ -323,6 +328,13 @@ for (const ev of ['resize', 'sorteco:pagina']) addEventListener(ev, () => { // s
   ajustar();
 });
 document.fonts.ready.then(() => { if (!rodada) ajustar(); });
+// ao trocar de idioma, a lista e o resultado vão junto; os nomes padrão dos times mudam com a página
+const MALA = 'sorteco:lista';
+addEventListener('sorteco:idioma', () => { try { sessionStorage.setItem(MALA, JSON.stringify({ nomes: nomes.value, times: times.value, equipes: equipes.value, grupos: resultado?.map((t) => t.gente) })); } catch { /* sem armazenamento, começa do zero */ } });
+let mala = null;
+try { mala = JSON.parse(sessionStorage.getItem(MALA)); sessionStorage.removeItem(MALA); } catch { /* idem */ }
+if (mala) { nomes.value = mala.nomes; times.value = mala.times; equipes.value = mala.equipes; ditos = linhas(mala.equipes).length; } // ditos: nomes que já estavam lá não pedem mais times
 limites();
 lerEquipes();
-CORES.forEach((_, i) => { new Image().src = `img/dado-${i + 1}.webp`; }); // já deixa os times carregados
+if (mala?.grupos) try { exibir(mala.grupos, lerPedido().titulos); concluir(); } catch (e) { if (!(e instanceof ErroDeUso)) throw e; monte(); }
+CORES.forEach((_, i) => { new Image().src = `/img/dado-${i + 1}.webp`; }); // já deixa os times carregados

@@ -3,6 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { registerHooks } from 'node:module';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +13,12 @@ const ATRASO = Number(process.env.ATRASO ?? 700); // o Discord de verdade també
 const raiz = fileURLToPath(new URL('../../', import.meta.url));
 process.env.SITE_URL = `http://localhost:${PORTA}/`;
 process.env.DISCORD_BOT_TOKEN = 'simulador';
+// o idioma fixo fica só na memória, em vez de ir para o Vercel Blob
+process.env.BLOB_STORE_ID = 'simulador';
+globalThis.arquivos = new Map();
+const BLOB = `data:text/javascript,${encodeURIComponent(`const a = globalThis.arquivos;
+export const put = async (c, v) => void a.set(c, v), del = async (c) => void a.delete(c), get = async (c) => (a.has(c) ? { statusCode: 200, stream: new Response(a.get(c)).body } : null);`)}`;
+registerHooks({ resolve: (nome, contexto, segue) => (nome === '@vercel/blob' ? { url: BLOB, shortCircuit: true } : segue(nome, contexto)) });
 
 const id = (n) => String(1_100_000_000_000_000_000n + BigInt(n) * 7_919_123_457n);
 const NOMES = ['Ana', 'Bia', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iara', 'João', 'Kaique', 'Lia', 'Malu', 'Nina', 'Otto', 'Pedro', 'Quel', 'Rafa', 'Sofia', 'Téo', 'Ulisses', 'Vivi', 'Will', 'Yuri', 'Zeca'];
@@ -112,22 +119,24 @@ const EMOJIS = (await readdir(join(raiz, 'spec/assets/emojis'))).map((f) => f.re
 }
 
 /** Monta a interação como o Discord faria e espera o bot terminar. */
-async function interagir({ quem, tipo, msg, data, versao }) {
+async function interagir({ quem, tipo, msg, data, versao, locale }) {
   const u = usuarios.find((x) => x.id === quem);
   if (!u) throw new Error('pessoa desconhecida');
   sim.guilda++; // servidor "novo" a cada uso: sem cache de 4 s nem limite diário no simulador
   const comando = tipo === 2 ? data.name : undefined;
   const alvo = tipo === 2 ? ++sim.seq : msg;
+  // cada uso é um servidor "novo", então a escolha do /idioma vai junto com ele
+  const fixo = globalThis.arquivos.get(sim.fixo); sim.fixo = `idiomas/${id(10_000 + sim.guilda)}`; if (fixo) globalThis.arquivos.set(sim.fixo, fixo);
   const tarefas = [];
   const r = (versoes[versao] ?? versoes.nova)({
-    type: tipo, application_id: 'app', channel_id: 'canal', guild_id: id(10_000 + sim.guilda), data,
+    type: tipo, locale, application_id: 'app', channel_id: 'canal', guild_id: id(10_000 + sim.guilda), data,
     token: Buffer.from(JSON.stringify({ msg: alvo, quem, comando })).toString('base64url'),
     member: { user: { id: u.id, username: u.nome, global_name: u.nome }, roles: [] },
     message: sim.mensagens.find((m) => m.id === msg),
   }, (t) => tarefas.push(t));
   await Promise.all(tarefas);
   if (!r) return {};
-  if (r.type === 4) sim.mensagens.push({ id: ++sim.seq, quem, hora: Date.now(), resposta: tipo !== 2, ...r.data });
+  if (r.type === 4) sim.mensagens.push({ id: ++sim.seq, quem, comando, hora: Date.now(), resposta: tipo !== 2, ...r.data });
   return r.type === 9 ? { janela: r.data } : {};
 }
 

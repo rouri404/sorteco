@@ -37,6 +37,10 @@ Cada pessoa do sorteio é um dado com rosto. O branco ainda não tem time e est�
 - `assets/sorteco.blend`: modelo 3D editável no Blender 5.2.
 - `assets/sorteco.py`: script que gera o modelo e as imagens, renderizando na placa de vídeo. O vídeo usa o mesmo modelo.
 
+## Descrição do bot
+
+O "Sobre mim" do perfil é um texto só para todo mundo, de até 400 caracteres, então vai em português e em inglês. Ele fica em `scripts/registrar-comando.mjs`, e `npm run registrar` o atualiza: não edite pelo portal.
+
 ## Cores
 
 | Cor | Código |
@@ -59,13 +63,14 @@ No modelo 3D, os materiais são um pouco mais fundos que as cores da interface, 
 - **Abertura:** nomes em cortes secos, só na primeira visita. Um clique pula.
 - **Discord de exemplo:** o painel do bot, clicável, com sete pessoas inventadas. Dá para tirar gente, mudar os times, sortear, mover para as calls, juntar e ajustar. Os textos repetem `src/telas.ts`: se um mudar, mude o outro. Cores e medidas são as do simulador. Só o botão Sortear acena, uma vez.
 - **Ajuda:** a página `/ajuda` explica as opções, os botões e os problemas comuns. Tocar em uma opção monta um comando de exemplo e diz o que ele faz. O bot leva direto a `#call-privada`, então não mude esse endereço. Ao mudar um botão ou uma opção, atualize a página.
+- **Idiomas:** cada página tem uma gêmea em `public/en/`, com os mesmos `id` e a mesma ordem. Ao mudar uma, mude a outra: `tests/site.test.ts` avisa se as partes não baterem. Os textos dos scripts ficam lado a lado, em `T('português', 'inglês')`. Trocar de idioma abre outro documento, porque as duas versões usam os mesmos `id`.
 - **Entre as páginas:** quem navega pelo site não sai do documento: `public/paginas.js` busca a outra página e troca só o conteúdo. Numa página nova, o navegador mostraria a seta do sistema até o mouse se mexer. As páginas visitadas ficam escondidas, então os `id` não podem se repetir entre elas. a marca e as teclas ficam no lugar, e o resto se dissolve em 0,28 s. As teclas só caem na chegada ao site. Navegadores sem essa transição trocam a página direto.
 - **Regras:** os seis dados são 3D e rolam até o próprio número quando aparecem.
 - **Botões:** pílulas que sobem com o mouse e afundam até a base. O de adicionar traz a cabeça do Sorteco, e o de sortear, um dado que rola.
 - **Ponteiro:** com mouse, uma seta coral. Ela é o cursor do navegador, feita no CSS: desenhada pela página, ela se duplicava ao trocar de página. Sobre o que é clicável, uma telinha com mola diz o que vai acontecer. Campos de texto, toque e movimento reduzido usam o cursor do sistema.
 - **Cena em laço:** 6 s, muda, no roxo da página, um arquivo por tema e botão de pausa (`video/ciclo.sh`; se `--noite-2` mudar, gere de novo). Nenhum trecho pode piscar mais de 3 vezes por segundo; meça com `video/flashes.py`.
 - **Som do sorteio:** estalos que vão se espaçando enquanto os dados giram, uma batida quando cada um chega ao time e o acorde no fim. Nada de trecho mudo no meio.
-- **Teclas:** o som começa desligado. O tema escuro escurece a página inteira. As duas escolhas ficam guardadas no navegador.
+- **Teclas:** o som começa desligado. O tema escuro escurece a página inteira. A de idioma mostra o idioma da página e dá a cambalhota antes de trocar. As três escolhas ficam guardadas no navegador. No celular, a do GitHub some, porque quatro não cabem; o link continua no rodapé.
 - **Movimento reduzido:** quem pede menos movimento no sistema vê tudo parado, e o dado mostra o número direto.
 
 O código fica em `public/vida.js` e `public/vida.css`, e o do Discord de exemplo, em `public/demo.js` e `public/demo.css`. Se as peças não carregarem, o site mostra a foto do mascote.

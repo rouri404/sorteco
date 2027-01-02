@@ -9,5 +9,5 @@ q corpo.png corpo.webp
 montage cabeca-?-??.png -background none -tile 13x3 -geometry +0+0 -resize 80% "$T/x.png"; q "$T/x.png" cabeca.webp
 folha 7x1 braco.webp braco-?.png
 folha 14x6 dado.webp dado-?-??.png
-folha 14x7 teclas.webp "$2"/?-??.png
+folha 14x10 teclas.webp "$2"/?-??.png
 cp pecas.json "$W/"

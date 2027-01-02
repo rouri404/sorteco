@@ -9,8 +9,8 @@
 <link rel="icon" type="image/png" sizes="256x256" href="/sorteco.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/logo-simbolo.svg">
 <script>try { if (localStorage.getItem('sorteco:tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'; } catch {}</script>
-<link rel="stylesheet" href="/estilo.css?v=9">
-<link rel="stylesheet" href="/vida.css?v=10">
+<link rel="stylesheet" href="/estilo.css?v=10">
+<link rel="stylesheet" href="/vida.css?v=11">
 </head>
 <body class="perdido">
 <header class="topo"><a class="marca" href="/" aria-label="Sorteco, início">
@@ -22,5 +22,12 @@
 <p>O endereço não existe ou mudou de lugar.</p>
 <div class="saidas"><a class="botao" href="/">Voltar ao início</a> <a class="texto" href="/#sorteio">Sortear times</a></div>
 </main>
+<script>
+  // só existe uma página 404: quem vem do site em inglês lê o texto em inglês
+  { let en = /^\/en(\/|$)/.test(location.pathname); try { en ||= localStorage.getItem('sorteco:idioma') === 'en'; } catch {}
+    if (en) { const $ = (s) => document.querySelector(s), [inicio, sortear] = document.querySelectorAll('.saidas a');
+      document.documentElement.lang = 'en'; document.title = 'Page not found | Sorteco'; $('.marca').href = inicio.href = '/en'; $('.marca').ariaLabel = 'Sorteco, home'; $('.numero').ariaLabel = 'Error 404'; sortear.href = '/en#sorteio';
+      $('h1').textContent = 'This page has no team'; $('h1 + p').textContent = 'The address doesn’t exist or has moved.'; inicio.textContent = 'Back to home'; sortear.textContent = 'Draw teams'; } }
+</script>
 </body>
 </html>

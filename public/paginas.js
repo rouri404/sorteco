@@ -1,8 +1,11 @@
 // Troca de página sem sair do documento. Numa página nova, o navegador só descobre onde o mouse está quando ele se mexe,
 // e até lá mostra a seta do sistema. Aqui só o conteúdo muda. Se algo falhar, o link abre do jeito normal.
-const PAGINAS = new Set(['/', '/ajuda', '/privacidade', '/termos']), raiz = document.documentElement;
+const raiz = document.documentElement;
+/** Cada página e a mesma em inglês. Trocar de idioma abre outro documento, porque as duas versões usam os mesmos `id`. */
+const PARES = [['/', '/en'], ['/ajuda', '/en/help'], ['/privacidade', '/en/privacy'], ['/termos', '/en/terms']];
+const lado = raiz.lang === 'en' ? 1 : 0, PAGINAS = new Set(PARES.map((p) => p[lado]));
 const calmo = matchMedia('(prefers-reduced-motion: reduce)');
-const caminho = (u) => u.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+const caminho = (u) => u.pathname.replace(/\.html$/, '').replace(/(\/index)?\/?$/, '') || '/';
 const partes = (d) => ({ nos: [...d.body.children].filter((e) => e.matches('.pular, .topo, main, footer')), classe: d.body.className, titulo: d.title });
 const chave = () => window.navigation?.currentEntry?.key ?? location.href, alturas = new Map();
 let atual = caminho(location), vez = 0, trocando = false;
@@ -35,6 +38,7 @@ async function mostra(alvo, v) {
   const nav = v.nos.find((e) => e.matches('.topo')).querySelector('nav');
   if (teclas && nav) { raiz.classList.remove('chegou'); nav.querySelector('.teclas')?.remove(); nav.append(teclas); } // as mesmas teclas, com o estado delas
   document.body.className = v.classe; document.title = v.titulo; atual = alvo;
+  teclas?.querySelector('[data-tecla=idioma]')?.setAttribute('href', PARES.find((p) => p[lado] === alvo)[1 - lado]);
   if (nova) await Promise.all((v.scripts ?? []).map((s) => import(s)));
   dispatchEvent(new Event('sorteco:pagina'));
 }

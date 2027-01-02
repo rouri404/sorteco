@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { em, type Idioma, type Texto } from './idioma.js';
 
 export const MIN_TIMES = 2;
 export const MAX_TIMES = 10;
@@ -6,8 +7,11 @@ export const MAX_NOME_TIME = 50;
 export const MAX_NOME_LIVRE = 32;
 export const MAX_NOMES_LIVRES = 25;
 
-/** Erro cuja mensagem pode ser mostrada ao usuário. */
-export class ErroDeUso extends Error {}
+/** Erro cuja mensagem pode ser mostrada ao usuário, no idioma dele. */
+export class ErroDeUso extends Error {
+  constructor(pt: string, readonly ingles: string) { super(pt); }
+  get texto(): Texto { return { pt: this.message, en: this.ingles }; }
+}
 
 export const chave = (s: string) => s.normalize('NFC').toLocaleLowerCase('pt-BR');
 
@@ -20,19 +24,22 @@ export function lerNomesLivres(texto: string): { nomes: string[]; repetidos: str
   const nomes: string[] = [];
   const repetidos: string[] = [];
   for (const nome of linhas(texto)) {
-    if ([...nome].length > MAX_NOME_LIVRE) throw new ErroDeUso(`Cada nome pode ter até ${MAX_NOME_LIVRE} caracteres.`);
+    if ([...nome].length > MAX_NOME_LIVRE) throw new ErroDeUso(`Cada nome pode ter até ${MAX_NOME_LIVRE} caracteres.`, `Names can have up to ${MAX_NOME_LIVRE} characters.`);
     if (vistos.has(chave(nome))) repetidos.push(nome);
     else { vistos.add(chave(nome)); nomes.push(nome); }
   }
-  if (nomes.length > MAX_NOMES_LIVRES) throw new ErroDeUso(`Dá para adicionar até ${MAX_NOMES_LIVRES} nomes livres.`);
+  if (nomes.length > MAX_NOMES_LIVRES) throw new ErroDeUso(`Dá para adicionar até ${MAX_NOMES_LIVRES} nomes livres.`, `You can add up to ${MAX_NOMES_LIVRES} names.`);
   return { nomes, repetidos };
 }
 
+/** O nome de um time que ninguém batizou. */
+export const nomePadrao = (i: number, idioma?: Idioma) => `${em(idioma)('Time', 'Team')} ${i + 1}`;
+
 /** Completa com "Time N" os nomes que faltarem e recusa repetidos. */
-export function nomesDosTimes(escolhidos: string[], times: number): string[] {
-  const nomes = Array.from({ length: times }, (_, i) => escolhidos[i] ?? `Time ${i + 1}`);
-  if (nomes.some((n) => [...n].length > MAX_NOME_TIME)) throw new ErroDeUso(`Cada nome de time pode ter até ${MAX_NOME_TIME} caracteres.`);
-  if (new Set(nomes.map(chave)).size !== times) throw new ErroDeUso('Dois times estão com o mesmo nome. Mude um deles em **Nomes dos times**.');
+export function nomesDosTimes(escolhidos: string[], times: number, idioma?: Idioma): string[] {
+  const nomes = Array.from({ length: times }, (_, i) => escolhidos[i] ?? nomePadrao(i, idioma));
+  if (nomes.some((n) => [...n].length > MAX_NOME_TIME)) throw new ErroDeUso(`Cada nome de time pode ter até ${MAX_NOME_TIME} caracteres.`, `Team names can have up to ${MAX_NOME_TIME} characters.`);
+  if (new Set(nomes.map(chave)).size !== times) throw new ErroDeUso('Dois times estão com o mesmo nome. Mude um deles em **Nomes dos times**.', 'Two teams have the same name. Change one of them in **Team names**.');
   return nomes;
 }
 
@@ -48,7 +55,7 @@ export function embaralhar<T>(itens: readonly T[], sortear: (max: number) => num
 /** `separar` marca quem deve se espalhar: essas pessoas são divididas por igual entre os times, e o resto completa. */
 export function dividir<T>(pessoas: readonly T[], times: number, separar: (p: T) => boolean = () => false, sortear?: (max: number) => number): T[][] {
   const faltam = times - pessoas.length;
-  if (faltam > 0) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${times} times.`);
+  if (faltam > 0) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 pessoa' : `Faltam ${faltam} pessoas`} para sortear ${times} times.`, `You need ${faltam} more ${faltam === 1 ? 'person' : 'people'} to draw ${times} teams.`);
   const grupos: T[][] = Array.from({ length: times }, () => []);
   embaralhar(pessoas.filter(separar), sortear).forEach((p, i) => grupos[i % times]!.push(p));
   const resto = embaralhar(pessoas.filter((p) => !separar(p)), sortear), minimo = Math.floor(pessoas.length / times);

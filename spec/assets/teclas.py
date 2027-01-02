@@ -1,6 +1,6 @@
-# Teclas 3D do topo do site: som (alto-falante) e tema (rosto acordado ou dormindo) e GitHub (a marca oficial, sem alterar o desenho). Sempre na placa de vídeo.
-# blender -b --factory-startup -P teclas.py -- <pasta> <largura> <amostras> teclas   -> <linha>-<coluna>.png, uma folha de 14x7:
-#   linhas som-0, som-1, giro do som, tema-0, tema-1, giro do tema, github; colunas 0-3 afundando e 4-13 reagindo ao mouse
+# Teclas 3D do topo do site: som (alto-falante), tema (rosto acordado ou dormindo), GitHub (a marca oficial, sem alterar o desenho) e idioma (PT ou EN). Sempre na placa de vídeo.
+# blender -b --factory-startup -P teclas.py -- <pasta> <largura> <amostras> teclas [linhas]   -> <linha>-<coluna>.png, uma folha de 14x10. Com linhas, como 7,8,9, só elas:
+#   linhas som-0, som-1, giro do som, tema-0, tema-1, giro do tema, github, idioma-0 (PT), idioma-1 (EN), giro do idioma; colunas 0-3 afundando e 4-13 reagindo ao mouse
 import os
 aqui_=os.path.dirname(os.path.abspath(__file__)); src=open(os.path.join(aqui_,'sorteco.py')).read()
 __file__=os.path.join(aqui_,'sorteco.py'); src=src[:src.index("# ---- fotos")]; exec(src)
@@ -46,6 +46,12 @@ def desenho(t,n):
         if n=='som-1': f(traco(arco2(.38,-52,52,.03,0),.04))
         if n=='som-0': f(traco([(.12,-.13),(.38,.13)],.04)); f(traco([(.12,.13),(.38,-.13)],.04))
     elif n=='github-0': f(marca())
+    elif n[:6]=='idioma':
+        reta=lambda *P:f(traco([(a+(c-a)*i/8,b+(d-b)*i/8) for (a,b),(c,d) in zip(P,P[1:]) for i in range(9) if i or (a,b)==P[0]],.05))
+        if n=='idioma-0': # PT
+            reta((-.36,-.2),(-.36,.2)); f(traco([(-.36,.2),(-.24,.2)]+arco2(.115,90,-90,-.22,.085)+[(-.24,-.03),(-.36,-.03)],.05)); reta((.05,.2),(.39,.2)); reta((.22,.2),(.22,-.2))
+        else: # EN
+            reta((-.36,-.2),(-.36,.2)); reta((-.36,.2),(-.1,.2)); reta((-.36,0),(-.14,0)); reta((-.36,-.2),(-.1,-.2)); reta((.08,-.2),(.08,.2)); reta((.08,.2),(.36,-.2)); reta((.36,-.2),(.36,.2))
     elif n=='tema-0b': # pisca
         for x in(-.2,.2): f(traco([(x-.1,.08),(x+.1,.08)],.036))
         f(traco([(x,y-.08) for x,y in arco(.19,-.13)],.04))
@@ -69,7 +75,7 @@ sc.view_settings.view_transform='Khronos PBR Neutral'; sc.render.image_settings.
 cam=bpy.data.objects.new('cam',bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera=cam; cam.location=(0,-6.2,8.2); look(cam,(0,-.02,.42)); cam.data.lens=162*58/96
 sc.render.resolution_x=sc.render.resolution_y=RES; sc.render.resolution_percentage=100
 T={}
-for n,c in(('som-0','#9A8FD0'),('som-1','#E8473A'),('som-1a','#E8473A'),('som-1b','#E8473A'),('tema-0','#EFA915'),('tema-0b','#EFA915'),('tema-1','#7D6AD6'),('tema-1b','#7D6AD6'),('github-0','#F1EBE0')): T[n]=cap(c); desenho(T[n][1],n)
+for n,c in(('som-0','#9A8FD0'),('som-1','#E8473A'),('som-1a','#E8473A'),('som-1b','#E8473A'),('tema-0','#EFA915'),('tema-0b','#EFA915'),('tema-1','#7D6AD6'),('tema-1b','#7D6AD6'),('github-0','#F1EBE0'),('idioma-0','#1FB8AE'),('idioma-1','#3F9FE8')): T[n]=cap(c); desenho(T[n][1],n)
 familia=lambda o:[o]+[y for x in o.children for y in familia(x)]
 from mathutils import Euler
 def foto(n,lin,col,z=0,rx=0,ry=0,rz=0):
@@ -80,15 +86,18 @@ def foto(n,lin,col,z=0,rx=0,ry=0,rz=0):
 volta=lambda u:1+2.7*(u-1)**3+1.7*(u-1)**2 # passa um pouco do ponto e volta
 suave=lambda u:u*u*(3-2*u)
 CARA={'som-1':lambda k:('som-1','som-1a','som-1a','som-1b','som-1b')[k] if k<5 else 'som-1','tema-0':lambda k:'tema-0b' if k in(3,4) else 'tema-0','tema-1':lambda k:'tema-1b' if k>4 else 'tema-1'}
-for lin,n in((0,'som-0'),(1,'som-1'),(3,'tema-0'),(4,'tema-1'),(6,'github-0')):
+SO=[int(x) for x in sys.argv[-1].split(',')] if sys.argv[-1]!='teclas' else range(10)
+for lin,n in((0,'som-0'),(1,'som-1'),(3,'tema-0'),(4,'tema-1'),(6,'github-0'),(7,'idioma-0'),(8,'idioma-1')):
+    if lin not in SO: continue
     for k,z in enumerate((0,-.12,-.24,-.32)): foto(n,lin,k,z)
     for k in range(10):
         u=(k+1)/10; m=CARA.get(n,lambda k:n)(k); d=1-u
         if n=='github-0': foto(n,lin,4+k,.2*u+.5*sin(pi*u),rz=360*suave(u))       # pulinho com volta completa
         elif n=='som-0': foto(m,lin,4+k,.2*volta(u),rz=26*sin(3*pi*u)*4*u*d*d**.5)           # faz que não
         elif n=='som-1': foto(m,lin,4+k,.2*volta(u)+.1*abs(sin(3*pi*u))*d,ry=16*sin(3*pi*u)*4*u*d*d**.5) # dança
+        elif n[:6]=='idioma': foto(n,lin,4+k,.2*volta(u)+.07*abs(sin(3*pi*u))*d,rx=13*sin(3*pi*u)*4*u*d*d**.5,rz=7*sin(pi*u)) # fala: acena com a cabeça
         else: foto(m,lin,4+k,.2*volta(u),rx=(12 if n=='tema-0' else -8)*sin(pi*u),rz=-9*sin(pi*u)) # olha para cima
-for lin,a,b in((2,'som-0','som-1'),(5,'tema-0','tema-1')):                          # salta, dá a cambalhota e cai com a outra cara
-    for k in range(14):
+for lin,a,b in((2,'som-0','som-1'),(5,'tema-0','tema-1'),(9,'idioma-0','idioma-1')):                          # salta, dá a cambalhota e cai com a outra cara
+    for k in range(14) if lin in SO else ():
         u=k/13; foto(a if u<.5 else b,lin,k,-.22+4*1.3*u*(1-u),rx=-360*suave(u))
 print('TECLAS PRONTAS')

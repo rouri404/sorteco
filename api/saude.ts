@@ -1,5 +1,6 @@
 import { getCache } from '@vercel/functions';
 import { api } from '../src/discord.js';
+import { armazenamentoResponde } from '../src/idioma.js';
 
 const POUCAS_CONEXOES = 200;
 
@@ -21,5 +22,7 @@ export async function GET(): Promise<Response> {
   // se a anotação da última verificação ainda existe. Não entra no ok: sem ela, o bot só deixa de encerrar os sorteios antigos
   const cache = getCache({ namespace: 'sorteco' }), memoria = (await cache.get('saude').catch(() => null)) === true;
   await cache.set('saude', true, { ttl: 86_400 }).catch(() => {});
-  return Response.json({ ok, ...itens, memoria }, { status: ok ? 200 : 503, headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } });
+  // também fora do ok: sem o armazenamento, o bot segue no idioma automático
+  const idioma = await armazenamentoResponde();
+  return Response.json({ ok, ...itens, memoria, idioma }, { status: ok ? 200 : 503, headers: { 'Cache-Control': 'public, max-age=0, s-maxage=60' } });
 }

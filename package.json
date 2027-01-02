@@ -16,6 +16,7 @@
     "simular": "tsc --noEmit false --outDir node_modules/.cache/sorteco && node scripts/simulador/servidor.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.7"
   },
   "devDependencies": {

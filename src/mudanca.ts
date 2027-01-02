@@ -1,7 +1,7 @@
 import { CONECTAR, MOVER, pessoasNaCall, pode, VER, type Servidor } from './calls.js';
 import { api, ErroDaApi } from './discord.js';
 import { callsDoSorteio, gruposDe, site, type Estado } from './estado.js';
-import { chave, ErroDeUso, nomesDosTimes } from './sorteio.js';
+import { chave, ErroDeUso, nomePadrao, nomesDosTimes } from './sorteio.js';
 
 /** Ver canais, Conectar e Mover membros: tudo o que o bot pede ao entrar em um servidor. */
 export const PERMISSOES = String(VER | CONECTAR | MOVER);
@@ -11,9 +11,10 @@ const cargosDe = (s: Servidor, id: string) =>
   s.members.find((m) => m.user.id === id)?.roles ?? s.voice_states.find((v) => v.user_id === id)?.member?.roles ?? [];
 
 export const semPermissao = (servidor: string) => new ErroDeUso(
-  `Para mover as pessoas, preciso das permissões **Conectar** e **Mover membros** nas calls. Quem administra o servidor pode [liberar aqui](<${site()}adicionar?servidor=${servidor}>).`);
+  `Para mover as pessoas, preciso das permissões **Conectar** e **Mover membros** nas calls. Quem administra o servidor pode [liberar aqui](<${site()}adicionar?servidor=${servidor}>).`,
+  `To move people, I need the **Connect** and **Move Members** permissions in the voice channels. A server admin can [allow it here](<${site()}adicionar?servidor=${servidor}>).`);
 
-const PRECISA = [[VER, 'Ver canal'], [CONECTAR, 'Conectar'], [MOVER, 'Mover membros']] as const;
+const PRECISA = [[VER, 'Ver canal', 'View Channel'], [CONECTAR, 'Conectar', 'Connect'], [MOVER, 'Mover membros', 'Move Members']] as const;
 
 /**
  * Confere se o bot pode tirar e colocar gente na call. As regras da própria call valem mais que o cargo:
@@ -24,10 +25,12 @@ export function conferirBot(s: Servidor, call: string, bot: string): void {
   if (!canal) return;
   const nega = (p: bigint) => !pode(s, canal as never, bot, cargos, p);
   // sem ver a call, o bot também não recebe as outras regras dela: melhor pedir tudo de uma vez
-  const falta = PRECISA.filter(([p]) => nega(VER) || nega(p)).map(([, nome]) => `**${nome}**`);
+  const falta = PRECISA.filter(([p]) => nega(VER) || nega(p));
   if (!falta.length) return;
   if (!pode(s, {}, bot, cargos, VER | CONECTAR | MOVER)) throw semPermissao(s.id);
-  throw new ErroDeUso(`A call <#${call}> é fechada para mim, então não consigo mover ninguém de lá nem para lá. Quem administra o servidor pode abrir **Editar canal → Permissões** nela, adicionar o cargo **Sorteco** e liberar ${new Intl.ListFormat('pt-BR').format(falta)}. Outra saída é fazer o sorteio em uma call aberta. [Ver o passo a passo](<${site()}ajuda#call-privada>)`);
+  const lista = (idioma: string, nomes: string[]) => new Intl.ListFormat(idioma).format(nomes.map((n) => `**${n}**`));
+  throw new ErroDeUso(`A call <#${call}> é fechada para mim, então não consigo mover ninguém de lá nem para lá. Quem administra o servidor pode abrir **Editar canal → Permissões** nela, adicionar o cargo **Sorteco** e liberar ${lista('pt-BR', falta.map(([, pt]) => pt))}. Outra saída é fazer o sorteio em uma call aberta. [Ver o passo a passo](<${site()}ajuda#call-privada>)`,
+    `The voice channel <#${call}> is closed to me, so I can’t move anyone out of it or into it. A server admin can open **Edit Channel → Permissions** there, add the **Sorteco** role and allow ${lista('en', falta.map(([, , en]) => en))}. Or run the draw in an open voice channel. [See the steps](<${site()}en/help#call-privada>)`);
 }
 
 /**
@@ -48,7 +51,7 @@ export function ondeEstao(s: Servidor, e: Estado): Map<string, string> {
 export function conferirQuemMove(s: Servidor, e: Estado, quem: string, cargos: string[]): void {
   if (ondeEstao(s, e).has(quem)) return;
   const origem = s.channels.find((c) => c.id === e.call);
-  if (!origem || !pode(s, origem as never, quem, cargos, VER | MOVER)) throw new ErroDeUso('Só quem está na call do sorteio pode mover as pessoas.');
+  if (!origem || !pode(s, origem as never, quem, cargos, VER | MOVER)) throw new ErroDeUso('Só quem está na call do sorteio pode mover as pessoas.', 'Only people in the draw’s voice channel can move everyone.');
 }
 
 /**
@@ -58,11 +61,11 @@ export function conferirQuemMove(s: Servidor, e: Estado, quem: string, cargos: s
 export function escolherSalas(s: Servidor, e: Estado, bot: string, quem: string, cargos: string[]): string[] {
   const onde = ondeEstao(s, e);
   const origem = s.channels.find((c) => c.id === e.call);
-  if (!origem || !onde.size) throw new ErroDeUso('Ninguém deste sorteio está na call agora.');
+  if (!origem || !onde.size) throw new ErroDeUso('Ninguém deste sorteio está na call agora.', 'Nobody from this draw is in the voice channel right now.');
   conferirBot(s, origem.id, bot);
 
   const tamanhos = gruposDe(e).map((g) => g.filter((p) => 'id' in p && onde.has(p.id)).length);
-  if (!tamanhos.some(Boolean)) throw new ErroDeUso('Ninguém deste sorteio está na call agora.');
+  if (!tamanhos.some(Boolean)) throw new ErroDeUso('Ninguém deste sorteio está na call agora.', 'Nobody from this draw is in the voice channel right now.');
   const nossas = new Set(callsDoSorteio(e));
   const gente = [...onde.keys()].map((id) => ({ id, cargos: cargosDe(s, id) })).concat({ id: quem, cargos });
   const lugar = (c: Servidor['channels'][number]) => c as { id: string; name?: string; parent_id?: string | null; position?: number; user_limit?: number };
@@ -77,10 +80,11 @@ export function escolherSalas(s: Servidor, e: Estado, bot: string, quem: string,
     .sort((a, b) => longe(a) - longe(b))
     .map(lugar);
 
-  const nomes = nomesDosTimes(e.nomes, e.times);
+  // "Time 1" e "Team 1" valem igual: a call fixa serve a sorteios nos dois idiomas
+  const nomes = nomesDosTimes(e.nomes, e.times, e.idioma).map((n, i) => (e.nomes[i] ? [n] : [nomePadrao(i, 'pt'), nomePadrao(i, 'en')]).map(chave));
   const salas = tamanhos.map(() => '');
   const preferencias: ((c: ReturnType<typeof lugar>, time: number) => boolean)[] = [
-    (c, t) => chave(c.name ?? '') === chave(nomes[t]!),
+    (c, t) => nomes[t]!.includes(chave(c.name ?? '')),
     (c, t) => c.id === e.salas[t],
     (c) => c.id === e.call,
     () => true,
@@ -92,7 +96,8 @@ export function escolherSalas(s: Servidor, e: Estado, bot: string, quem: string,
   });
 
   const faltam = tamanhos.filter((tamanho, t) => tamanho && !salas[t]).length;
-  if (faltam) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 call vazia' : `Faltam ${faltam} calls vazias`} para separar os times. Crie ${faltam === 1 ? 'uma' : 'mais'} que todo mundo possa abrir e clique de novo.`);
+  if (faltam) throw new ErroDeUso(`${faltam === 1 ? 'Falta 1 call vazia' : `Faltam ${faltam} calls vazias`} para separar os times. Crie ${faltam === 1 ? 'uma' : 'mais'} que todo mundo possa abrir e clique de novo.`,
+    `${faltam === 1 ? '1 more empty voice channel is' : `${faltam} more empty voice channels are`} needed to split the teams. Create ${faltam === 1 ? 'one' : 'them'} where everyone can join and click again.`);
   return salas;
 }
 
@@ -128,6 +133,6 @@ export async function levar(servidor: string, idas: { id: string; para: string }
   };
   await Promise.all(Array.from({ length: POR_VEZ }, trabalhar));
   // as permissões já foram conferidas antes: aqui o link para liberar não ajudaria
-  if (proibido && !foram) throw new ErroDeUso('O Discord não me deixou mover ninguém. Confira se o cargo **Sorteco** pode **Conectar** e **Mover membros** nas calls do sorteio.');
+  if (proibido && !foram) throw new ErroDeUso('O Discord não me deixou mover ninguém. Confira se o cargo **Sorteco** pode **Conectar** e **Mover membros** nas calls do sorteio.', 'Discord didn’t let me move anyone. Check that the **Sorteco** role can **Connect** and **Move Members** in the draw’s voice channels.');
   return { foram, ficaram };
 }

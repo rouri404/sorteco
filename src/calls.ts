@@ -35,7 +35,7 @@ function conectar(url: string, servidor: string): Promise<Servidor> {
 
 async function ler(servidor: string): Promise<Servidor> {
   const gw = await api<{ url: string; session_start_limit: { remaining: number } }>('GET', '/gateway/bot');
-  if (gw.session_start_limit.remaining <= RESERVA) throw new ErroDeUso('Já fiz sorteios demais hoje. Tente de novo amanhã.');
+  if (gw.session_start_limit.remaining <= RESERVA) throw new ErroDeUso('Já fiz sorteios demais hoje. Tente de novo amanhã.', 'I’ve done too many draws today. Try again tomorrow.');
   try {
     return await conectar(gw.url, servidor);
   } catch (erro) {
@@ -53,7 +53,7 @@ const usos = new Map<string, { desde: number; total: number }>();
 export function contarUso(servidor: string, agora = Date.now()): void {
   const atual = usos.get(servidor);
   const uso = atual && agora - atual.desde < DIA ? atual : { desde: agora, total: 0 };
-  if (uso.total >= POR_SERVIDOR) throw new ErroDeUso('Este servidor já fez muitos sorteios hoje. Tente de novo mais tarde.');
+  if (uso.total >= POR_SERVIDOR) throw new ErroDeUso('Este servidor já fez muitos sorteios hoje. Tente de novo mais tarde.', 'This server has done a lot of draws today. Try again later.');
   uso.total++;
   usos.set(servidor, uso);
 }
@@ -113,7 +113,7 @@ export function callsOcupadas(s: Servidor, membro: Pick<APIGuildMember, 'roles'>
     .map((c) => ({
       canal: c,
       id: c.id,
-      nome: Number(c.flags) & ESCONDIDO ? 'Call privada' : c.name ?? 'Call',
+      nome: Number(c.flags) & ESCONDIDO ? '' : c.name ?? '', // sem nome, o menu diz que é privada
       pessoas: pessoasNaCall(s, c.id),
     }))
     .filter((c) => c.pessoas.length > 0 && (c.pessoas.includes(eu) || pode(s, c.canal as never, eu, membro.roles, VER)))

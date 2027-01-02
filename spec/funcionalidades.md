@@ -7,6 +7,8 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 - `/sortear` abre o painel de sorteio. Para quem usa o Discord em inglês, aparece como `/draw`.
 - Com qualquer opção preenchida, o sorteio sai direto, sem abrir o painel. Se algo não der, o painel abre com o que foi entendido, e o motivo aparece só para a pessoa.
 - `/start` é um atalho que faz o mesmo, com as mesmas opções.
+- `/ajuda` mostra um resumo só para a pessoa, com links para a página de ajuda. Em inglês, aparece como `/help`.
+- `/idioma` fixa o idioma do bot no servidor: Português, English ou Automático. Em inglês, aparece como `/language`. Só quem pode gerenciar o servidor vê o comando.
 
 | Opção | Em inglês | Regra |
 | --- | --- | --- |
@@ -16,6 +18,16 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 | `adicionar` | `add` | Menções e nomes livres, juntos. Cargos não valem |
 | `fora` | `out` | Só menções |
 | `separar` | `split` | Só menções, pelo menos 2, de quem está no sorteio |
+
+## Idioma do bot
+
+- No automático, o painel e o resultado saem no idioma do Discord de quem abriu o sorteio e continuam assim até o fim, porque o canal todo vê a mesma mensagem. Avisos particulares e janelas saem no idioma de quem clicou.
+- Quem usa o Discord em outro idioma vê português.
+- Com um idioma fixado por `/idioma`, tudo sai nele. Os sorteios que já estavam no canal não mudam.
+- O nome dos comandos e das opções segue sempre o aplicativo de cada pessoa. Quem decide isso é o Discord.
+- O idioma do servidor no Discord não é usado: ele costuma vir em inglês por padrão, mesmo em servidores brasileiros.
+- Uma call chamada "Time 1" ou "Team 1" serve ao primeiro time nos dois idiomas.
+- Se a leitura do idioma falhar, o sorteio sai no automático.
 
 ## Escolha da call
 
@@ -74,6 +86,13 @@ O objetivo é sortear times entre as pessoas de uma call do Discord, com poucos 
 ## Quem pode mexer
 
 Quem abriu o painel e qualquer pessoa que esteja na call selecionada ou em uma das calls dos times. Os demais recebem um aviso que só eles veem.
+
+## Idioma do site
+
+- O site existe em português e em inglês: `/en`, `/en/help`, `/en/privacy` e `/en/terms`. A tecla **PT/EN** do topo e o link do rodapé trocam de um para o outro.
+- A troca leva junto a lista digitada, o resultado e o ponto da página.
+- Quem escolhe inglês cai direto na versão em inglês nas próximas visitas, inclusive pelos links do bot. O site não adivinha o idioma pelo navegador.
+- O Discord de exemplo e a página de ajuda mostram o bot no idioma da página.
 
 ## Sorteio no site
 

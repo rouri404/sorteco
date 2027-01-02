@@ -1,5 +1,5 @@
 // O que faz a página reagir: abertura, Sorteco que olha e joga o dado, e som opcional. O sorteio de verdade fica no sorteio.js.
-import './paginas.js?v=1';
+import './paginas.js?v=2';
 
 const calmo = matchMedia('(prefers-reduced-motion: reduce)'), $ = (s, r = document) => r.querySelector(s);
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), espera = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,14 +18,16 @@ function nota(t, midi, vol = .1, dur = .7) {
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(ctx.destination); for (const x of [o, m]) { x.start(t); x.stop(t + dur); }
 }
 const SONS = { desce: (t) => { estalo(t, 1500, .22); estalo(t, 320, .3, .05); }, sobe: (t) => estalo(t, 2600, .12, .02), joga: (t) => estalo(t, 700, .25, .07), pega: (t) => { estalo(t, 900, .4, .04); estalo(t + .035, 1300, .2, .03); } };
-const raiz = document.documentElement;
+const raiz = document.documentElement, en = raiz.lang === 'en';
+/** O mesmo texto nos dois idiomas do site. */
+const T = (pt, ingles) => (en ? ingles : pt);
 addEventListener('load', () => requestAnimationFrame(() => raiz.classList.add('macio')), { once: true });
 
-/* ---------- teclas do topo: folha de 14x7 quadros. Colunas 0-3 afundam, 4-13 reagem ao mouse; a cambalhota troca o estado ---------- */
+/* ---------- teclas do topo: folha de 14x10 quadros. Colunas 0-3 afundam, 4-13 reagem ao mouse; a cambalhota troca o estado ---------- */
 function tecla3d(nome, base, aoMudar) {
   const b = $(`[data-tecla=${nome}]`); if (!b) return null;
   const i = b.firstElementChild; let v = false, sobre = false, virar = false, girando = 0, col = 0, relogio = 0;
-  const pinta = (linha, c) => { col = c; i.style.backgroundPosition = `${c / 13 * 100}% ${linha / 6 * 100}%`; };
+  const pinta = (linha, c) => { col = c; i.style.backgroundPosition = `${c / 13 * 100}% ${linha / 9 * 100}%`; };
   const roda = (linha, cols, ms, fim) => { clearTimeout(relogio); const passo = () => { if (!cols.length) { relogio = 0; fim?.(); return; } pinta(linha, cols.shift()); relogio = setTimeout(passo, ms); }; passo(); };
   const linha = () => base + (v ? 1 : 0), faixa = (a, z) => Array.from({ length: Math.abs(z - a) + 1 }, (_, k) => a + k * Math.sign(z - a));
   const solta = () => roda(linha(), [2, 1, 0], 24);
@@ -36,14 +38,38 @@ function tecla3d(nome, base, aoMudar) {
   b.addEventListener('focus', () => b.matches(':focus-visible') && entra()); b.addEventListener('blur', sai);
   b.addEventListener('pointerdown', () => { toca(SONS.desce); if (!calmo.matches && !girando) roda(linha(), [1, 2, 3], 20); });
   for (const e of ['pointerup', 'pointercancel']) b.addEventListener(e, () => { if (!calmo.matches && !girando) solta(); });
-  b.addEventListener('click', () => { toca(SONS.sobe); virar = !calmo.matches; aoMudar?.(!v, b); });
-  return (novo) => { v = novo; b.setAttribute('aria-pressed', v); if (virar) { virar = false; gira(); } else pinta(linha(), 0); };
+  b.addEventListener('click', (e) => { toca(SONS.sobe); virar = !calmo.matches && !!aoMudar && !outraAba(e); aoMudar?.(!v, b, e); });
+  return (novo) => { v = novo; if (b.matches('button')) b.setAttribute('aria-pressed', v); if (virar) { virar = false; gira(); } else pinta(linha(), 0); };
 }
+/* ---------- idioma: leva para a outra versão o ponto da página e, no sorteio.js, a lista e o resultado ---------- */
+let indo = false;
+const outraAba = (e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+const leva = { le: (k) => { try { const v = sessionStorage.getItem(k); sessionStorage.removeItem(k); return JSON.parse(v); } catch { return null; } }, poe: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento, começa do topo */ } } };
+const trechos = () => [...document.querySelectorAll('main:not([hidden]) :is(section, .problema)[id]')];
+function trocaIdioma(href) {
+  const e = trechos().findLast((x) => x.getBoundingClientRect().top <= innerHeight * .3), r = e?.getBoundingClientRect();
+  leva.poe('sorteco:posicao', { id: e?.id, parte: e ? -r.top / r.height : scrollY / (raiz.scrollHeight - innerHeight || 1) });
+  dispatchEvent(new Event('sorteco:idioma')); location.replace(href); // sem deixar a outra versão no histórico: voltar continua voltando de página
+}
+{ const p = leva.le('sorteco:posicao'), e = p?.id && document.getElementById(p.id), r = e?.getBoundingClientRect();
+  if (p) scrollTo({ top: e ? r.top + scrollY + p.parte * r.height : p.parte * (raiz.scrollHeight - innerHeight), behavior: 'instant' }); }
+addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[hreflang]'); if (!a) return;
+  guarda.poe('sorteco:idioma', a.hreflang === 'en' ? 'en' : 'pt'); // a escolha vale para as próximas visitas
+  if (!e.defaultPrevented && !e.button && !outraAba(e)) { e.preventDefault(); trocaIdioma(a.href); }
+});
 let teclado = false;
 function ligaTeclas() {
 if (teclado || !$('.teclas')) return; teclado = true;
 const poeSom = tecla3d('som', 0, (v) => { ligado = v; poeSom(v); guarda.poe('sorteco:som', v ? '1' : ''); if (v) toca((t) => { nota(t, 77); nota(t + .09, 84); }); });
 tecla3d('github', 6);
+// a tecla mostra o idioma da página: vira e só então a outra versão abre, já no mesmo ponto
+const poeIdioma = tecla3d('idioma', 7, (v, b, e) => {
+  if (outraAba(e)) return;
+  e.preventDefault(); if (indo) return; indo = true;
+  toca((t) => { nota(t, v ? 74 : 81, .07); nota(t + .1, v ? 81 : 74, .07); }); poeIdioma(v); setTimeout(() => trocaIdioma(b.href), calmo.matches ? 0 : 520);
+});
+poeIdioma?.(en); addEventListener('pageshow', (e) => { if (e.persisted) { indo = false; poeIdioma?.(en); } });
 const poeTema = tecla3d('tema', 3, (v, b) => {
   const troca = () => { raiz.dataset.tema = v ? 'escuro' : 'claro'; poeTema(v); }; guarda.poe('sorteco:tema', v ? 'escuro' : 'claro'); toca((t) => { nota(t, v ? 72 : 77, .07); nota(t + .1, v ? 65 : 84, .07); }); dispatchEvent(new CustomEvent('sorteco:tema', { detail: v }));
   if (!document.startViewTransition || calmo.matches) { troca(); return; }
@@ -64,7 +90,7 @@ const entrada = $('.entrada');
 async function abertura() {
   let pula; const fim = new Promise((r) => { pula = r; }); const nomes = ['Ana', 'Bia', 'Caio', 'Duda', 'Edu', 'Fê'], b = $('b', entrada);
   for (const ev of ['pointerdown', 'keydown', 'wheel']) addEventListener(ev, pula, { once: true, passive: true });
-  const passa = async () => { for (const n of nomes) { b.textContent = n; await espera(125); } b.textContent = 'Quem?'; await espera(330); };
+  const passa = async () => { for (const n of nomes) { b.textContent = n; await espera(125); } b.textContent = T('Quem?', 'Who?'); await espera(330); };
   await Promise.race([passa(), fim]); entrada.classList.add('abre-se'); await espera(560); raiz.classList.remove('entrando'); entrada.remove();
 }
 if (raiz.classList.contains('entrando') && entrada) { guarda.poe('sorteco:visto', '1'); abertura(); } else entrada?.remove();
@@ -95,12 +121,12 @@ if (caixa || !$('.mascote')) return; caixa = $('.mascote');
       b.hidden = calmo.matches; if (calmo.matches) f.classList.remove('rodando');
       if (calmo.matches || !perto) { laco?.pause(); return; }
       if (!laco) { laco = document.createElement('video'); laco.className = 'ciclo'; laco.muted = laco.loop = laco.playsInline = true; laco.setAttribute('aria-hidden', 'true'); laco.tabIndex = -1; laco.disablePictureInPicture = true; laco.addEventListener('loadeddata', () => f.classList.add('rodando')); f.append(laco); }
-      const src = `video/ciclo-${tema()}.mp4`; if (laco.getAttribute('src') !== src) { const t = laco.currentTime || 0; f.classList.remove('rodando'); laco.src = src; laco.currentTime = t; } else if (laco.readyState > 1) f.classList.add('rodando');
+      const src = `/video/ciclo-${tema()}.mp4`; if (laco.getAttribute('src') !== src) { const t = laco.currentTime || 0; f.classList.remove('rodando'); laco.src = src; laco.currentTime = t; } else if (laco.readyState > 1) f.classList.add('rodando');
       if (parada) laco.pause(); else laco.play().catch(() => {});
     };
     new IntersectionObserver(([e]) => { perto = e.isIntersecting; ajusta(); }, { rootMargin: '200px' }).observe(f);
     new MutationObserver(ajusta).observe(document.documentElement, { attributeFilter: ['data-tema'] }); calmo.addEventListener('change', ajusta);
-    b.addEventListener('click', () => { parada = !parada; b.classList.toggle('parada', parada); b.setAttribute('aria-label', parada ? 'Continuar animação' : 'Pausar animação'); ajusta(); });
+    b.addEventListener('click', () => { parada = !parada; b.classList.toggle('parada', parada); b.setAttribute('aria-label', parada ? T('Continuar animação', 'Play animation') : T('Pausar animação', 'Pause animation')); ajusta(); });
   } }
 
 /* ---------- contador: o número entra pelo lado da tecla usada ---------- */
@@ -113,10 +139,10 @@ const vai = () => acorda().catch(() => { /* sem as peças, fica a foto */ }); if
 /* ---------- ponteiro com mola, só com mouse de verdade ---------- */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !calmo.matches) {
   const diz = (e) => { const b = e.closest('a, button, .vivo .dado'); if (!b || b.disabled) return ''; if (b.dataset.diz !== undefined) return b.dataset.diz;
-    if (b.matches('.dado')) return 'rola o dado'; if (b.matches('[href="/adicionar"]')) return 'abre o Discord';
-    if (b.id === 'sortear' || b.id === 'outro') return b.textContent.includes('Ver') ? 'pula o suspense' : 'embaralha todo mundo'; if (b.id === 'copiar') return 'pronto para colar';
-    if (b.id === 'mais') return 'mais um time'; if (b.id === 'menos') return 'menos um time'; if (b.matches('.pausa')) return b.matches('.parada') ? 'solta os dados' : 'congela tudo';
-    if (b.matches('[data-tecla=github]')) return 'espia o código'; if (b.matches('.tecla')) { const liga = b.getAttribute('aria-pressed') !== 'true'; return /som/i.test(b.id + b.getAttribute('aria-label') + b.textContent) ? (liga ? 'liga o som' : 'desliga o som') : (liga ? 'apaga a luz' : 'acende a luz'); } return ''; };
+    if (b.matches('.dado')) return T('rola o dado', 'rolls the die'); if (b.matches('[href="/adicionar"]')) return T('abre o Discord', 'opens Discord');
+    if (b.id === 'sortear' || b.id === 'outro') return $('.arena.sorteando') ? T('pula o suspense', 'skips the suspense') : T('embaralha todo mundo', 'shuffles everyone'); if (b.id === 'copiar') return T('pronto para colar', 'ready to paste');
+    if (b.id === 'mais') return T('mais um time', 'one more team'); if (b.id === 'menos') return T('menos um time', 'one team less'); if (b.matches('.pausa')) return b.matches('.parada') ? T('solta os dados', 'lets the dice go') : T('congela tudo', 'freezes it all');
+    if (b.matches('[data-tecla=github]')) return T('espia o código', 'peeks at the code'); if (b.matches('[hreflang]')) return T('read in English', 'ler em português'); if (b.matches('.tecla')) { const liga = b.getAttribute('aria-pressed') !== 'true'; return b.dataset.tecla === 'som' ? (liga ? T('liga o som', 'sound on') : T('desliga o som', 'sound off')) : (liga ? T('apaga a luz', 'lights off') : T('acende a luz', 'lights on')); } return ''; };
   const p = document.createElement('div'); p.className = 'ponteiro'; p.setAttribute('aria-hidden', 'true');
   p.innerHTML = '<span></span>'; document.body.append(p); // a seta em si é o cursor, no vida.css
   const rot = p.lastChild; let x = 0, y = 0, px = 0, py = 0, vx = 0, vy = 0, quadro = 0, t0 = 0, dentro = '', sobre = null;
@@ -151,19 +177,19 @@ function regras3d(quadros) {
 }
 
 async function acorda() {
-  const P = await (await fetch('vivo/pecas.json')).json(), pasta = 'vivo/', COL = P.colunas, LIN = 3, JOGA = 14;
+  const P = await (await fetch('/vivo/pecas.json')).json(), pasta = '/vivo/', COL = P.colunas, LIN = 3, JOGA = 14;
   const imagens = await Promise.all(['corpo', 'cabeca', 'braco', 'dado'].map(async (n) => { const i = new Image(); i.src = `${pasta}${n}.webp`; await i.decode(); return i; }));
   const vivo = document.createElement('div'); vivo.className = 'vivo';
   const camada = (n, tag = 'div') => { const e = document.createElement(tag); e.className = n; const [x, y, X, Y] = P.corte[n]; Object.assign(e.style, { left: `${x * 100}%`, top: `${y * 100}%`, width: `${(X - x) * 100}%`, height: `${(Y - y) * 100}%` }); return e; };
   const folha = (e, n, cols, lins) => { e.style.backgroundImage = `url(${pasta}${n}.webp)`; e.style.backgroundSize = `${cols * 100}% ${lins * 100}%`; let u = -1; return (c, l) => { const k = l * cols + c; if (k !== u) { u = k; e.style.backgroundPosition = `${cols > 1 ? c / (cols - 1) * 100 : 0}% ${lins > 1 ? l / (lins - 1) * 100 : 0}%`; } }; };
   const corpo = imagens[0]; corpo.className = 'corpo'; corpo.alt = '';
-  const cabeca = camada('cabeca'), braco = camada('braco'), dado = camada('dado', 'button'), face = document.createElement('i'); dado.type = 'button'; dado.append(face); dado.setAttribute('aria-label', 'Rolar o dado do Sorteco');
+  const cabeca = camada('cabeca'), braco = camada('braco'), dado = camada('dado', 'button'), face = document.createElement('i'); dado.type = 'button'; dado.append(face); dado.setAttribute('aria-label', T('Rolar o dado do Sorteco', 'Roll Sorteco’s die'));
   const vira = folha(cabeca, 'cabeca', COL, LIN), mexe = folha(braco, 'braco', P.palma.length, 1), mostra = folha(face, 'dado', JOGA, 6);
   const NS = 'http://www.w3.org/2000/svg', rosto = document.createElementNS(NS, 'svg'); rosto.setAttribute('viewBox', '0 0 1 1'); rosto.setAttribute('class', 'rosto'); rosto.setAttribute('aria-hidden', 'true');
   rosto.innerHTML = '<g><ellipse/><ellipse/><path d="M-.165 .025Q0 .325 .165 .025"/><path d="M-.165 .025Q0 .325 .165 .025"/><path d="M-.15 -.21Q0 -.38 .15 -.21"/><path class="riso" d="M-.17 -.2A.17 .17 0 0 1 .17 -.2Z"/><ellipse cx="0" cy="-.27" rx=".062" ry=".07"/></g>';
   const plano = rosto.firstChild, [oe, od, fe, fd, linha, riso, susto] = plano.children;
   vivo.append(corpo, cabeca, rosto, dado, braco);
-  const deu = document.createElement('div'); deu.className = 'deu'; deu.setAttribute('role', 'status'); deu.textContent = matchMedia('(hover: none)').matches ? 'Toque no dado' : 'Clique no dado'; caixa.append(vivo, deu);
+  const deu = document.createElement('div'); deu.className = 'deu'; deu.setAttribute('role', 'status'); deu.textContent = matchMedia('(hover: none)').matches ? T('Toque no dado', 'Tap the die') : T('Clique no dado', 'Click the die'); caixa.append(vivo, deu);
 
   let numero = 5, jogada = null, gx = 0, gy = 0, vx = 0, vy = 0, alvo = null, visto = performance.now(), humor = 'calmo', ate = 0, proxPisca = visto + 2400, noAr = true, ultimo = visto, pedido = 0;
   const animo = (h, ms) => { humor = h; ate = performance.now() + ms; };
@@ -179,9 +205,9 @@ async function acorda() {
     toca(SONS.joga); jogada = { t: performance.now(), n, pegou: false }; animo('susto', 900);
   }
   function conta(n) {
-    const f = document.createElement('strong'); f.textContent = `Deu ${n}`; deu.replaceChildren(f);
-    if (n === 1) { deu.append('Um time só não vale. Role de novo'); return; }
-    const a = document.createElement('a'); a.href = '#sorteio'; a.textContent = `Sortear ${n} times`; a.addEventListener('click', () => { const t = $('#times'); t.value = n; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }); deu.append(a);
+    const f = document.createElement('strong'); f.textContent = T(`Deu ${n}`, `It’s a ${n}`); deu.replaceChildren(f);
+    if (n === 1) { deu.append(T('Um time só não vale. Role de novo', 'One team won’t do. Roll again')); return; }
+    const a = document.createElement('a'); a.href = '#sorteio'; a.textContent = T(`Sortear ${n} times`, `Draw ${n} teams`); a.addEventListener('click', () => { const t = $('#times'); t.value = n; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }); deu.append(a);
   }
   dado.addEventListener('click', rolar);
   addEventListener('sorteco:tema', ({ detail: escuro }) => { visto = performance.now(); animo(escuro ? 'soneca' : 'susto', escuro ? 1100 : 600); });
